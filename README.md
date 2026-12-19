@@ -4,6 +4,7 @@ A customized fork of [Vistazo](https://github.com/m4rz3r0/vistazo-decky) (v0.21.
 built for a handheld running Armada OS but usable anywhere Decky runs.
 
 ![Home screen](20261219144708_1.jpg)
+![Game page](20261219144724_1.jpg)
 
 ## What's different from Vistazo
 
