@@ -1,0 +1,16 @@
+{
+  "name": "Vistazo +HLTB",
+  "author": "m4rz3r0",
+  "flags": [],
+  "api_version": 1,
+  "publish": {
+    "tags": [
+      "library",
+      "home",
+      "oled",
+      "sounds"
+    ],
+    "description": "Vistazo with larger capsules, how-long-to-beat times and live player counts on each game page, and a built-in black + accent color theme.",
+    "image": ""
+  }
+}
