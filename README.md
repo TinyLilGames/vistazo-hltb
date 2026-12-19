@@ -13,7 +13,7 @@ built for a handheld running Armada OS but usable anywhere Decky runs.
 - **Live player count** on each game page, ported from *PlayCount*: icon, size, colors, rounded corners, animation, and
   a horizontal position slider that keeps the badge inside the box.
 - **Larger home capsules**: normal, large (default) or extra large.
-- **Built-in color themes** (Lima, Fucsia, Azul, Sobrio) that work without CSS Loader.
+- **Built-in color themes** work in progress (Lima, Fucsia, Azul, Sobrio) that work without CSS Loader.
 - **Start on a capsule** opens a short menu: Play, Add to…, Uninstall, Properties.
 - Game description, genre, size on disk, Deck verdict and ProtonDB removed from the game page.
 - Add-ons section and the Retro / add-on shelves removed.
