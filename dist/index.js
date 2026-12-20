@@ -1963,7 +1963,7 @@ ${page} ${c(ps.CloudStatusRow)}${busyCloud ? `:not(:has(${busyCloud}))` : ""} {
 .vz-ach {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
   min-width: 0;
   padding: 6px 0;
   outline: none;
@@ -2047,7 +2047,7 @@ ${page} ${c(ps.CloudStatusRow)}${busyCloud ? `:not(:has(${busyCloud}))` : ""} {
 .vz-next {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 5px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -2287,10 +2287,27 @@ const pageOf = (el) => el.closest(`.${ad.ScrollContainer}`);
 // the page is that one screen, with nothing below it to scroll to.
 // Returns whether the description doesn't fit (so it can be opened to read it whole).
 // `reserve`: room kept at the bottom of the screen for something under the columns.
+// Family sharing adds a "preferred copy" option to the game page. It takes a row of room the achievements need,
+// so it is hidden: found by its words (Steam's class for it is not known), and only a short element that holds
+// them is hidden, never a big container.
+const PREFERRED_COPY = /preferred copy|copia preferida|prefer.*copy/i;
+function hidePreferredCopy(page) {
+    for (const node of Array.from(page.querySelectorAll("div, span, a, button"))) {
+        if (node.children.length || !PREFERRED_COPY.test(node.textContent ?? ""))
+            continue;
+        let target = node;
+        // Up to the row or button it belongs to: the parents that hold nothing but those words.
+        const words = (node.textContent ?? "").trim();
+        while (target.parentElement && target.parentElement !== page && (target.parentElement.textContent ?? "").trim() === words)
+            target = target.parentElement;
+        target.style.setProperty("display", "none", "important");
+    }
+}
 function fitPanel(el, open, reserve = 0) {
     const page = pageOf(el);
     if (!page)
         return open;
+    hidePreferredCopy(page);
     const top = el.getBoundingClientRect().top -
         page.getBoundingClientRect().top +
         page.scrollTop;

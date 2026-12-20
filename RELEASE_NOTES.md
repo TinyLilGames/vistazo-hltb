@@ -1,10 +1,8 @@
 ## What's new
 
-### Achievements (left side of the game page)
-- Now shows your **most recent achievement** first, with its colored badge, name and the share of players who have it
-- Under it, **one** up-next achievement with the same info (it used to list up to three)
-- If Steam doesn't report when achievements were earned, your rarest earned one is shown instead
+### Game page
+- The family sharing "preferred copy" option is hidden, so the achievements get the room back and the Up next achievement fits on screen
+- The achievements side is a little tighter: the Up next achievement sits closer to the Most recent one
 
-### Game page box (from 0.27)
-- Progress bar with white milestone dots for the how long to beat times you show
-- Every item in the box can be turned on or off
+### Achievements (from 0.28)
+- Shows your most recent achievement with its colored badge, then one up-next achievement with the same info
