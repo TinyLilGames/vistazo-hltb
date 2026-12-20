@@ -4,6 +4,7 @@ import { followMouse } from "./focus";
 import { Focusable, Navigation, appDetailsClasses } from "@decky/ui";
 import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
+  Achievement,
   AchievementSummary,
   cachedAchievements,
   getFacts,
@@ -381,31 +382,11 @@ export const Panel = memo(function Panel({ appid }: { appid: number }) {
             {next.length === 0 && (
               <div className="vz-ach-note">{left > 0 ? t.hiddenLeft(left) : t.allEarned}</div>
             )}
-            {(next.length > 0 || ach.rarest) && (
-              <ul className="vz-next">
-                <li className="vz-next-cap">
-                  <span>{next.length > 0 ? t.upNext : t.rarest}</span>
-                  <span>{t.players}</span>
-                </li>
-                {(next.length > 0 ? next : [ach.rarest!]).map((a) => (
-                  <li className="vz-next-item" key={a.id}>
-                    {a.image ? (
-                      <img className={`vz-icon${a.achieved ? " vz-earned" : ""}`} src={a.image} alt="" />
-                    ) : (
-                      <span className="vz-icon" />
-                    )}
-                    <span className="vz-next-name">{a.name}</span>
-                    <span className="vz-next-sub">
-                      {!a.achieved && a.progress !== null && a.progress > 0
-                        ? t.progressSoFar(pct(a.progress * 100))
-                        : a.globalPercent > 0
-                          ? pct(a.globalPercent)
-                          : ""}
-                    </span>
-                  </li>
-                ))}
-              </ul>
+            {/* The one earned last, then the one to go for next: a badge, the name and how many players have it. */}
+            {(ach.recent ?? ach.rarest) && (
+              <AchList caption={ach.recent ? t.mostRecent : t.rarest} items={[(ach.recent ?? ach.rarest)!]} />
             )}
+            {next.length > 0 && <AchList caption={t.upNext} items={next.slice(0, 1)} />}
           </Focusable>
         ) : ach === null ? null : (
           <div className="vz-ach vz-ach-quiet">
@@ -421,3 +402,32 @@ export const Panel = memo(function Panel({ appid }: { appid: number }) {
     </div>
   );
 });
+
+// A captioned list of achievements: the badge (in color when earned), the name and the share of players.
+function AchList({ caption, items }: { caption: string; items: Achievement[] }) {
+  return (
+    <ul className="vz-next">
+      <li className="vz-next-cap">
+        <span>{caption}</span>
+        <span>{t.players}</span>
+      </li>
+      {items.map((a) => (
+        <li className="vz-next-item" key={a.id}>
+          {a.image ? (
+            <img className={`vz-icon${a.achieved ? " vz-earned" : ""}`} src={a.image} alt="" />
+          ) : (
+            <span className="vz-icon" />
+          )}
+          <span className="vz-next-name">{a.name}</span>
+          <span className="vz-next-sub">
+            {!a.achieved && a.progress !== null && a.progress > 0
+              ? t.progressSoFar(pct(a.progress * 100))
+              : a.globalPercent > 0
+                ? pct(a.globalPercent)
+                : ""}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}

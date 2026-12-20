@@ -1,12 +1,10 @@
 ## What's new
 
-### Game page box
-- **Progress bar** with white milestone dots: your hours played on a bar, with a dot for each how long to beat time (Main Story, Main + Extras, Completionist, All Styles)
-- The far end of the bar is the longest time you have turned on, so with Completionist on, that is where the bar ends
-- Only the times you show in How long to beat get a dot
-- Every item in the box can be turned on or off: Player count, How long to beat, Progress
-- Progress can be moved horizontally and vertically like the other items
-- Removed the Steam reviews line, which did not load reliably
+### Achievements (left side of the game page)
+- Now shows your **most recent achievement** first, with its colored badge, name and the share of players who have it
+- Under it, **one** up-next achievement with the same info (it used to list up to three)
+- If Steam doesn't report when achievements were earned, your rarest earned one is shown instead
 
-### Also
-- Release notes appear on the GitHub release page
+### Game page box (from 0.27)
+- Progress bar with white milestone dots for the how long to beat times you show
+- Every item in the box can be turned on or off

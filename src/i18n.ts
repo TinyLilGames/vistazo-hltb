@@ -27,7 +27,8 @@ const es = {
   achievements: "logros",
   platinum: "Platino",
   progressSoFar: (p: string) => `Llevas el ${p}`,
-  upNext: "Los siguientes",
+  upNext: "El siguiente",
+  mostRecent: "El último logro",
   rarest: "Tu logro más raro",
   players: "Jugadores",
   hiddenLeft: (n: number) =>
@@ -287,6 +288,7 @@ const en: typeof es = {
   platinum: "Platinum",
   progressSoFar: (p) => `${p} done`,
   upNext: "Up next",
+  mostRecent: "Most recent",
   rarest: "Your rarest one",
   players: "Players",
   hiddenLeft: (n) =>

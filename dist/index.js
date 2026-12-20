@@ -56,7 +56,8 @@ const es = {
     achievements: "logros",
     platinum: "Platino",
     progressSoFar: (p) => `Llevas el ${p}`,
-    upNext: "Los siguientes",
+    upNext: "El siguiente",
+    mostRecent: "El último logro",
     rarest: "Tu logro más raro",
     players: "Jugadores",
     hiddenLeft: (n) => n === 1
@@ -314,6 +315,7 @@ const en = {
     platinum: "Platinum",
     progressSoFar: (p) => `${p} done`,
     upNext: "Up next",
+    mostRecent: "Most recent",
     rarest: "Your rarest one",
     players: "Players",
     hiddenLeft: (n) => n === 1 ? "1 achievement left, hidden until earned" : `${n} achievements left, hidden until earned`,
@@ -903,6 +905,7 @@ async function readAchievements(appid) {
                 achieved: !!a.bAchieved,
                 hidden,
                 globalPercent: Number(a.flAchieved) || 0,
+                unlockedAt: a.bAchieved ? Number(a.rtUnlocked) || 0 : 0,
                 progress: max > min
                     ? Math.min(1, Math.max(0, (cur - min) / (max - min)))
                     : null,
@@ -923,11 +926,15 @@ async function readAchievements(appid) {
         const rarest = all
             .filter((a) => a.achieved && a.globalPercent > 0)
             .reduce((r, a) => (!r || a.globalPercent < r.globalPercent ? a : r), null);
+        const recent = all
+            .filter((a) => a.achieved && a.unlockedAt > 0)
+            .reduce((r, a) => (!r || a.unlockedAt > r.unlockedAt ? a : r), null);
         const summary = {
             total: all.length,
             achieved: all.length - pending.length,
-            next: pending.slice(0, 3),
+            next: pending.slice(0, 1),
             rarest,
+            recent,
         };
         achCache.set(appid, summary);
         saveCount(appid, summary.achieved, summary.total);
@@ -2514,12 +2521,16 @@ const Panel = SP_REACT.memo(function Panel({ appid }) {
     const left = ach ? ach.total - ach.achieved : 0;
     // Two columns: the player's achievements on the left, the game on the right. A game without
     // achievements gives the whole width to the game.
-    return (SP_JSX.jsxs("div", { className: `vz-root${open ? " vz-reading" : ""}`, ref: root, children: [SP_JSX.jsx("style", { children: pageCss() + ACTIONS_CSS }), SP_JSX.jsx(Actions, { actions: actions }), SP_JSX.jsxs(DFL.Focusable, { className: `vz-cols${ach === null ? " vz-solo" : ""}`, "flow-children": "row", children: [ach ? (SP_JSX.jsxs(DFL.Focusable, { className: `vz-ach vz-${medal(ach.achieved, ach.total) ?? "none"}`, noFocusRing: true, onActivate: () => DFL.Navigation.Navigate(`/library/app/${appid}/achievements/my/individual`), onOKActionDescription: t.seeAllAchievements, children: [SP_JSX.jsxs("div", { className: "vz-ach-head", children: [SP_JSX.jsx(Ring, { share: share }), SP_JSX.jsxs("div", { className: "vz-ach-sum", children: [SP_JSX.jsxs("div", { className: "vz-ach-count", children: [SP_JSX.jsx("span", { className: "vz-ach-n", children: ach.achieved }), SP_JSX.jsxs("span", { className: "vz-ach-of", children: ["/", ach.total] })] }), SP_JSX.jsx("div", { className: "vz-ach-label", children: ach.achieved === ach.total ? t.platinum : t.achievements })] })] }), next.length === 0 && (SP_JSX.jsx("div", { className: "vz-ach-note", children: left > 0 ? t.hiddenLeft(left) : t.allEarned })), (next.length > 0 || ach.rarest) && (SP_JSX.jsxs("ul", { className: "vz-next", children: [SP_JSX.jsxs("li", { className: "vz-next-cap", children: [SP_JSX.jsx("span", { children: next.length > 0 ? t.upNext : t.rarest }), SP_JSX.jsx("span", { children: t.players })] }), (next.length > 0 ? next : [ach.rarest]).map((a) => (SP_JSX.jsxs("li", { className: "vz-next-item", children: [a.image ? (SP_JSX.jsx("img", { className: `vz-icon${a.achieved ? " vz-earned" : ""}`, src: a.image, alt: "" })) : (SP_JSX.jsx("span", { className: "vz-icon" })), SP_JSX.jsx("span", { className: "vz-next-name", children: a.name }), SP_JSX.jsx("span", { className: "vz-next-sub", children: !a.achieved && a.progress !== null && a.progress > 0
-                                                    ? t.progressSoFar(pct(a.progress * 100))
-                                                    : a.globalPercent > 0
-                                                        ? pct(a.globalPercent)
-                                                        : "" })] }, a.id)))] }))] })) : ach === null ? null : (SP_JSX.jsx("div", { className: "vz-ach vz-ach-quiet", children: achFailed ? t.achievementsUnavailable : t.loadingAchievements })), SP_JSX.jsxs("div", { className: "vz-about", children: [SP_JSX.jsx(GameBox, { appid: appid, name: facts.name }), ach === null && SP_JSX.jsx("div", { className: "vz-ach-quiet", children: t.noAchievements })] })] })] }));
+    return (SP_JSX.jsxs("div", { className: `vz-root${open ? " vz-reading" : ""}`, ref: root, children: [SP_JSX.jsx("style", { children: pageCss() + ACTIONS_CSS }), SP_JSX.jsx(Actions, { actions: actions }), SP_JSX.jsxs(DFL.Focusable, { className: `vz-cols${ach === null ? " vz-solo" : ""}`, "flow-children": "row", children: [ach ? (SP_JSX.jsxs(DFL.Focusable, { className: `vz-ach vz-${medal(ach.achieved, ach.total) ?? "none"}`, noFocusRing: true, onActivate: () => DFL.Navigation.Navigate(`/library/app/${appid}/achievements/my/individual`), onOKActionDescription: t.seeAllAchievements, children: [SP_JSX.jsxs("div", { className: "vz-ach-head", children: [SP_JSX.jsx(Ring, { share: share }), SP_JSX.jsxs("div", { className: "vz-ach-sum", children: [SP_JSX.jsxs("div", { className: "vz-ach-count", children: [SP_JSX.jsx("span", { className: "vz-ach-n", children: ach.achieved }), SP_JSX.jsxs("span", { className: "vz-ach-of", children: ["/", ach.total] })] }), SP_JSX.jsx("div", { className: "vz-ach-label", children: ach.achieved === ach.total ? t.platinum : t.achievements })] })] }), next.length === 0 && (SP_JSX.jsx("div", { className: "vz-ach-note", children: left > 0 ? t.hiddenLeft(left) : t.allEarned })), (ach.recent ?? ach.rarest) && (SP_JSX.jsx(AchList, { caption: ach.recent ? t.mostRecent : t.rarest, items: [(ach.recent ?? ach.rarest)] })), next.length > 0 && SP_JSX.jsx(AchList, { caption: t.upNext, items: next.slice(0, 1) })] })) : ach === null ? null : (SP_JSX.jsx("div", { className: "vz-ach vz-ach-quiet", children: achFailed ? t.achievementsUnavailable : t.loadingAchievements })), SP_JSX.jsxs("div", { className: "vz-about", children: [SP_JSX.jsx(GameBox, { appid: appid, name: facts.name }), ach === null && SP_JSX.jsx("div", { className: "vz-ach-quiet", children: t.noAchievements })] })] })] }));
 });
+// A captioned list of achievements: the badge (in color when earned), the name and the share of players.
+function AchList({ caption, items }) {
+    return (SP_JSX.jsxs("ul", { className: "vz-next", children: [SP_JSX.jsxs("li", { className: "vz-next-cap", children: [SP_JSX.jsx("span", { children: caption }), SP_JSX.jsx("span", { children: t.players })] }), items.map((a) => (SP_JSX.jsxs("li", { className: "vz-next-item", children: [a.image ? (SP_JSX.jsx("img", { className: `vz-icon${a.achieved ? " vz-earned" : ""}`, src: a.image, alt: "" })) : (SP_JSX.jsx("span", { className: "vz-icon" })), SP_JSX.jsx("span", { className: "vz-next-name", children: a.name }), SP_JSX.jsx("span", { className: "vz-next-sub", children: !a.achieved && a.progress !== null && a.progress > 0
+                            ? t.progressSoFar(pct(a.progress * 100))
+                            : a.globalPercent > 0
+                                ? pct(a.globalPercent)
+                                : "" })] }, a.id)))] }));
+}
 
 // Recent clients inline the header classes instead of exporting a CSS module.
 // The search container and avatar markup still identify the bar in that case.

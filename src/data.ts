@@ -17,6 +17,7 @@ export interface Achievement {
   hidden: boolean;
   globalPercent: number;
   progress: number | null; // 0..1 when the game reports partial progress
+  unlockedAt: number; // unix seconds when it was earned, 0 when unknown
 }
 
 export interface AchievementSummary {
@@ -24,6 +25,7 @@ export interface AchievementSummary {
   achieved: number;
   next: Achievement[];
   rarest: Achievement | null; // of the ones earned, the one fewest players have
+  recent: Achievement | null; // the one earned last
 }
 
 export interface GameFacts {
@@ -213,6 +215,7 @@ async function readAchievements(appid: number): Promise<AchievementSummary | nul
         achieved: !!a.bAchieved,
         hidden,
         globalPercent: Number(a.flAchieved) || 0,
+        unlockedAt: a.bAchieved ? Number(a.rtUnlocked) || 0 : 0,
         progress:
           max > min
             ? Math.min(1, Math.max(0, (cur - min) / (max - min)))
@@ -232,11 +235,15 @@ async function readAchievements(appid: number): Promise<AchievementSummary | nul
     const rarest = all
       .filter((a) => a.achieved && a.globalPercent > 0)
       .reduce<Achievement | null>((r, a) => (!r || a.globalPercent < r.globalPercent ? a : r), null);
+    const recent = all
+      .filter((a) => a.achieved && a.unlockedAt > 0)
+      .reduce<Achievement | null>((r, a) => (!r || a.unlockedAt > r.unlockedAt ? a : r), null);
     const summary = {
       total: all.length,
       achieved: all.length - pending.length,
-      next: pending.slice(0, 3),
+      next: pending.slice(0, 1),
       rarest,
+      recent,
     };
     achCache.set(appid, summary);
     saveCount(appid, summary.achieved, summary.total);
