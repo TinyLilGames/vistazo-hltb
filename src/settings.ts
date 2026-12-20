@@ -21,6 +21,12 @@ export interface Settings {
   textLarge: boolean; // bigger text in the theme
   motion: boolean; // covers grow when chosen, changes ease in
   // The game page's box: how long to beat (HLTB for Deck's options)...
+  hltbShow: boolean; // show how long to beat in the box at all
+  // ...the review score and the progress bar (one block)
+  reviewsShow: boolean;
+  progressShow: boolean;
+  statsX: number;
+  statsY: number;
   hltbMain: boolean;
   hltbMainPlus: boolean;
   hltbComplete: boolean;
@@ -56,9 +62,10 @@ export type Avatar = (typeof AVATARS)[number];
 const KEY = "vistazo:settings";
 export const COLORS = ["Lima", "Fucsia", "Azul", "Sobrio"];
 const DEFAULTS: Settings = { aOpensPage: false, shelves: ["installed", "retro"], avatar: "round", capsule: "large", menuRound: true, menuRadius: 27, whiteText: true, theme: true, color: "Lima", textLarge: false, cleanLaunch: true, hideVolume: true, keyboardRound: true, keyboardRadius: 10, motion: true,
+  hltbShow: true, reviewsShow: true, progressShow: true, statsX: 50, statsY: 100,
   hltbMain: true, hltbMainPlus: true, hltbComplete: true, hltbAllStyles: true, hltbDetails: true,
-  hltbCustom: false, hltbTextShadow: false, hltbTextScale: 100, hltbX: 50, hltbY: 90,
-  players: true, playersIcon: "dot", playersAnimate: true, playersSize: 1, playersHideOnline: false, playersX: 50, playersY: 10,
+  hltbCustom: false, hltbTextShadow: false, hltbTextScale: 100, hltbX: 50, hltbY: 45,
+  players: true, playersIcon: "dot", playersAnimate: true, playersSize: 1, playersHideOnline: false, playersX: 50, playersY: 0,
   playersRounded: true, playersCustomColors: false, playersBadgeColor: "#4B9EEA", playersTextColor: "#FFFFFF", playersIconColor: "#4CAF50",
 };
 
@@ -70,13 +77,18 @@ function read(): Settings {
     if (typeof v === typeof DEFAULTS[k] && !Array.isArray(DEFAULTS[k])) (out as any)[k] = v;
     else if (Array.isArray(DEFAULTS[k]) && Array.isArray(v)) (out as any)[k] = v.filter((x: unknown) => typeof x === "string");
   }
+  // The first layout (0.26.0) had other defaults; anyone still on them gets the new ones.
+  if (saved.hltbY === 90 && saved.playersY === 10) {
+    out.hltbY = DEFAULTS.hltbY;
+    out.playersY = DEFAULTS.playersY;
+  }
   if (!AVATARS.includes(out.avatar)) out.avatar = DEFAULTS.avatar;
   if (!CAPSULES.includes(out.capsule)) out.capsule = DEFAULTS.capsule;
   if (!PLAYER_ICONS.includes(out.playersIcon)) out.playersIcon = DEFAULTS.playersIcon;
   out.menuRadius = Math.min(40, Math.max(0, Math.round(Number(out.menuRadius ?? 27)) || 0));
   if (!COLORS.includes(out.color)) out.color = DEFAULTS.color;
   if (![1, 2.5, 5, 7.5, 10, 12.5, 15, 17.5, 20].includes(out.keyboardRadius)) out.keyboardRadius = 10;
-  for (const k of ["hltbX", "hltbY", "playersX", "playersY"] as const)
+  for (const k of ["hltbX", "hltbY", "playersX", "playersY", "statsX", "statsY"] as const)
     out[k] = Math.min(100, Math.max(0, Math.round(Number(out[k] ?? DEFAULTS[k]))));
   out.hltbTextScale = Math.min(150, Math.max(75, Number(out.hltbTextScale) || 100));
   out.playersSize = Math.min(1.5, Math.max(0.7, Number(out.playersSize) || 1));

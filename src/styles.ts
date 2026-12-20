@@ -455,6 +455,13 @@ ${page} ${c(ps.CloudStatusRow)}${busyCloud ? `:not(:has(${busyCloud}))` : ""} {
 }
 .vz-hltb-details.gpfocus { color: #000; background: #fff; }
 .vz-players { display: block; width: max-content; }
+.vz-stats { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 260px; }
+.vz-reviews { font-size: 13px; white-space: nowrap; }
+.vz-reviews span { color: var(--vz-muted); }
+.vz-progress { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.vz-progress-bar { width: 100%; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.15); overflow: hidden; }
+.vz-progress-bar > div { height: 100%; border-radius: 3px; background: var(--obs-accent, #b8f35a); }
+.vz-progress-text { font-size: 11px; text-transform: uppercase; color: var(--vz-muted); }
 .vz-trend { display: flex; flex-direction: column; gap: 3px; }
 .vz-trend svg { width: 100%; height: 56px; display: block; overflow: visible; }
 .vz-trend-cap {

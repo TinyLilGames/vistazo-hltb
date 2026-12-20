@@ -178,7 +178,7 @@ export function PlayersSettings() {
 // Where each block sits in the box: across (0 left, 100 right) and down (0 top, 100 bottom). They stay inside.
 export function LayoutSettings() {
   const s = useSettings();
-  const slider = (key: "playersX" | "playersY" | "hltbX" | "hltbY", label: string, desc: string) => (
+  const slider = (key: "playersX" | "playersY" | "hltbX" | "hltbY" | "statsX" | "statsY", label: string, desc: string) => (
     <PanelSectionRow>
       <SliderField
         label={label}
@@ -204,13 +204,17 @@ export function LayoutSettings() {
         {slider("hltbX", t.layoutAcross, t.layoutAcrossDesc)}
         {slider("hltbY", t.layoutDown, t.layoutDownDesc)}
       </PanelSection>
+      <PanelSection title={t.layoutStats}>
+        {slider("statsX", t.layoutAcross, t.layoutAcrossDesc)}
+        {slider("statsY", t.layoutDown, t.layoutDownDesc)}
+      </PanelSection>
       <PanelSection>
         <PanelSectionRow>
           <ButtonItem
             layout="below"
             onClick={() => {
               const d = DEFAULT_SETTINGS();
-              setSettings({ playersX: d.playersX, playersY: d.playersY, hltbX: d.hltbX, hltbY: d.hltbY });
+              setSettings({ playersX: d.playersX, playersY: d.playersY, hltbX: d.hltbX, hltbY: d.hltbY, statsX: d.statsX, statsY: d.statsY });
             }}
           >
             {t.layoutReset}

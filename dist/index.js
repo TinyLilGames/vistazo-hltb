@@ -187,6 +187,18 @@ const es = {
     addonShelfDesc: "De un complemento.",
     lastShelf: "Siempre queda al menos una.",
     lookOff: "Tema apagado",
+    reviewsCount: "reseñas",
+    progressOf: (a, b) => `${a} h de ~${b} h`,
+    progressPlayed: (a) => `${a} h jugadas`,
+    progressNone: "Sin jugar todavía",
+    boxItemsSection: "Qué mostrar en la caja",
+    reviewsLabel: "Reseñas de Steam",
+    reviewsDesc: "Valoración de los jugadores y porcentaje de positivas.",
+    progressLabel: "Progreso",
+    progressDesc: "Tus horas frente a lo que dura el juego.",
+    hltbShowLabel: "Duración del juego",
+    hltbShowDesc: "Cuánto se tarda en pasarlo.",
+    layoutStats: "Reseñas y progreso",
     layoutSection: "Posición en la caja",
     layoutAcross: "Horizontal",
     layoutAcrossDesc: "De izquierda (0) a derecha (100).",
@@ -430,6 +442,18 @@ const en = {
     addonShelfDesc: "From an add-on.",
     lastShelf: "At least one stays on.",
     lookOff: "Theme off",
+    reviewsCount: "reviews",
+    progressOf: (a, b) => `${a} h of ~${b} h`,
+    progressPlayed: (a) => `${a} h played`,
+    progressNone: "Not played yet",
+    boxItemsSection: "What to show in the box",
+    reviewsLabel: "Steam reviews",
+    reviewsDesc: "How players rate it and the share of positive reviews.",
+    progressLabel: "Progress",
+    progressDesc: "Your hours against how long the game takes.",
+    hltbShowLabel: "How long to beat",
+    hltbShowDesc: "How long the game takes to finish.",
+    layoutStats: "Reviews and progress",
     layoutSection: "Position in the box",
     layoutAcross: "Horizontal",
     layoutAcrossDesc: "From left (0) to right (100).",
@@ -1509,27 +1533,27 @@ function useHltb(appId, appName, isSteamGame) {
 // number, refreshed every 30 seconds while it is on screen, kept five minutes between looks.
 const API = "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/";
 const REFRESH = 30000;
-const TTL = 5 * 60000;
+const TTL$1 = 5 * 60000;
 // Badge colours by how many are playing (PlayCount's thresholds).
 const BADGE$1 = { veryHigh: "#e80e0e", high: "#CFB53B", medium: "#A6A6A6", low: "#CD7F32", normal: "#4B9EEA" };
 const badgeColor = (n) => (n > 50000 ? BADGE$1.veryHigh : n > 10000 ? BADGE$1.high : n > 5000 ? BADGE$1.medium : n > 1000 ? BADGE$1.low : BADGE$1.normal);
 const formatCount = (n) => new Intl.NumberFormat("en-US").format(n);
 const chartsUrl = (appid) => `https://steamcharts.com/app/${appid}`;
-const cache$1 = new Map();
+const cache$2 = new Map();
 const trends = new Map();
 const clearPlayerCache = () => {
-    cache$1.clear();
+    cache$2.clear();
     trends.clear();
 };
 async function fetchPlayerCount(appid, force = false) {
-    const hit = cache$1.get(appid);
-    if (hit && !force && Date.now() - hit.at < TTL)
+    const hit = cache$2.get(appid);
+    if (hit && !force && Date.now() - hit.at < TTL$1)
         return hit.count;
     try {
         const response = await fetchNoCors(`${API}?appid=${appid}`, { method: "GET", headers: { Accept: "application/json" } });
         const data = JSON.parse(await response.text());
         if (data?.response?.result === 1 && typeof data.response.player_count === "number") {
-            cache$1.set(appid, { at: Date.now(), count: data.response.player_count });
+            cache$2.set(appid, { at: Date.now(), count: data.response.player_count });
             return data.response.player_count;
         }
     }
@@ -1540,10 +1564,10 @@ async function fetchPlayerCount(appid, force = false) {
 }
 // undefined while it loads; null when Steam has no number for this game.
 function usePlayerCount(appid, enabled) {
-    const [count, set] = SP_REACT.useState(cache$1.get(appid)?.count);
+    const [count, set] = SP_REACT.useState(cache$2.get(appid)?.count);
     SP_REACT.useEffect(() => {
         let alive = true;
-        set(cache$1.get(appid)?.count);
+        set(cache$2.get(appid)?.count);
         if (!enabled)
             return;
         const tick = (force) => fetchPlayerCount(appid, force).then((c) => alive && set(c));
@@ -1565,9 +1589,10 @@ const AVATARS = ["round", "rounded", "steam"];
 const KEY$2 = "vistazo:settings";
 const COLORS = ["Lima", "Fucsia", "Azul", "Sobrio"];
 const DEFAULTS = { aOpensPage: false, shelves: ["installed", "retro"], avatar: "round", capsule: "large", menuRound: true, menuRadius: 27, whiteText: true, theme: true, color: "Lima", textLarge: false, cleanLaunch: true, hideVolume: true, keyboardRound: true, keyboardRadius: 10, motion: true,
+    hltbShow: true, reviewsShow: true, progressShow: true, statsX: 50, statsY: 100,
     hltbMain: true, hltbMainPlus: true, hltbComplete: true, hltbAllStyles: true, hltbDetails: true,
-    hltbCustom: false, hltbTextShadow: false, hltbTextScale: 100, hltbX: 50, hltbY: 90,
-    players: true, playersIcon: "dot", playersAnimate: true, playersSize: 1, playersHideOnline: false, playersX: 50, playersY: 10,
+    hltbCustom: false, hltbTextShadow: false, hltbTextScale: 100, hltbX: 50, hltbY: 45,
+    players: true, playersIcon: "dot", playersAnimate: true, playersSize: 1, playersHideOnline: false, playersX: 50, playersY: 0,
     playersRounded: true, playersCustomColors: false, playersBadgeColor: "#4B9EEA", playersTextColor: "#FFFFFF", playersIconColor: "#4CAF50",
 };
 function read() {
@@ -1580,6 +1605,11 @@ function read() {
         else if (Array.isArray(DEFAULTS[k]) && Array.isArray(v))
             out[k] = v.filter((x) => typeof x === "string");
     }
+    // The first layout (0.26.0) had other defaults; anyone still on them gets the new ones.
+    if (saved.hltbY === 90 && saved.playersY === 10) {
+        out.hltbY = DEFAULTS.hltbY;
+        out.playersY = DEFAULTS.playersY;
+    }
     if (!AVATARS.includes(out.avatar))
         out.avatar = DEFAULTS.avatar;
     if (!CAPSULES.includes(out.capsule))
@@ -1591,7 +1621,7 @@ function read() {
         out.color = DEFAULTS.color;
     if (![1, 2.5, 5, 7.5, 10, 12.5, 15, 17.5, 20].includes(out.keyboardRadius))
         out.keyboardRadius = 10;
-    for (const k of ["hltbX", "hltbY", "playersX", "playersY"])
+    for (const k of ["hltbX", "hltbY", "playersX", "playersY", "statsX", "statsY"])
         out[k] = Math.min(100, Math.max(0, Math.round(Number(out[k] ?? DEFAULTS[k]))));
     out.hltbTextScale = Math.min(150, Math.max(75, Number(out.hltbTextScale) || 100));
     out.playersSize = Math.min(1.5, Math.max(0.7, Number(out.playersSize) || 1));
@@ -1640,6 +1670,46 @@ function setSettings(patch) {
 }
 const DEFAULT_SETTINGS = () => ({ ...DEFAULTS });
 
+const TTL = 60 * 60000;
+const cache$1 = new Map();
+async function fetchReviews(appid) {
+    const hit = cache$1.get(appid);
+    if (hit && Date.now() - hit.at < TTL)
+        return hit.value;
+    try {
+        const l = lang === "es" ? "spanish" : "english";
+        const r = await fetchNoCors(`https://store.steampowered.com/appreviews/${appid}?json=1&language=all&purchase_type=all&num_per_page=0&l=${l}`, { method: "GET", headers: { Accept: "application/json" } });
+        const q = JSON.parse(await r.text())?.query_summary;
+        const total = Number(q?.total_reviews) || 0;
+        const value = total > 0 && q?.review_score_desc
+            ? { label: String(q.review_score_desc), percent: Math.round((100 * (Number(q.total_positive) || 0)) / total), total }
+            : null;
+        cache$1.set(appid, { at: Date.now(), value });
+        return value;
+    }
+    catch (e) {
+        console.error("Vistazo/reviews", e);
+        return null;
+    }
+}
+// undefined while it loads; null when Steam has no reviews for the game.
+function useReviews(appid, enabled) {
+    const [v, set] = SP_REACT.useState(() => cache$1.get(appid)?.value);
+    SP_REACT.useEffect(() => {
+        if (!enabled)
+            return;
+        let alive = true;
+        set(cache$1.get(appid)?.value);
+        fetchReviews(appid).then((r) => alive && set(r));
+        return () => {
+            alive = false;
+        };
+    }, [appid, enabled]);
+    return v;
+}
+// Steam's own colours for the verdicts: positive, mixed, negative.
+const reviewColor = (percent) => (percent >= 70 ? "#66C0F4" : percent >= 40 ? "#B9A074" : "#A34C25");
+
 // The box on a game's page: how long to beat (HLTB for Deck) and the live player count (PlayCount),
 // with the options each of those plugins has, set in Vistazo's settings.
 // A block is placed by its position in percent: left X% and top Y%, shifted back by the same X% and Y% of
@@ -1653,7 +1723,10 @@ const place$1 = (x, y) => ({
 });
 const isSteamId = (appid) => appid > 0 && appid < 2000000000;
 function GameBox({ appid, name }) {
-    return (SP_JSX.jsxs("div", { className: "vz-box", children: [SP_JSX.jsx(PlayersBlock, { appid: appid }), SP_JSX.jsx(HltbBlock, { appid: appid, name: name })] }));
+    const s = useSettings();
+    // The box is as tall as the blocks that are on, plus some room so they can be moved.
+    const height = Math.max(90, 40 + (s.players ? 34 : 0) + (s.hltbShow ? 86 : 0) + (s.reviewsShow || s.progressShow ? 18 + (s.reviewsShow ? 22 : 0) + (s.progressShow ? 34 : 0) : 0));
+    return (SP_JSX.jsxs("div", { className: "vz-box", style: { height }, children: [SP_JSX.jsx(PlayersBlock, { appid: appid }), SP_JSX.jsx(HltbBlock, { appid: appid, name: name }), SP_JSX.jsx(StatsBlock, { appid: appid, name: name })] }));
 }
 // ----------------------------------------------------------------------------- how long to beat
 function HltbBlock({ appid, name }) {
@@ -1666,7 +1739,7 @@ function HltbBlock({ appid, name }) {
         { on: s.hltbAllStyles, stat: stats.allStylesStat, label: t.hltbAllStyles },
     ].filter((c) => c.on);
     const details = s.hltbDetails && !!stats.gameId;
-    if (!cells.length && !details)
+    if (!s.hltbShow || (!cells.length && !details))
         return null;
     // The appearance options (text size, shadow) only apply once "customise" is on, as in HLTB for Deck.
     const style = place$1(s.hltbX, s.hltbY);
@@ -1676,6 +1749,36 @@ function HltbBlock({ appid, name }) {
             style["--hltb-text-shadow"] = "0 1px 3px rgba(0, 0, 0, 0.9)";
     }
     return (SP_JSX.jsxs(DFL.Focusable, { className: "vz-hltb", style: style, "flow-children": "row", children: [SP_JSX.jsx("ul", { className: "vz-hltb-row", children: cells.map((c) => (SP_JSX.jsxs("li", { children: [SP_JSX.jsxs("p", { className: "vz-hltb-time", children: [c.stat, " ", t.hltbHours] }), SP_JSX.jsx("p", { className: "vz-hltb-label", children: c.label })] }, c.label))) }), details && (SP_JSX.jsx(DFL.Focusable, { className: "vz-hltb-details", onActivate: () => DFL.Navigation.NavigateToExternalWeb(`https://howlongtobeat.com/game/${stats.gameId}`), onClick: () => DFL.Navigation.NavigateToExternalWeb(`https://howlongtobeat.com/game/${stats.gameId}`), children: t.hltbViewDetails }))] }));
+}
+// ----------------------------------------------------------------------------- reviews and progress
+const hoursFmt = (h) => (h >= 10 ? String(Math.round(h)) : (Math.round(h * 10) / 10).toString());
+const compact = (n) => (n >= 1000 ? `${n >= 10000 ? Math.round(n / 1000) : Math.round(n / 100) / 10}k` : String(n));
+// Steam's review verdict, and under it how far you are through the game: your hours against how long it takes.
+function StatsBlock({ appid, name }) {
+    const s = useSettings();
+    const steam = isSteamId(appid);
+    const reviews = useReviews(appid, s.reviewsShow && steam);
+    const stats = useHltb(appid, name, steam && s.progressShow);
+    const mins = Number((() => {
+        try {
+            return appStore.GetAppOverviewByAppID(appid)?.minutes_playtime_forever;
+        }
+        catch {
+            return 0;
+        }
+    })()) || 0;
+    const played = mins / 60;
+    const target = [stats.mainStat, stats.mainPlusStat, stats.completeStat].map(parseFloat).find((n) => n > 0) ?? 0;
+    const showReviews = s.reviewsShow && steam && !!reviews;
+    const showProgress = s.progressShow && (played > 0 || target > 0);
+    if (!showReviews && !showProgress)
+        return null;
+    const pct = target > 0 ? Math.min(100, (played / target) * 100) : 0;
+    return (SP_JSX.jsxs("div", { className: "vz-stats", style: place$1(s.statsX, s.statsY), children: [showReviews && reviews && (SP_JSX.jsxs("div", { className: "vz-reviews", style: { color: reviewColor(reviews.percent) }, children: [SP_JSX.jsx("strong", { children: reviews.label }), SP_JSX.jsxs("span", { children: [" · ", reviews.percent, "% \u00B7 ", compact(reviews.total), " ", t.reviewsCount] })] })), showProgress && (SP_JSX.jsxs("div", { className: "vz-progress", children: [target > 0 && (SP_JSX.jsx("div", { className: "vz-progress-bar", children: SP_JSX.jsx("div", { style: { width: `${pct}%` } }) })), SP_JSX.jsx("div", { className: "vz-progress-text", children: played > 0
+                            ? target > 0
+                                ? t.progressOf(hoursFmt(played), hoursFmt(target))
+                                : t.progressPlayed(hoursFmt(played))
+                            : t.progressNone })] }))] }));
 }
 // ----------------------------------------------------------------------------- player count
 const ICONS = { dot: FaCircle, signal: FaSignal, wifi: FaWifi, globe: FaGlobe, users: FaUsers, gamepad: FaGamepad, power: FaPowerOff };
@@ -2176,6 +2279,13 @@ ${page} ${c(ps.CloudStatusRow)}${busyCloud ? `:not(:has(${busyCloud}))` : ""} {
 }
 .vz-hltb-details.gpfocus { color: #000; background: #fff; }
 .vz-players { display: block; width: max-content; }
+.vz-stats { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 260px; }
+.vz-reviews { font-size: 13px; white-space: nowrap; }
+.vz-reviews span { color: var(--vz-muted); }
+.vz-progress { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.vz-progress-bar { width: 100%; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.15); overflow: hidden; }
+.vz-progress-bar > div { height: 100%; border-radius: 3px; background: var(--obs-accent, #b8f35a); }
+.vz-progress-text { font-size: 11px; text-transform: uppercase; color: var(--vz-muted); }
 .vz-trend { display: flex; flex-direction: column; gap: 3px; }
 .vz-trend svg { width: 100%; height: 56px; display: block; overflow: visible; }
 .vz-trend-cap {
@@ -4637,9 +4747,9 @@ function PlayersSettings() {
 function LayoutSettings() {
     const s = useSettings();
     const slider = (key, label, desc) => (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.SliderField, { label: label, description: desc, value: s[key], min: 0, max: 100, step: 2, showValue: true, valueSuffix: "%", resetValue: DEFAULT_SETTINGS()[key], onChange: (v) => setSetting(key, Math.round(v)) }) }));
-    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.PanelSection, { title: t.playersSection, children: [slider("playersX", t.layoutAcross, t.layoutAcrossDesc), slider("playersY", t.layoutDown, t.layoutDownDesc)] }), SP_JSX.jsxs(DFL.PanelSection, { title: t.hltbSection, children: [slider("hltbX", t.layoutAcross, t.layoutAcrossDesc), slider("hltbY", t.layoutDown, t.layoutDownDesc)] }), SP_JSX.jsx(DFL.PanelSection, { children: SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ButtonItem, { layout: "below", onClick: () => {
+    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.PanelSection, { title: t.playersSection, children: [slider("playersX", t.layoutAcross, t.layoutAcrossDesc), slider("playersY", t.layoutDown, t.layoutDownDesc)] }), SP_JSX.jsxs(DFL.PanelSection, { title: t.hltbSection, children: [slider("hltbX", t.layoutAcross, t.layoutAcrossDesc), slider("hltbY", t.layoutDown, t.layoutDownDesc)] }), SP_JSX.jsxs(DFL.PanelSection, { title: t.layoutStats, children: [slider("statsX", t.layoutAcross, t.layoutAcrossDesc), slider("statsY", t.layoutDown, t.layoutDownDesc)] }), SP_JSX.jsx(DFL.PanelSection, { children: SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ButtonItem, { layout: "below", onClick: () => {
                             const d = DEFAULT_SETTINGS();
-                            setSettings({ playersX: d.playersX, playersY: d.playersY, hltbX: d.hltbX, hltbY: d.hltbY });
+                            setSettings({ playersX: d.playersX, playersY: d.playersY, hltbX: d.hltbX, hltbY: d.hltbY, statsX: d.statsX, statsY: d.statsY });
                         }, children: t.layoutReset }) }) })] }));
 }
 
@@ -4675,12 +4785,12 @@ function SettingsPanel() {
         : "";
     const PARENT = { hltb: "page", players: "page", layout: "page" };
     const back = () => open(group ? PARENT[group] ?? null : null);
-    const pageMenu = (SP_JSX.jsxs(DFL.PanelSection, { title: t.groupBoxTitle, children: [row("hltb", t.hltbSection, hltbSummary), row("players", t.playersSection, s.players ? t.playersIconNames[s.playersIcon] : ""), row("layout", t.layoutSection, "")] }));
+    const pageMenu = (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.PanelSection, { title: t.boxItemsSection, children: [toggle("players", t.playersShowLabel, t.playersShowDesc), toggle("hltbShow", t.hltbShowLabel, t.hltbShowDesc), toggle("reviewsShow", t.reviewsLabel, t.reviewsDesc), toggle("progressShow", t.progressLabel, t.progressDesc)] }), SP_JSX.jsxs(DFL.PanelSection, { title: t.groupBoxTitle, children: [row("hltb", t.hltbSection, hltbSummary), row("players", t.playersSection, s.players ? t.playersIconNames[s.playersIcon] : ""), row("layout", t.layoutSection, "")] })] }));
     const body = group === "home" ? home : group === "look" ? look : group === "page" ? pageMenu : group === "layout" ? SP_JSX.jsx(LayoutSettings, {}) : group === "hltb" ? SP_JSX.jsx(HltbSettings, {}) : group === "players" ? SP_JSX.jsx(PlayersSettings, {}) : group === "addons" ? SP_JSX.jsx(AddonList, {}) : addon && AddonRows ? (SP_JSX.jsx(Guard, { name: `add-on ${addon.id}`, children: SP_JSX.jsx(AddonRows, {}) })) : null;
     if (body)
         return (SP_JSX.jsxs(DFL.Focusable, { onCancelButton: back, children: [SP_JSX.jsx(DFL.PanelSection, { children: SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.Field, { focusable: true, highlightOnFocus: true, onActivate: back, onClick: back, label: `‹  ${group && PARENT[group] ? t.groupPage : t.settingsBack}`, bottomSeparator: "none" }) }) }), body] }));
     // Three groups and the version: nothing to scroll through, each row says how its group stands.
-    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.PanelSection, { children: [row("home", t.groupHome, `${t.shelvesCount(shelvesOn)} · ${t.capsuleNames[s.capsule]}`), row("page", t.groupPage, [s.players ? t.playersSection : "", hltbSummary ? t.hltbSection : ""].filter(Boolean).join(" · ")), row("look", t.groupLook, s.theme ? `Obsidiana · ${t.colorNames[s.color]}` : t.lookOff)] }), SP_JSX.jsx(DFL.PanelSection, { title: t.updateSection, children: SP_JSX.jsx(UpdateRows, {}) })] }));
+    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.PanelSection, { children: [row("home", t.groupHome, `${t.shelvesCount(shelvesOn)} · ${t.capsuleNames[s.capsule]}`), row("page", t.groupPage, [s.players ? t.playersSection : "", s.hltbShow && hltbSummary ? t.hltbSection : "", s.reviewsShow ? t.reviewsLabel : "", s.progressShow ? t.progressLabel : ""].filter(Boolean).join(" · ")), row("look", t.groupLook, s.theme ? `Obsidiana · ${t.colorNames[s.color]}` : t.lookOff)] }), SP_JSX.jsx(DFL.PanelSection, { title: t.updateSection, children: SP_JSX.jsx(UpdateRows, {}) })] }));
 }
 // The group that was open stays open while Steam runs (coming back from a dialog, say).
 let lastGroup = null;

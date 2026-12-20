@@ -160,11 +160,19 @@ export function SettingsPanel() {
   const PARENT: Record<string, string | null> = { hltb: "page", players: "page", layout: "page" };
   const back = () => open(group ? PARENT[group] ?? null : null);
   const pageMenu = (
+    <>
+    <PanelSection title={t.boxItemsSection}>
+      {toggle("players", t.playersShowLabel, t.playersShowDesc)}
+      {toggle("hltbShow", t.hltbShowLabel, t.hltbShowDesc)}
+      {toggle("reviewsShow", t.reviewsLabel, t.reviewsDesc)}
+      {toggle("progressShow", t.progressLabel, t.progressDesc)}
+    </PanelSection>
     <PanelSection title={t.groupBoxTitle}>
       {row("hltb", t.hltbSection, hltbSummary)}
       {row("players", t.playersSection, s.players ? t.playersIconNames[s.playersIcon] : "")}
       {row("layout", t.layoutSection, "")}
     </PanelSection>
+    </>
   );
   const body =
     group === "home" ? home : group === "look" ? look : group === "page" ? pageMenu : group === "layout" ? <LayoutSettings /> : group === "hltb" ? <HltbSettings /> : group === "players" ? <PlayersSettings /> : group === "addons" ? <AddonList /> : addon && AddonRows ? (
@@ -188,7 +196,7 @@ export function SettingsPanel() {
     <>
       <PanelSection>
         {row("home", t.groupHome, `${t.shelvesCount(shelvesOn)} · ${t.capsuleNames[s.capsule]}`)}
-        {row("page", t.groupPage, [s.players ? t.playersSection : "", hltbSummary ? t.hltbSection : ""].filter(Boolean).join(" · "))}
+        {row("page", t.groupPage, [s.players ? t.playersSection : "", s.hltbShow && hltbSummary ? t.hltbSection : "", s.reviewsShow ? t.reviewsLabel : "", s.progressShow ? t.progressLabel : ""].filter(Boolean).join(" · "))}
         {row("look", t.groupLook, s.theme ? `Obsidiana · ${t.colorNames[s.color]}` : t.lookOff)}
       </PanelSection>
       <PanelSection title={t.updateSection}>

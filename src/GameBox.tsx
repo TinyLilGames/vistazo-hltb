@@ -5,6 +5,9 @@ import { t } from "./i18n";
 import { useHltb } from "./hltb";
 import { badgeColor, chartsUrl, formatCount, usePlayerCount } from "./players";
 import { useSettings } from "./settings";
+import { reviewColor, useReviews } from "./reviews";
+
+declare const appStore: any;
 
 // The box on a game's page: how long to beat (HLTB for Deck) and the live player count (PlayCount),
 // with the options each of those plugins has, set in Vistazo's settings.
@@ -20,10 +23,17 @@ const place = (x: number, y: number): CSSProperties => ({
 const isSteamId = (appid: number) => appid > 0 && appid < 2_000_000_000;
 
 export function GameBox({ appid, name }: { appid: number; name: string }) {
+  const s = useSettings();
+  // The box is as tall as the blocks that are on, plus some room so they can be moved.
+  const height = Math.max(
+    90,
+    40 + (s.players ? 34 : 0) + (s.hltbShow ? 86 : 0) + (s.reviewsShow || s.progressShow ? 18 + (s.reviewsShow ? 22 : 0) + (s.progressShow ? 34 : 0) : 0),
+  );
   return (
-    <div className="vz-box">
+    <div className="vz-box" style={{ height }}>
       <PlayersBlock appid={appid} />
       <HltbBlock appid={appid} name={name} />
+      <StatsBlock appid={appid} name={name} />
     </div>
   );
 }
@@ -39,7 +49,7 @@ function HltbBlock({ appid, name }: { appid: number; name: string }) {
     { on: s.hltbAllStyles, stat: stats.allStylesStat, label: t.hltbAllStyles },
   ].filter((c) => c.on);
   const details = s.hltbDetails && !!stats.gameId;
-  if (!cells.length && !details) return null;
+  if (!s.hltbShow || (!cells.length && !details)) return null;
   // The appearance options (text size, shadow) only apply once "customise" is on, as in HLTB for Deck.
   const style: CSSProperties = place(s.hltbX, s.hltbY);
   if (s.hltbCustom) {
@@ -68,6 +78,62 @@ function HltbBlock({ appid, name }: { appid: number; name: string }) {
         </Focusable>
       )}
     </Focusable>
+  );
+}
+
+// ----------------------------------------------------------------------------- reviews and progress
+const hoursFmt = (h: number) => (h >= 10 ? String(Math.round(h)) : (Math.round(h * 10) / 10).toString());
+const compact = (n: number) => (n >= 1000 ? `${n >= 10000 ? Math.round(n / 1000) : Math.round(n / 100) / 10}k` : String(n));
+
+// Steam's review verdict, and under it how far you are through the game: your hours against how long it takes.
+function StatsBlock({ appid, name }: { appid: number; name: string }) {
+  const s = useSettings();
+  const steam = isSteamId(appid);
+  const reviews = useReviews(appid, s.reviewsShow && steam);
+  const stats = useHltb(appid, name, steam && s.progressShow);
+  const mins = Number(
+    (() => {
+      try {
+        return appStore.GetAppOverviewByAppID(appid)?.minutes_playtime_forever;
+      } catch {
+        return 0;
+      }
+    })(),
+  ) || 0;
+  const played = mins / 60;
+  const target = [stats.mainStat, stats.mainPlusStat, stats.completeStat].map(parseFloat).find((n) => n > 0) ?? 0;
+  const showReviews = s.reviewsShow && steam && !!reviews;
+  const showProgress = s.progressShow && (played > 0 || target > 0);
+  if (!showReviews && !showProgress) return null;
+  const pct = target > 0 ? Math.min(100, (played / target) * 100) : 0;
+  return (
+    <div className="vz-stats" style={place(s.statsX, s.statsY)}>
+      {showReviews && reviews && (
+        <div className="vz-reviews" style={{ color: reviewColor(reviews.percent) }}>
+          <strong>{reviews.label}</strong>
+          <span>
+            {" · "}
+            {reviews.percent}% · {compact(reviews.total)} {t.reviewsCount}
+          </span>
+        </div>
+      )}
+      {showProgress && (
+        <div className="vz-progress">
+          {target > 0 && (
+            <div className="vz-progress-bar">
+              <div style={{ width: `${pct}%` }} />
+            </div>
+          )}
+          <div className="vz-progress-text">
+            {played > 0
+              ? target > 0
+                ? t.progressOf(hoursFmt(played), hoursFmt(target))
+                : t.progressPlayed(hoursFmt(played))
+              : t.progressNone}
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
