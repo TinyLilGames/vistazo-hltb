@@ -3,6 +3,9 @@
 A customized fork of [Vistazo](https://github.com/m4rz3r0/vistazo-decky) (v0.21.2) for [Decky Loader](https://decky.xyz),
 built for a handheld running Armada OS but usable anywhere Decky runs.
 
+![Home screen](Main.png)
+![Game page](Page.png)
+
 ## What's different from Vistazo
 
 - **How long to beat** on each game page, ported from *HLTB for Deck*: main, main + extras, completionist and all
