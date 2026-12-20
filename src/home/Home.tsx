@@ -472,7 +472,9 @@ function openGameMenu(game: Game, running: boolean, e: any) {
           {running ? t.backToGame : t.play}
         </MenuItem>
         <MenuItem onSelected={addTo}>{t.addTo}</MenuItem>
-        {hasSteamGridDb() && <MenuItem onSelected={() => openPage(appid)}>{t.changeArtwork}</MenuItem>}
+        {hasSteamGridDb() && (
+          <MenuItem onSelected={() => tryDo(() => Navigation.Navigate(`/steamgriddb/${appid}`))}>{t.changeArtwork}</MenuItem>
+        )}
         {game.steam && (
           <MenuItem onSelected={() => tryDo(() => SteamClient.Installs.OpenUninstallWizard([appid], false))}>
             {t.uninstall}
