@@ -56,3 +56,11 @@ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
 CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+## Obsidiana (color theme styles)
+By m4rz3r0 (the Vistazo author), the CSS Loader theme Obsidiana v1.22. Its stylesheet is included in `tools/obsidiana-shared.css`;
+`tools/gen-obsidiana.py` rewrites its class names so they survive Steam updates and produces `src/obsidiana.ts`.
+
+## Round Main Menu and QAM (rounded menus)
+By Theos and Metagawa, a CSS Loader theme. The idea and the corner layout (quick access menu rounds its left corners, main menu its
+right corners) follow it; no code is copied.

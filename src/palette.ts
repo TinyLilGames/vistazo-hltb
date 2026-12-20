@@ -1,5 +1,7 @@
 import { callable } from "@decky/api";
+import { quickAccessMenuClasses } from "@decky/ui";
 import { safe } from "./safe";
+import { OBSIDIANA_CSS } from "./obsidiana";
 import { COLORS, Settings, onSettings, settings } from "./settings";
 
 // The colour theme: true black and one vivid colour, with no stylesheet and no class names.
@@ -21,32 +23,30 @@ const PALETTES: Record<string, Palette> = {
   Sobrio: { accent: "#f2f2f2", rgb: [242, 242, 242], accent2: "#cfcfcf", on: "#0a0a0a", ring: "#ffffff" },
 };
 
-const hex = (n: number) => Math.round(Math.max(0, Math.min(255, n))).toString(16).padStart(2, "0");
-// Mixes a colour with black (t < 0) or white (t > 0).
-function shade([r, g, b]: [number, number, number], t: number): string {
-  const to = t < 0 ? 0 : 255;
-  const k = Math.abs(t);
-  return `#${hex(r + (to - r) * k)}${hex(g + (to - g) * k)}${hex(b + (to - b) * k)}`;
-}
-
 // Every variable the theme sets, by name. {} means "no theme".
-// Rounded corners for Steam's menus. Steam's class names carry a hash that changes, so these match
-// the readable part of the name only.
-const MENU_PARTS = [
-  "contextmenu_contextMenu",
-  "quickaccessmenu_Container",
-  "quickaccessmenu_Menu",
-  "mainmenu_Container",
-  "mainmenu_MainMenu",
-  "gamepaddialog_ModalDialog",
-  "modaldialog_",
-];
-const roundCss = (px: number) =>
-  `${MENU_PARTS.map((p) => `[class*="${p}"]`).join(", ")} { border-radius: ${px}px !important; overflow: hidden; }`;
+// Rounded menus, as in "Round Main Menu and QAM": the quick access menu rounds its left corners (it
+// slides in from the right edge), the main menu its right corners. The class names are matched by
+// their readable part, plus the real ones looked up in Steam's modules at runtime.
+const cls = (...names: (string | undefined)[]) =>
+  names.filter((n): n is string => !!n && /^[\w-]+$/.test(n)).map((n) => `.${n}`);
+function roundCss(px: number): string {
+  const qam: any = safe<any>(() => quickAccessMenuClasses, {});
+  const left = [
+    ...cls(qam.Container, qam.Menu),
+    '[class*="quickaccessmenu_Container_"]',
+    '[class*="quickaccessmenu_Menu_"]',
+  ];
+  const right = ['[class*="mainmenu_Menu_"]', '[class*="mainmenu_Open_"]', '[class*="mainmenu_Container_"]'];
+  return (
+    `${left.join(",\n")} { border-radius: ${px}px 0 0 ${px}px !important; }\n` +
+    `${right.join(",\n")} { border-radius: 0 ${px}px ${px}px 0 !important; }`
+  );
+}
 
 export function themeVars(s: Settings = settings()): Record<string, string> {
   const vars = colourVars(s);
-  if (s.menuRound && s.menuRadius > 0) vars.__css = roundCss(s.menuRadius);
+  const css = (s.theme ? OBSIDIANA_CSS + "\n" : "") + (s.menuRound && s.menuRadius > 0 ? roundCss(s.menuRadius) : "");
+  if (css) vars.__css = css;
   return vars;
 }
 
@@ -54,27 +54,7 @@ function colourVars(s: Settings): Record<string, string> {
   if (!s.theme) return {};
   const p = PALETTES[COLORS.includes(s.color) ? s.color : "Lima"];
   const [r, g, b] = p.rgb;
-  const tint = (a: number) => `rgba(${r}, ${g}, ${b}, ${a})`;
   return {
-    // Steam: surfaces go to black and graphite...
-    "--gpSystemDarkestGrey": "#000000",
-    "--gpSystemDarkerGrey": "#080808",
-    "--gpSystemDarkGrey": "#121212",
-    "--gpBackground-DarkSofter": "rgba(0, 0, 0, 0.2)",
-    "--gpBackground-DarkSoft": "rgba(0, 0, 0, 0.4)",
-    "--gpBackground-DarkMedium": "rgba(0, 0, 0, 0.6)",
-    "--gpBackground-DarkHard": "rgba(0, 0, 0, 0.8)",
-    // ...and the blue Steam uses for what is selected or pressable becomes the chosen colour.
-    "--gpColor-Blue": p.accent,
-    "--gpColor-BlueHi": p.accent2,
-    "--gpColor-DustyBlue": shade(p.rgb, -0.45),
-    "--gpColor-LightBlue": shade(p.rgb, 0.6),
-    "--gpColor-ChalkyBlue": p.accent,
-    "--gpBackground-LightSofter": tint(0.14),
-    "--gpBackground-LightSoft": tint(0.28),
-    "--gpBackground-LightMedium": tint(0.42),
-    "--gpBackground-LightHard": tint(0.56),
-    "--gpBackground-LightHarder": tint(0.68),
     // Vistazo's own screens.
     "--obs-bg": "#000000",
     "--obs-surface": "#121212",
@@ -85,6 +65,9 @@ function colourVars(s: Settings): Record<string, string> {
     "--obs-on-accent": p.on,
     "--obs-ring": p.ring ?? p.accent,
     "--obs-motion": s.motion ? "1" : "0",
+    ...(s.textLarge
+      ? { "--obs-fs-title": "28px", "--obs-fs-label": "19px", "--obs-fs-section": "15px", "--obs-fs-desc": "15px", "--obs-fs-button": "17px" }
+      : {}),
   };
 }
 

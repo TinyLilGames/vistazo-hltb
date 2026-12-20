@@ -74,11 +74,11 @@ export function SettingsPanel() {
               label={t.menuRadiusLabel}
               value={s.menuRadius}
               min={0}
-              max={24}
-              step={2}
+              max={40}
+              step={1}
               showValue
               valueSuffix="px"
-              resetValue={12}
+              resetValue={27}
               onChange={(v: number) => setSetting("menuRadius", Math.round(v))}
             />
           </PanelSectionRow>
@@ -300,6 +300,14 @@ function ThemeSection() {
               description={t.motionDesc}
               checked={s.motion}
               onChange={(v) => setSetting("motion", v)}
+            />
+          </PanelSectionRow>
+          <PanelSectionRow>
+            <ToggleField
+              label={t.textLargeLabel}
+              description={t.textLargeDesc}
+              checked={s.textLarge}
+              onChange={(v) => setSetting("textLarge", v)}
             />
           </PanelSectionRow>
           {reached && (
