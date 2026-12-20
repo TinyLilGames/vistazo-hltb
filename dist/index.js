@@ -2417,16 +2417,23 @@ const Panel = SP_REACT.memo(function Panel({ appid }) {
                                                         : "" })] }, a.id)))] }))] })) : ach === null ? null : (SP_JSX.jsx("div", { className: "vz-ach vz-ach-quiet", children: achFailed ? t.achievementsUnavailable : t.loadingAchievements })), SP_JSX.jsxs("div", { className: "vz-about", children: [SP_JSX.jsx(GameBox, { appid: appid, name: facts.name }), ach === null && SP_JSX.jsx("div", { className: "vz-ach-quiet", children: t.noAchievements })] })] })] }));
 });
 
+// Recent clients inline the header classes instead of exporting a CSS module.
+// The search container and avatar markup still identify the bar in that case.
+const styles = safe(() => DFL.findClassModule((m) => m.Header && m.CurrentUserAvatar), undefined);
+const selector = (key, fallback) => {
+    const name = styles && styles[key];
+    return name ? "." + CSS.escape(name) : fallback;
+};
+const topBar = selector("Header", ".FlexGrowUniversalSearch");
+const topAvatar = selector("CurrentUserAvatar", topBar);
+const topButton = selector("HeaderItem", topBar + " > .Focusable:not(:has(input))");
+const topSearch = topBar + ' input[type="search"]';
+
 const STYLE$1 = "vistazo-header";
-let holder = null;
 function css$1(shape) {
     if (shape === "steam")
         return "";
-    if (holder === null)
-        holder = safe(() => DFL.findClassModule((m) => m.Header && m.BatteryIcon && m.CurrentUserAvatar)?.CurrentUserAvatar ?? "", "");
-    if (!holder)
-        return ""; // Steam's top bar changed: it stays as it is
-    const me = `.${holder}`;
+    const me = topAvatar;
     // The square frame some profiles wear covers the corners, so it steps aside in both shapes.
     // Steam shows that edge with a rule of its own that outweighs a plain one.
     const status = `${me} .avatarHolder .avatarStatus.avatarStatus`;
@@ -2448,11 +2455,22 @@ ${me} .avatarHolder.ingame .avatarStatus.avatarStatus { background-color: var(--
 ${me} .avatarHolder:is(.away, .awayOrSnooze, .snooze) .avatarStatus.avatarStatus { background-color: #f2c94c !important; }
 ${me} .avatarHolder.offline .avatarStatus.avatarStatus { background-color: #8a8a8a !important; }`;
 }
-function apply$1() {
-    const doc = safe(() => SteamUIStore.WindowStore.GamepadUIMainWindowInstance?.BrowserWindow?.document, undefined);
-    if (!doc?.head)
-        return;
-    const wanted = css$1(settings().avatar);
+// In game, Steam draws its own copy of the header in the quick access window.
+// Reuse the navigation tree instead of observing mutations in every window.
+function documents() {
+    const docs = new Set();
+    const main = safe(() => SteamUIStore.WindowStore.GamepadUIMainWindowInstance?.BrowserWindow?.document, undefined);
+    if (main?.head)
+        docs.add(main);
+    const trees = safe(() => FocusNavController.m_ActiveContext?.m_rgGamepadNavigationTrees, []);
+    for (const tree of trees ?? []) {
+        const doc = tree.m_Root?.m_element?.ownerDocument;
+        if (doc?.head && doc.title.startsWith("QuickAccess"))
+            docs.add(doc);
+    }
+    return docs;
+}
+function applyTo(doc, wanted) {
     let style = doc.getElementById(STYLE$1);
     if (!wanted) {
         style?.remove();
@@ -2469,13 +2487,27 @@ function apply$1() {
 // Keeps the rules in Steam's window (it may not be there yet at start, and is made again after
 // leaving desktop mode); returns what takes them away when Vistazo unloads.
 function watchHeader() {
-    apply$1();
-    const stop = onSettings(apply$1);
-    const again = window.setInterval(apply$1, 4000);
+    const installed = new Set();
+    const apply = () => {
+        const wanted = css$1(settings().avatar);
+        for (const doc of installed) {
+            if (!doc.defaultView || doc.defaultView.closed)
+                installed.delete(doc);
+        }
+        for (const doc of documents())
+            installed.add(doc);
+        for (const doc of installed)
+            applyTo(doc, wanted);
+    };
+    apply();
+    const stop = onSettings(apply);
+    const again = window.setInterval(apply, 4000);
     return () => {
         stop();
         window.clearInterval(again);
-        safe(() => SteamUIStore.WindowStore.GamepadUIMainWindowInstance?.BrowserWindow?.document?.getElementById(STYLE$1)?.remove(), undefined);
+        for (const doc of installed)
+            applyTo(doc, "");
+        installed.clear();
     };
 }
 
@@ -3148,20 +3180,8 @@ const onlineFriends = () => safe(() => Number(ui().GetOnlineFriendCount()) || 0,
 // - No boxes, borders, blur or glow: hierarchy comes from brightness and size alone.
 // - One accent (lime, or the Obsidiana theme's colour) marks what is focused; the open shelf is white.
 // - Motion only answers the player's input.
-
-// Steam's top bar (clock, battery, search, avatar) gets a black veil, solid under Obsidiana. While the
-// home is on screen the veil goes, so the art runs to the top edge and the icons sit on it.
-let header = null;
-function headerCss() {
-    if (header === null) {
-        const cls = safe(() => DFL.findClassModule((m) => m.Header && m.BatteryIcon && m.CurrentUserAvatar)?.Header, "");
-        header = cls
-            ? `html[data-vh-home] .${cls}::before { background: transparent !important; backdrop-filter: none !important; }`
-            : "";
-    }
-    return header;
-}
 const homeCss = `
+html[data-vh-home] ${topBar}::before { background: transparent !important; backdrop-filter: none !important; }
 .vh-root {
   /* Follows the Obsidiana theme's colour when it is installed; lime on its own. */
   --vh-accent: var(--obs-accent, #B8F35A);
@@ -3551,7 +3571,7 @@ const homeCss = `
 }
 /* Steam's top bar keeps an empty, clickable strip across its middle, over the friends corner: the
    pointer must reach the corner through it. */
-html[data-vh-home] [class*="_2a1-sPpExCp24Q8dfImB0a"]:empty { pointer-events: none; }
+html[data-vh-home] ${topSearch}:empty:not(:focus):not(.gpfocus) { pointer-events: none; }
 `;
 
 const KEYBOARD_SOURCE = 2;
@@ -3670,7 +3690,7 @@ const Friends = SP_REACT.memo(function Friends() {
                 return;
             const corner = dot.current?.closest(".vh-friends");
             const target = e.target;
-            const btn = target?.closest?.('[class*="2HnVd7wV6yVaTiXfrBe3gq"], input[type="search"]');
+            const btn = target?.closest?.(topButton + ", " + topSearch);
             if (!corner || !btn || firstTopBarButton(corner) !== btn)
                 return;
             // With something typed in the search, left moves along the text.
@@ -3706,13 +3726,13 @@ const Friends = SP_REACT.memo(function Friends() {
 // Where Steam's top bar starts: its search (the magnifying glass, a folded search box), or the
 // leftmost shown button (notifications…) to the right of `from` when there is no search.
 function firstTopBarButton(from) {
-    const search = from.ownerDocument.querySelector('[class*="17M8gvakqjyaw_cLo6ntdl"] input[type="search"]');
+    const search = from.ownerDocument.querySelector(topSearch);
     if (search && search.getBoundingClientRect().width > 0)
         return search;
     const edge = from.getBoundingClientRect().right;
     let best = null;
     let bestX = Infinity;
-    from.ownerDocument.querySelectorAll('[class*="2HnVd7wV6yVaTiXfrBe3gq"]').forEach((el) => {
+    from.ownerDocument.querySelectorAll(topButton).forEach((el) => {
         const r = el.getBoundingClientRect();
         if (r.width > 0 && r.height > 0 && r.left >= edge - 1 && r.left < bestX) {
             best = el;
@@ -4068,7 +4088,7 @@ function Home() {
             ago && !playing ? { text: ago } : null,
         ].filter((m) => !!m)
         : [];
-    return (SP_JSX.jsxs(DFL.Focusable, { className: "vh-root", "flow-children": "column", onButtonDown: onButtonDown, style: { ["--vh-cover-h"]: `${CAPSULE_H[capsule]}px` }, children: [SP_JSX.jsx("style", { children: homeCss + headerCss() }), SP_JSX.jsx(Friends, {}), SP_JSX.jsxs("div", { className: "vh-stage", "aria-hidden": "true", children: [SP_JSX.jsx(Hero, { game: focused }), SP_JSX.jsx("div", { className: "vh-fade" })] }), SP_JSX.jsx("div", { className: "vh-title", ref: titleRef, children: focused && (SP_JSX.jsxs("div", { className: "vh-enter", children: [SP_JSX.jsx(Img, { className: "vh-logo", srcs: logoUrls(focused), fallback: SP_JSX.jsx("div", { className: "vh-name", children: focused.name }) }), meta.length > 0 && (SP_JSX.jsx("div", { className: "vh-meta", children: meta.map((m, i) => (SP_JSX.jsxs("span", { className: m.tone ? `vh-${m.tone}` : undefined, children: [m.tone === "platinum" && SP_JSX.jsx(PlatinumIcon, {}), m.text] }, i))) })), !!achievements?.total && (SP_JSX.jsx("div", { className: `vh-progress${won ? ` vh-${won}` : ""}`, children: SP_JSX.jsx("i", { style: { transform: `scaleX(${achievements.achieved / achievements.total})` } }) }))] }, focused.appid)) }), SP_JSX.jsxs("div", { className: "vh-shelves", children: [SP_JSX.jsx("span", { className: "vh-glyph", onClick: () => cycle(-1), children: keyboard ? t.keyPrevShelf : "L1" }), shelves.map((s, i) => (SP_JSX.jsx("span", { className: `vh-shelf${s.id === shelf ? " vh-on" : ""}`, onClick: () => {
+    return (SP_JSX.jsxs(DFL.Focusable, { className: "vh-root", "flow-children": "column", onButtonDown: onButtonDown, style: { ["--vh-cover-h"]: `${CAPSULE_H[capsule]}px` }, children: [SP_JSX.jsx("style", { children: homeCss }), SP_JSX.jsx(Friends, {}), SP_JSX.jsxs("div", { className: "vh-stage", "aria-hidden": "true", children: [SP_JSX.jsx(Hero, { game: focused }), SP_JSX.jsx("div", { className: "vh-fade" })] }), SP_JSX.jsx("div", { className: "vh-title", ref: titleRef, children: focused && (SP_JSX.jsxs("div", { className: "vh-enter", children: [SP_JSX.jsx(Img, { className: "vh-logo", srcs: logoUrls(focused), fallback: SP_JSX.jsx("div", { className: "vh-name", children: focused.name }) }), meta.length > 0 && (SP_JSX.jsx("div", { className: "vh-meta", children: meta.map((m, i) => (SP_JSX.jsxs("span", { className: m.tone ? `vh-${m.tone}` : undefined, children: [m.tone === "platinum" && SP_JSX.jsx(PlatinumIcon, {}), m.text] }, i))) })), !!achievements?.total && (SP_JSX.jsx("div", { className: `vh-progress${won ? ` vh-${won}` : ""}`, children: SP_JSX.jsx("i", { style: { transform: `scaleX(${achievements.achieved / achievements.total})` } }) }))] }, focused.appid)) }), SP_JSX.jsxs("div", { className: "vh-shelves", children: [SP_JSX.jsx("span", { className: "vh-glyph", onClick: () => cycle(-1), children: keyboard ? t.keyPrevShelf : "L1" }), shelves.map((s, i) => (SP_JSX.jsx("span", { className: `vh-shelf${s.id === shelf ? " vh-on" : ""}`, onClick: () => {
                             const at = shelves.findIndex((x) => x.id === shelf);
                             if (i === at)
                                 return;
@@ -4389,7 +4409,14 @@ function roundCss(px) {
         '[class*="quickaccessmenu_Container_"]',
         '[class*="quickaccessmenu_Menu_"]',
     ];
-    const right = ['[class*="mainmenu_Menu_"]', '[class*="mainmenu_Open_"]', '[class*="mainmenu_Container_"]'];
+    // Steam (SteamOS 3.9.8 and later) renamed the main menu's classes to short hashes: `.cTzdmBsj0u8-` is
+    // its Menu there. The older names stay for older Steam builds.
+    const right = [
+        '[class*="mainmenu_Menu_"]',
+        '[class*="mainmenu_Open_"]',
+        '[class*="mainmenu_Container_"]',
+        ".cTzdmBsj0u8-",
+    ];
     return (`${left.join(",\n")} { border-radius: ${px}px 0 0 ${px}px !important; }\n` +
         `${right.join(",\n")} { border-radius: 0 ${px}px ${px}px 0 !important; }`);
 }
@@ -6064,17 +6091,12 @@ function afterBody(props, out) {
             if (isBody(c))
                 wrapType(c, "play-bar", afterPlayBar);
     const idx = children.findIndex((c) => c && DFL.findInReactTree(c, isTabsHost));
-    // Steam's tabs (activity, "Your stuff"…) give way to the panel: the page is one screen with what
-    // matters on it and nothing below to scroll to. Kept inside a switch, so turning the panel off
-    // in the settings brings them back at once.
-    if (children[idx]?.key !== "vistazo-tabs")
-        children[idx] = SP_REACT.createElement(TabsSwitch, { key: "vistazo-tabs", own: own ? overview.appid : 0 }, children[idx]);
-    // The sticky copy (shown while scrolling) never gets the panel.
-    if (!props?.bStickyHeader &&
-        !children.some((c) => c?.key === "vistazo-panel")) {
-        children.splice(idx, 0, own
-            ? SP_REACT.createElement(OwnPanel, { key: "vistazo-panel", appid: overview.appid })
-            : SP_REACT.createElement(PagePanel, { key: "vistazo-panel", appid: overview.appid }));
+    // Keep the original tabs in the same boundary as the replacement. If the panel
+    // cannot render, the player can still navigate Steam's own page.
+    if (idx >= 0 && children[idx]?.key !== "vistazo-tabs") {
+        children[idx] = SP_REACT.createElement(TabsSwitch, {
+            key: "vistazo-tabs", own, appid: overview.appid, sticky: !!props.bStickyHeader,
+        }, children[idx]);
     }
     return out;
 }
@@ -6121,23 +6143,19 @@ const isHomeFrame = (x) => x?.props?.headerVisibility !== undefined && x?.props?
 function HomeSwitch({ steam }) {
     return SP_REACT.createElement(Guard, { name: "home", fallback: steam }, SP_REACT.createElement(Home));
 }
-function TabsSwitch({ own, children }) {
+function TabsSwitch({ own, appid, sticky, children }) {
     useAddons();
-    return (own ? shownOwner(own) : true) ? null : children;
+    const addon = own ? shownOwner(appid) : null;
+    if (own && !addon)
+        return children;
+    if (sticky)
+        return null;
+    return SP_REACT.createElement(Guard, {
+        name: addon ? "add-on page" : "page", key: JSON.stringify([appid, addon?.id]), fallback: children,
+    }, addon ? SP_REACT.createElement(AddonPage, { appid, addon }) : SP_REACT.createElement(Panel, { appid }));
 }
 function RowSwitch({ appid }) {
     return SP_REACT.createElement(Guard, { name: "play row", key: appid }, SP_REACT.createElement(RowActions, { appid }));
-}
-function OwnPanel({ appid }) {
-    useAddons();
-    const addon = shownOwner(appid);
-    return addon
-        ? SP_REACT.createElement(Guard, { name: "add-on page", key: `${addon.id}:${appid}` }, SP_REACT.createElement(AddonPage, { appid, addon }))
-        : null;
-}
-// Keyed by appid: a new game starts with fresh state.
-function PagePanel({ appid }) {
-    return SP_REACT.createElement(Guard, { name: "page", key: appid }, SP_REACT.createElement(Panel, { appid }));
 }
 function afterHome(_, out) {
     const frame = DFL.findInReactTree(out, isHomeFrame);

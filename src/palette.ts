@@ -24,7 +24,14 @@ function roundCss(px: number): string {
     '[class*="quickaccessmenu_Container_"]',
     '[class*="quickaccessmenu_Menu_"]',
   ];
-  const right = ['[class*="mainmenu_Menu_"]', '[class*="mainmenu_Open_"]', '[class*="mainmenu_Container_"]'];
+  // Steam (SteamOS 3.9.8 and later) renamed the main menu's classes to short hashes: `.cTzdmBsj0u8-` is
+  // its Menu there. The older names stay for older Steam builds.
+  const right = [
+    '[class*="mainmenu_Menu_"]',
+    '[class*="mainmenu_Open_"]',
+    '[class*="mainmenu_Container_"]',
+    ".cTzdmBsj0u8-",
+  ];
   return (
     `${left.join(",\n")} { border-radius: ${px}px 0 0 ${px}px !important; }\n` +
     `${right.join(",\n")} { border-radius: 0 ${px}px ${px}px 0 !important; }`

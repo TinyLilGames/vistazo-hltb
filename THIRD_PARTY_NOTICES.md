@@ -65,3 +65,7 @@ right corners) follow it; no code is copied.
 ## Clean Game Launch, Hide Volume Label, Rounded Keyboard (optional extras)
 CSS Loader themes by Niko (Clean Game Launch), Meembles + Star (Hide Volume Label) and CootMoon (Rounded Keyboard), rewritten as
 plugin options in `src/extras.ts`.
+
+## Vistazo 0.21.4 fixes
+The top bar class lookups (`src/topBar.ts`), the safer game-page panel guard and the header avatar change in the quick access window were
+merged from Vistazo 0.21.4 by m4rz3r0.
