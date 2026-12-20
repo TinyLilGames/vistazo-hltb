@@ -5,6 +5,7 @@
 import asyncio
 import hashlib
 import json
+import time
 
 import decky
 
@@ -15,11 +16,13 @@ except ImportError:  # the theme then only reaches what the frontend can reach
 
 # ================================ colour theme ================================
 CDP = "http://127.0.0.1:8080"
-EVERY = 10  # seconds between checks that the colours are still in each window
+EVERY = 1   # seconds between looks for new windows (the menus are made when opened)
+RECHECK = 20  # seconds between checks that the colours are still in a window already done
 
 _vars = {}      # what the frontend last asked for ({} = no theme)
 _status = {"tabs": [], "seen": [], "error": ""}
 _task = None
+_known = {}  # tab id -> (digest, when) of the windows already done
 
 
 def _wanted(title):
@@ -72,12 +75,21 @@ async def _sync(session):
     digest = hashlib.sha1(json.dumps(variables, sort_keys=True).encode()).hexdigest()[:12]
     async with session.get(f"{CDP}/json", timeout=aiohttp.ClientTimeout(total=4)) as r:
         tabs = await r.json(content_type=None)
+    ids = {t.get("id") for t in tabs}
+    for gone in [k for k in _known if k not in ids]:
+        del _known[gone]
     done = []
     _status["seen"] = [t.get("title", "") for t in tabs]
     for tab in tabs:
         url = tab.get("webSocketDebuggerUrl")
         title = tab.get("title", "")
         if not url or not _wanted(title):
+            continue
+        tid = tab.get("id", url)
+        seen = _known.get(tid)
+        if seen and seen[0] == digest and time.monotonic() - seen[1] < RECHECK:
+            if variables:
+                done.append(title)
             continue
         try:
             async with session.ws_connect(url, max_msg_size=0, timeout=6) as ws:
@@ -88,6 +100,7 @@ async def _sync(session):
                     done.append(title)
                 else:
                     await _call(ws, counter, _remove_js())
+                _known[tid] = (digest, time.monotonic())
         except Exception as e:  # one window failing must not stop the others
             decky.logger.warning("theme: %s: %s", title, e)
     _status["tabs"] = done

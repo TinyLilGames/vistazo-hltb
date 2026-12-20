@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { OfferState, installAddon, readAddonList, useAddonList } from "./addonList";
 import { allAddons, useAddons } from "./addons";
 import { Guard } from "./Guard";
+import { KEYBOARD_RADII } from "./extras";
 import { AVATARS, CAPSULES, COLORS, Settings, setSetting, useSettings } from "./settings";
 import { availableShelves } from "./home/data";
 import { checkForUpdate, installUpdate, useUpdate } from "./update";
@@ -80,6 +81,21 @@ export function SettingsPanel() {
               valueSuffix="px"
               resetValue={27}
               onChange={(v: number) => setSetting("menuRadius", Math.round(v))}
+            />
+          </PanelSectionRow>
+        )}
+      </PanelSection>
+      <PanelSection title={t.extrasSection}>
+        {toggle("cleanLaunch", t.cleanLaunchLabel, t.cleanLaunchDesc)}
+        {toggle("hideVolume", t.hideVolumeLabel, t.hideVolumeDesc)}
+        {toggle("keyboardRound", t.keyboardRoundLabel, t.keyboardRoundDesc)}
+        {s.keyboardRound && (
+          <PanelSectionRow>
+            <DropdownItem
+              label={t.keyboardRadiusLabel}
+              rgOptions={KEYBOARD_RADII.map((n) => ({ data: n, label: `${n}px` }))}
+              selectedOption={s.keyboardRadius}
+              onChange={(o) => setSetting("keyboardRadius", o.data)}
             />
           </PanelSectionRow>
         )}

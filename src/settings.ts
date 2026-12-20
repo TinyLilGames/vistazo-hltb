@@ -11,6 +11,10 @@ export interface Settings {
   capsule: Capsule; // size of the covers on the home shelves
   menuRound: boolean; // round the corners of Steam's menus
   menuRadius: number; // px, 0-40 (27 = the "Round Main Menu and QAM" theme at 0.8)
+  cleanLaunch: boolean; // plainer game-launch screen
+  hideVolume: boolean; // hide the volume label
+  keyboardRound: boolean; // rounded on-screen keyboard keys
+  keyboardRadius: number; // px, one of KEYBOARD_RADII
   textLarge: boolean; // bigger text in the theme
   theme: boolean; // the black + accent colour theme
   color: string; // the accent: one of COLORS
@@ -48,7 +52,7 @@ export const AVATARS = ["round", "rounded", "steam"] as const;
 export type Avatar = (typeof AVATARS)[number];
 
 const KEY = "vistazo:settings";
-const DEFAULTS: Settings = { aOpensPage: false, shelves: ["installed", "retro"], avatar: "round", capsule: "large", menuRound: true, menuRadius: 27, textLarge: false, theme: true, color: "Lima", motion: true,
+const DEFAULTS: Settings = { aOpensPage: false, shelves: ["installed", "retro"], avatar: "round", capsule: "large", menuRound: true, menuRadius: 27, textLarge: false, cleanLaunch: true, hideVolume: true, keyboardRound: true, keyboardRadius: 10, theme: true, color: "Lima", motion: true,
   hltbMain: true, hltbMainPlus: true, hltbComplete: true, hltbAllStyles: true, hltbDetails: true,
   hltbCustom: false, hltbTextShadow: false, hltbTextScale: 100, hltbOffset: 0,
   players: true, playersIcon: "dot", playersAnimate: true, playersSize: 1, playersHideOnline: false, playersOffset: 50,
@@ -68,6 +72,7 @@ function read(): Settings {
   if (!COLORS.includes(out.color)) out.color = DEFAULTS.color;
   if (!PLAYER_ICONS.includes(out.playersIcon)) out.playersIcon = DEFAULTS.playersIcon;
   out.menuRadius = Math.min(40, Math.max(0, Math.round(Number(out.menuRadius ?? 27)) || 0));
+  if (![1, 2.5, 5, 7.5, 10, 12.5, 15, 17.5, 20].includes(out.keyboardRadius)) out.keyboardRadius = 10;
   out.hltbOffset = Math.min(40, Math.max(-20, Math.round(Number(out.hltbOffset) || 0)));
   out.hltbTextScale = Math.min(150, Math.max(75, Number(out.hltbTextScale) || 100));
   out.playersOffset = Math.min(100, Math.max(0, Number(out.playersOffset ?? 50) || 0));
