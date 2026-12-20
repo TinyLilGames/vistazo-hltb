@@ -3,9 +3,6 @@
 A customized fork of [Vistazo](https://github.com/m4rz3r0/vistazo-decky) (v0.21.2) for [Decky Loader](https://decky.xyz),
 built for a handheld running Armada OS but usable anywhere Decky runs.
 
-![Home screen](20261219144708_1.jpg)
-![Game page](20261219144724_1.jpg)
-
 ## What's different from Vistazo
 
 - **How long to beat** on each game page, ported from *HLTB for Deck*: main, main + extras, completionist and all
@@ -13,11 +10,12 @@ built for a handheld running Armada OS but usable anywhere Decky runs.
 - **Live player count** on each game page, ported from *PlayCount*: icon, size, colors, rounded corners, animation, and
   a horizontal position slider that keeps the badge inside the box.
 - **Larger home capsules**: normal, large (default) or extra large.
-- **Built-in color themes** work in progress (Lima, Fucsia, Azul, Sobrio) that work without CSS Loader.
-- **Start on a capsule** opens a short menu: Play, Add to…, Uninstall, Properties.
+- **Built-in color themes** (Lima, Fucsia, Azul, Sobrio) that work without CSS Loader.
+- **Start (or Y) on a capsule** opens a short menu: Play, Add to…, Change artwork… (only with the SteamGridDB plugin), Uninstall, Properties.
+- **Rounded menu corners** for Steam's menus, with an adjustable radius (12 px by default, like the capsules).
 - Game description, genre, size on disk, Deck verdict and ProtonDB removed from the game page.
 - Add-ons section and the Retro / add-on shelves removed.
-- Self-update is disabled so the upstream updater cannot overwrite these changes.
+- Updates come from this repo's releases through Decky's own installer (Settings → Update).
 
 ## Install
 

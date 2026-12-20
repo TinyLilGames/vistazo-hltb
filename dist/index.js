@@ -98,6 +98,7 @@ const es = {
     gamePage: "Ficha del juego",
     fullLibrary: "Biblioteca completa",
     addTo: "Añadir a…",
+    changeArtwork: "Cambiar imagen…",
     favorites: "Favoritos",
     properties: "Propiedades…",
     options: "Opciones",
@@ -201,6 +202,9 @@ const es = {
     avatarLabel: "Tu foto",
     avatarDesc: "La forma de tu foto de perfil, arriba a la derecha.",
     avatarNames: { steam: "Como en Steam", rounded: "Esquinas redondeadas", round: "Redonda" },
+    menuRoundLabel: "Esquinas redondeadas en los menús",
+    menuRoundDesc: "Redondea los menús de Steam (rápido, principal y contextuales).",
+    menuRadiusLabel: "Radio de las esquinas",
     capsuleLabel: "Tamaño de las portadas",
     capsuleDesc: "El tamaño de las portadas en el inicio.",
     capsuleNames: { normal: "Normal", large: "Grande", xl: "Muy grande" },
@@ -311,6 +315,7 @@ const en = {
     gamePage: "Game page",
     fullLibrary: "Full library",
     addTo: "Add to…",
+    changeArtwork: "Change artwork…",
     favorites: "Favorites",
     properties: "Properties…",
     options: "Options",
@@ -412,6 +417,9 @@ const en = {
     avatarLabel: "Your picture",
     avatarDesc: "The shape of your profile picture, at the top right.",
     avatarNames: { steam: "As Steam shows it", rounded: "Rounded corners", round: "Round" },
+    menuRoundLabel: "Rounded menu corners",
+    menuRoundDesc: "Rounds Steam's menus (quick access, main and context menus).",
+    menuRadiusLabel: "Corner radius",
     capsuleLabel: "Capsule size",
     capsuleDesc: "How big the covers are on the home screen.",
     capsuleNames: { normal: "Normal", large: "Large", xl: "Extra large" },
@@ -1500,7 +1508,7 @@ const CAPSULES = ["normal", "large", "xl"];
 const CAPSULE_H = { normal: 150, large: 210, xl: 260 };
 const AVATARS = ["round", "rounded", "steam"];
 const KEY$2 = "vistazo:settings";
-const DEFAULTS = { aOpensPage: false, shelves: ["installed", "retro"], avatar: "round", capsule: "large", theme: true, color: "Lima", motion: true,
+const DEFAULTS = { aOpensPage: false, shelves: ["installed", "retro"], avatar: "round", capsule: "large", menuRound: true, menuRadius: 12, theme: true, color: "Lima", motion: true,
     hltbMain: true, hltbMainPlus: true, hltbComplete: true, hltbAllStyles: true, hltbDetails: true,
     hltbCustom: false, hltbTextShadow: false, hltbTextScale: 100, hltbOffset: 0,
     players: true, playersIcon: "dot", playersAnimate: true, playersSize: 1, playersHideOnline: false, playersOffset: 50,
@@ -1524,6 +1532,7 @@ function read() {
         out.color = DEFAULTS.color;
     if (!PLAYER_ICONS.includes(out.playersIcon))
         out.playersIcon = DEFAULTS.playersIcon;
+    out.menuRadius = Math.min(24, Math.max(0, Math.round(Number(out.menuRadius ?? 12)) || 0));
     out.hltbOffset = Math.min(40, Math.max(-20, Math.round(Number(out.hltbOffset) || 0)));
     out.hltbTextScale = Math.min(150, Math.max(75, Number(out.hltbTextScale) || 100));
     out.playersOffset = Math.min(100, Math.max(0, Number(out.playersOffset ?? 50) || 0));
@@ -3800,6 +3809,8 @@ function centerInRow(e) {
 }
 const openPage = (appid) => DFL.Navigation.Navigate(`/library/app/${appid}`);
 const openLibrary = () => DFL.Navigation.Navigate("/library");
+// SteamGridDB's own Decky plugin is what changes artwork; its entry shows only when it is installed.
+const hasSteamGridDb = () => !!tryGet(() => DeckyPluginLoader.plugins.some((p) => /steamgriddb/i.test(String(p?.name ?? ""))));
 const tryDo = (fn) => {
     try {
         fn();
@@ -3834,7 +3845,7 @@ function openGameMenu(game, running, e) {
         const all = [fav, ...cols.filter((c) => c.id !== "favorite")].filter(Boolean);
         tryDo(() => DFL.showContextMenu(SP_JSX.jsx(DFL.Menu, { label: t.addTo, children: all.map((c) => (SP_JSX.jsx(DFL.MenuItem, { onSelected: () => toggleIn(c, appid), children: (inCollection(c, appid) ? "✓ " : "") + (c.id === "favorite" ? t.favorites : c.displayName) }, c.id))) }), target));
     };
-    tryDo(() => DFL.showContextMenu(SP_JSX.jsxs(DFL.Menu, { label: game.name, children: [SP_JSX.jsx(DFL.MenuItem, { onSelected: () => (running ? openPage(appid) : launch(game)), children: running ? t.backToGame : t.play }), SP_JSX.jsx(DFL.MenuItem, { onSelected: addTo, children: t.addTo }), game.steam && (SP_JSX.jsx(DFL.MenuItem, { onSelected: () => tryDo(() => SteamClient.Installs.OpenUninstallWizard([appid], false)), children: t.uninstall })), SP_JSX.jsx(DFL.MenuItem, { onSelected: () => tryDo(() => SteamClient.Apps.OpenAppSettingsDialog(appid, "general")), children: t.properties })] }), target));
+    tryDo(() => DFL.showContextMenu(SP_JSX.jsxs(DFL.Menu, { label: game.name, children: [SP_JSX.jsx(DFL.MenuItem, { onSelected: () => (running ? openPage(appid) : launch(game)), children: running ? t.backToGame : t.play }), SP_JSX.jsx(DFL.MenuItem, { onSelected: addTo, children: t.addTo }), hasSteamGridDb() && SP_JSX.jsx(DFL.MenuItem, { onSelected: () => openPage(appid), children: t.changeArtwork }), game.steam && (SP_JSX.jsx(DFL.MenuItem, { onSelected: () => tryDo(() => SteamClient.Installs.OpenUninstallWizard([appid], false)), children: t.uninstall })), SP_JSX.jsx(DFL.MenuItem, { onSelected: () => tryDo(() => SteamClient.Apps.OpenAppSettingsDialog(appid, "general")), children: t.properties })] }), target));
 }
 function tryGet(fn) {
     try {
@@ -4050,8 +4061,9 @@ function Home() {
 }
 
 const NAME = "Vistazo +HLTB";
+const LATEST = "https://api.github.com/repos/TinyLilGames/vistazo-hltb/releases/latest";
 // Only a zip from this project's own releases is ever handed to the installer.
-const DOWNLOADS = "https://github.com/m4rz3r0/vistazo-decky/releases/download/";
+const DOWNLOADS = "https://github.com/TinyLilGames/vistazo-hltb/releases/download/";
 const UPDATE$1 = 2; // Decky's PluginInstallType.UPDATE
 const DAY$1 = 24 * 60 * 60 * 1000;
 const KEY$1 = "vistazo:update";
@@ -4069,10 +4081,10 @@ function isNewer(candidate, than) {
 // Reads a release as GitHub describes it; null unless it has this project's zip with its checksum.
 function readRelease(data) {
     const version = /^v(\d+(\.\d+)*)$/.exec(String(data?.tag_name ?? ""))?.[1];
-    const asset = (Array.isArray(data?.assets) ? data.assets : []).find((a) => a?.name === "Vistazo.zip");
+    const asset = (Array.isArray(data?.assets) ? data.assets : []).find((a) => a?.name === "Vistazo-HLTB.zip");
     const url = String(asset?.browser_download_url ?? "");
     const hash = /^sha256:([0-9a-f]{64})$/.exec(String(asset?.digest ?? ""))?.[1];
-    if (!version || !hash || url !== `${DOWNLOADS}v${version}/Vistazo.zip`)
+    if (!version || !hash || url !== `${DOWNLOADS}v${version}/Vistazo-HLTB.zip`)
         return null;
     return { version, url, hash };
 }
@@ -4087,7 +4099,7 @@ function load$1() {
 // What was saved goes through the same checks as what GitHub sends.
 const readSaved = (r) => readRelease({
     tag_name: `v${r?.version}`,
-    assets: [{ name: "Vistazo.zip", browser_download_url: r?.url, digest: `sha256:${r?.hash}` }],
+    assets: [{ name: "Vistazo-HLTB.zip", browser_download_url: r?.url, digest: `sha256:${r?.hash}` }],
 });
 let saved = load$1();
 let checking = false;
@@ -4107,10 +4119,31 @@ function state() {
     const available = !!saved.latest && !!current && isNewer(saved.latest.version, current);
     return { current, latest: saved.latest, available, checking, failed: failed$1 };
 }
+const publish$1 = () => {
+    const s = state();
+    for (const fn of listeners$2)
+        fn(s);
+};
 // Asks GitHub. Without `force` it keeps to once a day.
 async function checkForUpdate(force = false) {
-    // This is a customised build: the stock Vistazo releases would replace it, so it never looks.
-    return;
+    // Math.abs: a clock that was ahead when this was saved must not stop the checks.
+    if (checking || (!force && Math.abs(Date.now() - saved.at) < DAY$1))
+        return;
+    checking = true;
+    failed$1 = false;
+    publish$1();
+    try {
+        const reply = await fetch(LATEST, { headers: { Accept: "application/vnd.github+json" } });
+        if (!reply.ok)
+            throw new Error(String(reply.status));
+        save({ at: Date.now(), latest: readRelease(await reply.json()) });
+    }
+    catch (e) {
+        failed$1 = true;
+        console.warn("[Vistazo] update check", e);
+    }
+    checking = false;
+    publish$1();
 }
 let asked = 0;
 // Opens Decky's own "update plugin" dialog for the newest release.
@@ -4288,7 +4321,25 @@ function shade([r, g, b], t) {
     return `#${hex(r + (to - r) * k)}${hex(g + (to - g) * k)}${hex(b + (to - b) * k)}`;
 }
 // Every variable the theme sets, by name. {} means "no theme".
+// Rounded corners for Steam's menus. Steam's class names carry a hash that changes, so these match
+// the readable part of the name only.
+const MENU_PARTS = [
+    "contextmenu_contextMenu",
+    "quickaccessmenu_Container",
+    "quickaccessmenu_Menu",
+    "mainmenu_Container",
+    "mainmenu_MainMenu",
+    "gamepaddialog_ModalDialog",
+    "modaldialog_",
+];
+const roundCss = (px) => `${MENU_PARTS.map((p) => `[class*="${p}"]`).join(", ")} { border-radius: ${px}px !important; overflow: hidden; }`;
 function themeVars(s = settings()) {
+    const vars = colourVars(s);
+    if (s.menuRound && s.menuRadius > 0)
+        vars.__css = roundCss(s.menuRadius);
+    return vars;
+}
+function colourVars(s) {
     if (!s.theme)
         return {};
     const p = PALETTES[COLORS.includes(s.color) ? s.color : "Lima"];
@@ -4340,11 +4391,27 @@ function paint(doc, vars) {
                 if (!(n in vars))
                     el.style.removeProperty(n);
             for (const [k, v] of Object.entries(vars))
-                if (el.style.getPropertyValue(k) !== v)
+                if (k !== "__css" && el.style.getPropertyValue(k) !== v)
                     el.style.setProperty(k, v, "important");
         }
+        // Also as a stylesheet on every element with !important: Steam re-declares some of these
+        // variables on inner elements, where the ones on the root would never reach.
+        let st = doc.getElementById("vz-theme-css");
+        const keys = Object.keys(vars).filter((k) => k !== "__css");
+        if (Object.keys(vars).length) {
+            const css = (keys.length ? `*, *::before, *::after { ${keys.map((k) => `${k}: ${vars[k]} !important;`).join(" ")} }\n` : "") + (vars.__css ?? "");
+            if (!st) {
+                st = doc.createElement("style");
+                st.id = "vz-theme-css";
+                (doc.head ?? root).appendChild(st);
+            }
+            if (st.textContent !== css)
+                st.textContent = css;
+        }
+        else
+            st?.remove();
         if (Object.keys(vars).length)
-            root.setAttribute(MARK$1, JSON.stringify(Object.keys(vars)));
+            root.setAttribute(MARK$1, JSON.stringify(keys));
         else
             root.removeAttribute(MARK$1);
     }, undefined);
@@ -4449,7 +4516,7 @@ function SettingsPanel() {
                     const blockedBy = on && s.shelves.length <= 1 ? t.lastShelf : undefined;
                     return (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ToggleField, { label: shelf.label, description: blockedBy ?? shelfDesc(shelf.id), checked: on, disabled: !!blockedBy, onChange: (v) => setSetting("shelves", v ? [...s.shelves, shelf.id] : s.shelves.filter((id) => id !== shelf.id)) }) }, shelf.id));
                 }) })] }));
-    const look = (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(ThemeSection, {}), SP_JSX.jsx(DFL.PanelSection, { title: t.capsuleLabel, children: SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.DropdownItem, { label: t.capsuleLabel, description: t.capsuleDesc, rgOptions: CAPSULES.map((c) => ({ data: c, label: t.capsuleNames[c] })), selectedOption: s.capsule, onChange: (o) => setSetting("capsule", o.data) }) }) }), SP_JSX.jsx(DFL.PanelSection, { title: t.topBarSection, children: SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.DropdownItem, { label: t.avatarLabel, description: t.avatarDesc, rgOptions: AVATARS.map((a) => ({ data: a, label: t.avatarNames[a] })), selectedOption: s.avatar, onChange: (o) => setSetting("avatar", o.data) }) }) })] }));
+    const look = (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(ThemeSection, {}), SP_JSX.jsxs(DFL.PanelSection, { title: t.menuRoundLabel, children: [toggle("menuRound", t.menuRoundLabel, t.menuRoundDesc), s.menuRound && (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.SliderField, { label: t.menuRadiusLabel, value: s.menuRadius, min: 0, max: 24, step: 2, showValue: true, valueSuffix: "px", resetValue: 12, onChange: (v) => setSetting("menuRadius", Math.round(v)) }) }))] }), SP_JSX.jsx(DFL.PanelSection, { title: t.capsuleLabel, children: SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.DropdownItem, { label: t.capsuleLabel, description: t.capsuleDesc, rgOptions: CAPSULES.map((c) => ({ data: c, label: t.capsuleNames[c] })), selectedOption: s.capsule, onChange: (o) => setSetting("capsule", o.data) }) }) }), SP_JSX.jsx(DFL.PanelSection, { title: t.topBarSection, children: SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.DropdownItem, { label: t.avatarLabel, description: t.avatarDesc, rgOptions: AVATARS.map((a) => ({ data: a, label: t.avatarNames[a] })), selectedOption: s.avatar, onChange: (o) => setSetting("avatar", o.data) }) }) })] }));
     // The settings are a short menu of groups, each opening its own few settings: nothing to scroll
     // through to find one. Each row says in a few words how that group stands now.
     const [group, setGroup] = SP_REACT.useState(lastGroup);

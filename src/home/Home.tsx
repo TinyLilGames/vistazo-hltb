@@ -418,6 +418,10 @@ const openLibrary = () => Navigation.Navigate("/library");
 declare const SteamClient: any;
 declare const collectionStore: any;
 declare const appStore: any;
+declare const DeckyPluginLoader: any;
+// SteamGridDB's own Decky plugin is what changes artwork; its entry shows only when it is installed.
+const hasSteamGridDb = () =>
+  !!tryGet(() => DeckyPluginLoader.plugins.some((p: any) => /steamgriddb/i.test(String(p?.name ?? ""))));
 const tryDo = (fn: () => void) => {
   try {
     fn();
@@ -468,6 +472,7 @@ function openGameMenu(game: Game, running: boolean, e: any) {
           {running ? t.backToGame : t.play}
         </MenuItem>
         <MenuItem onSelected={addTo}>{t.addTo}</MenuItem>
+        {hasSteamGridDb() && <MenuItem onSelected={() => openPage(appid)}>{t.changeArtwork}</MenuItem>}
         {game.steam && (
           <MenuItem onSelected={() => tryDo(() => SteamClient.Installs.OpenUninstallWizard([appid], false))}>
             {t.uninstall}

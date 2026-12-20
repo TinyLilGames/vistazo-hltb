@@ -1,5 +1,5 @@
 import { t } from "./i18n";
-import { ButtonItem, DropdownItem, Field, Focusable, PanelSection, PanelSectionRow, ToggleField } from "@decky/ui";
+import { ButtonItem, DropdownItem, Field, Focusable, PanelSection, PanelSectionRow, SliderField, ToggleField } from "@decky/ui";
 import { useEffect, useRef, useState } from "react";
 import { OfferState, installAddon, readAddonList, useAddonList } from "./addonList";
 import { allAddons, useAddons } from "./addons";
@@ -66,6 +66,24 @@ export function SettingsPanel() {
   const look = (
     <>
       <ThemeSection />
+      <PanelSection title={t.menuRoundLabel}>
+        {toggle("menuRound", t.menuRoundLabel, t.menuRoundDesc)}
+        {s.menuRound && (
+          <PanelSectionRow>
+            <SliderField
+              label={t.menuRadiusLabel}
+              value={s.menuRadius}
+              min={0}
+              max={24}
+              step={2}
+              showValue
+              valueSuffix="px"
+              resetValue={12}
+              onChange={(v: number) => setSetting("menuRadius", Math.round(v))}
+            />
+          </PanelSectionRow>
+        )}
+      </PanelSection>
       <PanelSection title={t.capsuleLabel}>
         <PanelSectionRow>
           <DropdownItem

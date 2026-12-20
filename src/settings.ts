@@ -9,6 +9,8 @@ export interface Settings {
   shelves: string[]; // home shelves on show, by id (see availableShelves)
   avatar: Avatar; // the shape of the player's picture in the top bar
   capsule: Capsule; // size of the covers on the home shelves
+  menuRound: boolean; // round the corners of Steam's menus
+  menuRadius: number; // px, 0-24 (the capsules use 12)
   theme: boolean; // the black + accent colour theme
   color: string; // the accent: one of COLORS
   motion: boolean; // covers grow when chosen, changes ease in
@@ -45,7 +47,7 @@ export const AVATARS = ["round", "rounded", "steam"] as const;
 export type Avatar = (typeof AVATARS)[number];
 
 const KEY = "vistazo:settings";
-const DEFAULTS: Settings = { aOpensPage: false, shelves: ["installed", "retro"], avatar: "round", capsule: "large", theme: true, color: "Lima", motion: true,
+const DEFAULTS: Settings = { aOpensPage: false, shelves: ["installed", "retro"], avatar: "round", capsule: "large", menuRound: true, menuRadius: 12, theme: true, color: "Lima", motion: true,
   hltbMain: true, hltbMainPlus: true, hltbComplete: true, hltbAllStyles: true, hltbDetails: true,
   hltbCustom: false, hltbTextShadow: false, hltbTextScale: 100, hltbOffset: 0,
   players: true, playersIcon: "dot", playersAnimate: true, playersSize: 1, playersHideOnline: false, playersOffset: 50,
@@ -64,6 +66,7 @@ function read(): Settings {
   if (!CAPSULES.includes(out.capsule)) out.capsule = DEFAULTS.capsule;
   if (!COLORS.includes(out.color)) out.color = DEFAULTS.color;
   if (!PLAYER_ICONS.includes(out.playersIcon)) out.playersIcon = DEFAULTS.playersIcon;
+  out.menuRadius = Math.min(24, Math.max(0, Math.round(Number(out.menuRadius ?? 12)) || 0));
   out.hltbOffset = Math.min(40, Math.max(-20, Math.round(Number(out.hltbOffset) || 0)));
   out.hltbTextScale = Math.min(150, Math.max(75, Number(out.hltbTextScale) || 100));
   out.playersOffset = Math.min(100, Math.max(0, Number(out.playersOffset ?? 50) || 0));

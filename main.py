@@ -51,8 +51,10 @@ def _check_js(digest):
 def _apply_js(variables, digest):
     return ("(()=>{const v=" + json.dumps(variables) + ";const r=document.documentElement;"
             "for(const e of [r,document.body]){if(!e)continue;"
-            "for(const k in v)e.style.setProperty(k,v[k],'important');}"
-            "r.dataset.vzNames=JSON.stringify(Object.keys(v));"
+            "for(const k in v)if(k!=='__css')e.style.setProperty(k,v[k],'important');}"
+            "let s=document.getElementById('vz-theme-css');if(!s){s=document.createElement('style');s.id='vz-theme-css';(document.head||r).appendChild(s);}"
+            "const ks=Object.keys(v).filter(k=>k!=='__css');s.textContent=(ks.length?'*,*::before,*::after{'+ks.map(k=>k+':'+v[k]+' !important;').join(' ')+'}\\n':'')+(v.__css||'');"
+            "r.dataset.vzNames=JSON.stringify(Object.keys(v).filter(k=>k!=='__css'));"
             f"r.dataset.vzTheme='{digest}';return true;}})()")
 
 
@@ -60,6 +62,7 @@ def _remove_js():
     return ("(()=>{const r=document.documentElement;let n=[];"
             "try{n=JSON.parse(r.dataset.vzNames||'[]');}catch(e){}"
             "for(const e of [r,document.body]){if(!e)continue;for(const k of n)e.style.removeProperty(k);}"
+            "const s=document.getElementById('vz-theme-css');if(s)s.remove();"
             "delete r.dataset.vzNames;delete r.dataset.vzTheme;return true;})()")
 
 

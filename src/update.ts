@@ -11,12 +11,12 @@ import { safe } from "./safe";
 declare const DeckyBackend: any;
 declare const DeckyPluginLoader: any;
 
-// Never offer the upstream releases (they would overwrite the customisations).
-const CUSTOM_BUILD = true;
+// Updates come only from this fork's own releases, never from the upstream Vistazo.
+const CUSTOM_BUILD = false;
 const NAME = "Vistazo +HLTB";
-const LATEST = "https://api.github.com/repos/m4rz3r0/vistazo-decky/releases/latest";
+const LATEST = "https://api.github.com/repos/TinyLilGames/vistazo-hltb/releases/latest";
 // Only a zip from this project's own releases is ever handed to the installer.
-const DOWNLOADS = "https://github.com/m4rz3r0/vistazo-decky/releases/download/";
+const DOWNLOADS = "https://github.com/TinyLilGames/vistazo-hltb/releases/download/";
 const UPDATE = 2; // Decky's PluginInstallType.UPDATE
 const DAY = 24 * 60 * 60 * 1000;
 const KEY = "vistazo:update";
@@ -57,10 +57,10 @@ export function isNewer(candidate: string, than: string): boolean {
 // Reads a release as GitHub describes it; null unless it has this project's zip with its checksum.
 export function readRelease(data: any): Release | null {
   const version = /^v(\d+(\.\d+)*)$/.exec(String(data?.tag_name ?? ""))?.[1];
-  const asset = (Array.isArray(data?.assets) ? data.assets : []).find((a: any) => a?.name === "Vistazo.zip");
+  const asset = (Array.isArray(data?.assets) ? data.assets : []).find((a: any) => a?.name === "Vistazo-HLTB.zip");
   const url = String(asset?.browser_download_url ?? "");
   const hash = /^sha256:([0-9a-f]{64})$/.exec(String(asset?.digest ?? ""))?.[1];
-  if (!version || !hash || url !== `${DOWNLOADS}v${version}/Vistazo.zip`) return null;
+  if (!version || !hash || url !== `${DOWNLOADS}v${version}/Vistazo-HLTB.zip`) return null;
   return { version, url, hash };
 }
 
@@ -76,7 +76,7 @@ function load(): Saved {
 const readSaved = (r: any): Release | null =>
   readRelease({
     tag_name: `v${r?.version}`,
-    assets: [{ name: "Vistazo.zip", browser_download_url: r?.url, digest: `sha256:${r?.hash}` }],
+    assets: [{ name: "Vistazo-HLTB.zip", browser_download_url: r?.url, digest: `sha256:${r?.hash}` }],
   });
 
 let saved = load();
@@ -105,7 +105,6 @@ const publish = () => {
 
 // Asks GitHub. Without `force` it keeps to once a day.
 export async function checkForUpdate(force = false): Promise<void> {
-  // This is a customised build: the stock Vistazo releases would replace it, so it never looks.
   if (CUSTOM_BUILD) return;
   // Math.abs: a clock that was ahead when this was saved must not stop the checks.
   if (checking || (!force && Math.abs(Date.now() - saved.at) < DAY)) return;

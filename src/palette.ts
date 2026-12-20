@@ -30,7 +30,27 @@ function shade([r, g, b]: [number, number, number], t: number): string {
 }
 
 // Every variable the theme sets, by name. {} means "no theme".
+// Rounded corners for Steam's menus. Steam's class names carry a hash that changes, so these match
+// the readable part of the name only.
+const MENU_PARTS = [
+  "contextmenu_contextMenu",
+  "quickaccessmenu_Container",
+  "quickaccessmenu_Menu",
+  "mainmenu_Container",
+  "mainmenu_MainMenu",
+  "gamepaddialog_ModalDialog",
+  "modaldialog_",
+];
+const roundCss = (px: number) =>
+  `${MENU_PARTS.map((p) => `[class*="${p}"]`).join(", ")} { border-radius: ${px}px !important; overflow: hidden; }`;
+
 export function themeVars(s: Settings = settings()): Record<string, string> {
+  const vars = colourVars(s);
+  if (s.menuRound && s.menuRadius > 0) vars.__css = roundCss(s.menuRadius);
+  return vars;
+}
+
+function colourVars(s: Settings): Record<string, string> {
   if (!s.theme) return {};
   const p = PALETTES[COLORS.includes(s.color) ? s.color : "Lima"];
   const [r, g, b] = p.rgb;
@@ -79,9 +99,22 @@ function paint(doc: Document, vars: Record<string, string>) {
     for (const el of [root, doc.body]) {
       if (!el) continue;
       for (const n of names) if (!(n in vars)) el.style.removeProperty(n);
-      for (const [k, v] of Object.entries(vars)) if (el.style.getPropertyValue(k) !== v) el.style.setProperty(k, v, "important");
+      for (const [k, v] of Object.entries(vars)) if (k !== "__css" && el.style.getPropertyValue(k) !== v) el.style.setProperty(k, v, "important");
     }
-    if (Object.keys(vars).length) root.setAttribute(MARK, JSON.stringify(Object.keys(vars)));
+    // Also as a stylesheet on every element with !important: Steam re-declares some of these
+    // variables on inner elements, where the ones on the root would never reach.
+    let st = doc.getElementById("vz-theme-css") as HTMLStyleElement | null;
+    const keys = Object.keys(vars).filter((k) => k !== "__css");
+    if (Object.keys(vars).length) {
+      const css = (keys.length ? `*, *::before, *::after { ${keys.map((k) => `${k}: ${vars[k]} !important;`).join(" ")} }\n` : "") + (vars.__css ?? "");
+      if (!st) {
+        st = doc.createElement("style");
+        st.id = "vz-theme-css";
+        (doc.head ?? root).appendChild(st);
+      }
+      if (st.textContent !== css) st.textContent = css;
+    } else st?.remove();
+    if (Object.keys(vars).length) root.setAttribute(MARK, JSON.stringify(keys));
     else root.removeAttribute(MARK);
   }, undefined);
 }
