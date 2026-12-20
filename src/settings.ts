@@ -22,8 +22,7 @@ export interface Settings {
   motion: boolean; // covers grow when chosen, changes ease in
   // The game page's box: how long to beat (HLTB for Deck's options)...
   hltbShow: boolean; // show how long to beat in the box at all
-  // ...the review score and the progress bar (one block)
-  reviewsShow: boolean;
+  // ...and the progress bar
   progressShow: boolean;
   statsX: number;
   statsY: number;
@@ -62,7 +61,7 @@ export type Avatar = (typeof AVATARS)[number];
 const KEY = "vistazo:settings";
 export const COLORS = ["Lima", "Fucsia", "Azul", "Sobrio"];
 const DEFAULTS: Settings = { aOpensPage: false, shelves: ["installed", "retro"], avatar: "round", capsule: "large", menuRound: true, menuRadius: 27, whiteText: true, theme: true, color: "Lima", textLarge: false, cleanLaunch: true, hideVolume: true, keyboardRound: true, keyboardRadius: 10, motion: true,
-  hltbShow: true, reviewsShow: true, progressShow: true, statsX: 50, statsY: 100,
+  hltbShow: true, progressShow: true, statsX: 50, statsY: 100,
   hltbMain: true, hltbMainPlus: true, hltbComplete: true, hltbAllStyles: true, hltbDetails: true,
   hltbCustom: false, hltbTextShadow: false, hltbTextScale: 100, hltbX: 50, hltbY: 45,
   players: true, playersIcon: "dot", playersAnimate: true, playersSize: 1, playersHideOnline: false, playersX: 50, playersY: 0,

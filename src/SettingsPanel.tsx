@@ -164,7 +164,6 @@ export function SettingsPanel() {
     <PanelSection title={t.boxItemsSection}>
       {toggle("players", t.playersShowLabel, t.playersShowDesc)}
       {toggle("hltbShow", t.hltbShowLabel, t.hltbShowDesc)}
-      {toggle("reviewsShow", t.reviewsLabel, t.reviewsDesc)}
       {toggle("progressShow", t.progressLabel, t.progressDesc)}
     </PanelSection>
     <PanelSection title={t.groupBoxTitle}>
@@ -196,7 +195,7 @@ export function SettingsPanel() {
     <>
       <PanelSection>
         {row("home", t.groupHome, `${t.shelvesCount(shelvesOn)} · ${t.capsuleNames[s.capsule]}`)}
-        {row("page", t.groupPage, [s.players ? t.playersSection : "", s.hltbShow && hltbSummary ? t.hltbSection : "", s.reviewsShow ? t.reviewsLabel : "", s.progressShow ? t.progressLabel : ""].filter(Boolean).join(" · "))}
+        {row("page", t.groupPage, [s.players ? t.playersSection : "", s.hltbShow && hltbSummary ? t.hltbSection : "", s.progressShow ? t.progressLabel : ""].filter(Boolean).join(" · "))}
         {row("look", t.groupLook, s.theme ? `Obsidiana · ${t.colorNames[s.color]}` : t.lookOff)}
       </PanelSection>
       <PanelSection title={t.updateSection}>

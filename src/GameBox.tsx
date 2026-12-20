@@ -5,7 +5,6 @@ import { t } from "./i18n";
 import { useHltb } from "./hltb";
 import { badgeColor, chartsUrl, formatCount, usePlayerCount } from "./players";
 import { useSettings } from "./settings";
-import { reviewColor, useReviews } from "./reviews";
 
 declare const appStore: any;
 
@@ -27,13 +26,13 @@ export function GameBox({ appid, name }: { appid: number; name: string }) {
   // The box is as tall as the blocks that are on, plus some room so they can be moved.
   const height = Math.max(
     90,
-    40 + (s.players ? 34 : 0) + (s.hltbShow ? 86 : 0) + (s.reviewsShow || s.progressShow ? 18 + (s.reviewsShow ? 22 : 0) + (s.progressShow ? 34 : 0) : 0),
+    40 + (s.players ? 34 : 0) + (s.hltbShow ? 86 : 0) + (s.progressShow ? 46 : 0),
   );
   return (
     <div className="vz-box" style={{ height }}>
       <PlayersBlock appid={appid} />
       <HltbBlock appid={appid} name={name} />
-      <StatsBlock appid={appid} name={name} />
+      <ProgressBlock appid={appid} name={name} />
     </div>
   );
 }
@@ -81,58 +80,50 @@ function HltbBlock({ appid, name }: { appid: number; name: string }) {
   );
 }
 
-// ----------------------------------------------------------------------------- reviews and progress
+// ----------------------------------------------------------------------------- progress
 const hoursFmt = (h: number) => (h >= 10 ? String(Math.round(h)) : (Math.round(h * 10) / 10).toString());
-const compact = (n: number) => (n >= 1000 ? `${n >= 10000 ? Math.round(n / 1000) : Math.round(n / 100) / 10}k` : String(n));
 
-// Steam's review verdict, and under it how far you are through the game: your hours against how long it takes.
-function StatsBlock({ appid, name }: { appid: number; name: string }) {
+// How far you are through the game: your hours on a bar whose far end is the longest of the times chosen for
+// how long to beat, with a white dot at each of them (main story, main + extras, completionist, all styles).
+function ProgressBlock({ appid, name }: { appid: number; name: string }) {
   const s = useSettings();
-  const steam = isSteamId(appid);
-  const reviews = useReviews(appid, s.reviewsShow && steam);
-  const stats = useHltb(appid, name, steam && s.progressShow);
-  const mins = Number(
-    (() => {
-      try {
-        return appStore.GetAppOverviewByAppID(appid)?.minutes_playtime_forever;
-      } catch {
-        return 0;
-      }
-    })(),
-  ) || 0;
+  const stats = useHltb(appid, name, isSteamId(appid) && s.progressShow);
+  const mins =
+    Number(
+      (() => {
+        try {
+          return appStore.GetAppOverviewByAppID(appid)?.minutes_playtime_forever;
+        } catch {
+          return 0;
+        }
+      })(),
+    ) || 0;
   const played = mins / 60;
-  const target = [stats.mainStat, stats.mainPlusStat, stats.completeStat].map(parseFloat).find((n) => n > 0) ?? 0;
-  const showReviews = s.reviewsShow && steam && !!reviews;
-  const showProgress = s.progressShow && (played > 0 || target > 0);
-  if (!showReviews && !showProgress) return null;
-  const pct = target > 0 ? Math.min(100, (played / target) * 100) : 0;
+  // Only the times that are on in the how long to beat settings get a dot.
+  const marks = [
+    { on: s.hltbMain, hours: parseFloat(stats.mainStat), label: t.hltbMain },
+    { on: s.hltbMainPlus, hours: parseFloat(stats.mainPlusStat), label: t.hltbMainPlus },
+    { on: s.hltbComplete, hours: parseFloat(stats.completeStat), label: t.hltbComplete },
+    { on: s.hltbAllStyles, hours: parseFloat(stats.allStylesStat), label: t.hltbAllStyles },
+  ].filter((m) => m.on && m.hours > 0);
+  if (!s.progressShow || (!marks.length && played <= 0)) return null;
+  const end = Math.max(0, ...marks.map((m) => m.hours));
+  const pct = end > 0 ? Math.min(100, (played / end) * 100) : 0;
   return (
-    <div className="vz-stats" style={place(s.statsX, s.statsY)}>
-      {showReviews && reviews && (
-        <div className="vz-reviews" style={{ color: reviewColor(reviews.percent) }}>
-          <strong>{reviews.label}</strong>
-          <span>
-            {" · "}
-            {reviews.percent}% · {compact(reviews.total)} {t.reviewsCount}
-          </span>
-        </div>
-      )}
-      {showProgress && (
-        <div className="vz-progress">
-          {target > 0 && (
-            <div className="vz-progress-bar">
-              <div style={{ width: `${pct}%` }} />
-            </div>
-          )}
-          <div className="vz-progress-text">
-            {played > 0
-              ? target > 0
-                ? t.progressOf(hoursFmt(played), hoursFmt(target))
-                : t.progressPlayed(hoursFmt(played))
-              : t.progressNone}
+    <div className="vz-progress" style={place(s.statsX, s.statsY)}>
+      {end > 0 && (
+        <div className="vz-progress-track">
+          <div className="vz-progress-bar">
+            <div style={{ width: `${pct}%` }} />
           </div>
+          {marks.map((m) => (
+            <span key={m.label} className="vz-progress-dot" style={{ left: `${(m.hours / end) * 100}%` }} />
+          ))}
         </div>
       )}
+      <div className="vz-progress-text">
+        {played > 0 ? (end > 0 ? t.progressOf(hoursFmt(played), hoursFmt(end)) : t.progressPlayed(hoursFmt(played))) : t.progressNone}
+      </div>
     </div>
   );
 }
