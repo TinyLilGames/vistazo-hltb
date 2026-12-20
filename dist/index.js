@@ -42,16 +42,6 @@ const locale = lang === "es" ? "es-ES" : "en-US";
 const num = (n, digits = 0) => n.toLocaleString(locale, { maximumFractionDigits: digits });
 const es = {
     // Game page
-    deckVerified: "Verificado",
-    deckPlayable: "Jugable",
-    deckUnsupported: "No compatible",
-    tierNative: "Nativo",
-    tierPlatinum: "Platino",
-    tierGold: "Oro",
-    tierSilver: "Plata",
-    tierBronze: "Bronce",
-    tierBorked: "Roto",
-    tierPending: "Sin datos",
     seeAllAchievements: "Ver todos los logros",
     achievements: "logros",
     platinum: "Platino",
@@ -67,17 +57,10 @@ const es = {
     noAchievements: "Sin logros de Steam",
     achievementsUnavailable: "Los logros no se pueden leer ahora",
     loadingAchievements: "Cargando logros…",
-    genre: "Género",
-    year: "Año",
-    onDisk: "En disco",
-    lastTwoWeeks: "Últimas 2 semanas",
-    readAll: "Leer entera",
-    readLess: "Recoger",
     hiddenAchievement: "Logro oculto",
     hiddenAchievementDesc: "Se desvela al conseguirlo.",
     // Home
     installed: "Instalados",
-    retro: "Retro",
     notPlayedYet: "Sin jugar todavía",
     minutesPlayed: (m) => `${m} min ${m === 1 ? "jugado" : "jugados"}`,
     hoursPlayed: (h) => `${h} h ${h === "1" ? "jugada" : "jugadas"}`,
@@ -97,21 +80,17 @@ const es = {
     backToGame: "Volver al juego",
     play: "Jugar",
     gamePage: "Ficha del juego",
-    fullLibrary: "Biblioteca completa",
     addTo: "Añadir a…",
     changeArtwork: "Cambiar imagen…",
     favorites: "Favoritos",
     properties: "Propiedades…",
     options: "Opciones",
-    addFavorite: "Añadir a favoritos",
-    removeFavorite: "Quitar de favoritos",
     uninstall: "Desinstalar",
     openLibrary: "Abrir la biblioteca",
     wholeLibrary: "Toda la biblioteca",
     // Keyboard keys that switch shelves (shown instead of L1/R1 while the keyboard is in use).
     keyPrevShelf: "Re Pág",
     keyNextShelf: "Av Pág",
-    noRetroGames: "Aún no hay juegos retro instalados.",
     noInstalledGames: "No hay juegos instalados.",
     emptyShelf: "Esta estantería está vacía.",
     online: "Conectado",
@@ -121,7 +100,6 @@ const es = {
     offline: "Desconectado",
     // Settings
     homeSection: "Inicio",
-    pageSection: "Fichas de juegos",
     hltbSection: "Duración del juego",
     hltbMain: "Historia",
     hltbMainPlus: "Historia + extras",
@@ -148,10 +126,6 @@ const es = {
     playersOnline: "en línea",
     playersShowLabel: "Mostrar jugadores",
     playersShowDesc: "Cuántas personas juegan ahora mismo.",
-    playersGraphLabel: "Gráfico de 30 días",
-    playersGraphDesc: "Los jugadores de los últimos 30 días, bajo la insignia.",
-    playersGraphSpan: "30 días",
-    playersGraphPeak: "Pico",
     playersIconLabel: "Icono",
     playersIconDesc: "El icono de la insignia.",
     playersIconNames: { dot: "Punto", signal: "Barras de señal", wifi: "Señal wifi", globe: "Globo", users: "Usuarios", gamepad: "Mando", power: "Encendido" },
@@ -162,10 +136,6 @@ const es = {
     sizeSmall: "Pequeño",
     sizeDefault: "Normal",
     sizeLarge: "Grande",
-    hltbOffsetLabel: "Posición vertical",
-    hltbOffsetDesc: "Sube (−) o baja (+) los tiempos de duración.",
-    playersOffsetLabel: "Posición horizontal",
-    playersOffsetDesc: "Mueve la insignia de izquierda (0) a derecha (100) sin salirse de la caja.",
     playersHideOnlineLabel: "Ocultar «en línea»",
     playersHideOnlineDesc: "Muestra solo el número.",
     playersRoundedLabel: "Esquinas redondeadas",
@@ -183,9 +153,7 @@ const es = {
     aOpensPageDesc: "A abre la ficha y X juega.",
     shelvesSection: "Estanterías",
     installedDesc: "Juegos de Steam instalados.",
-    retroDesc: "Juegos de RomM.",
     collectionDesc: "Colección de Steam.",
-    addonShelfDesc: "De un complemento.",
     lastShelf: "Siempre queda al menos una.",
     lookOff: "Tema apagado",
     progressOf: (a, b) => `${a} h de ~${b} h`,
@@ -217,9 +185,6 @@ const es = {
     textSection: "Texto y movimiento",
     moreSection: "Extras",
     themeSection: "Menús y texto",
-    themeLabel: "Negro y un color en toda la consola",
-    themeShort: "Negro",
-    themeDesc: "Negro puro y un color vivo. Lo aplica Vistazo con los colores de Steam, sin CSS Loader.",
     themeReached: "Aplicado en",
     themeNone: "No llegó a ninguna ventana",
     themeError: "Error",
@@ -230,7 +195,6 @@ const es = {
     avatarLabel: "Tu foto",
     avatarDesc: "La forma de tu foto de perfil, arriba a la derecha.",
     avatarNames: { steam: "Como en Steam", rounded: "Esquinas redondeadas", round: "Redonda" },
-    extrasSection: "Extras",
     cleanLaunchLabel: "Pantalla de inicio de juego limpia",
     cleanLaunchDesc: "Una pantalla de «iniciando» más sencilla y rápida.",
     hideVolumeLabel: "Ocultar el texto del volumen",
@@ -256,60 +220,10 @@ const es = {
     updateCheck: "Buscar ahora",
     updateToastTitle: (v) => `Vistazo ${v} disponible`,
     updateToastBody: "Pulsa para actualizar.",
-    ownGet: "Descargar",
-    ownSize: "Tamaño",
-    ownSavePending: "Pendiente",
-    ownCancel: "Cancelar",
-    ownNotHere: "El juego no está instalado.",
-    ownAsking: "Cargando…",
-    addonsSection: "Complementos",
-    addonsCount: (n) => (n === 0 ? "Ninguno instalado" : n === 1 ? "Uno instalado" : `${n} instalados`),
-    addonsManage: "Instalar o actualizar",
     settingsBack: "Ajustes de Vistazo",
-    lookSection: "Aspecto",
     shelvesCount: (n) => (n === 1 ? "Una estantería" : `${n} estanterías`),
-    addonInstall: "Instalar",
-    addonInstalled: (v) => `Instalado: ${v}.`,
-    addonTooNew: "Necesita una versión más nueva de Vistazo.",
-    addonsFailed: "No se pudo consultar la lista. Revisa la conexión.",
-    ownNoAnswer: (who) => `${who} no responde ahora mismo.`,
-    ownKept: (who) => `${who} no responde ahora: esto es lo último que dijo.`,
-    ownDownloading: (p) => `Descargando: ${p} %`,
-    retroPlatform: "Plataforma",
-    retroRating: "Nota",
-    retroSave: "Guardado",
-    retroSaveSynced: "Sincronizado",
-    retroSaveConflict: "En conflicto",
-    retroBios: "BIOS",
-    retroBiosOk: "Completa",
-    retroBiosMissing: "Incompleta",
-    retroHardcore: (n) => `${n} en modo difícil`,
-    retroHave: "Los tienen",
-    retroPlayers: (n) => `${n} jugadores`,
-    retroTabInfo: "Descripción",
-    retroSee: "Ver",
-    retroFilter: { all: "Todos", earned: "Conseguidos", locked: "Pendientes" },
-    retroOrder: { game: "Orden del juego", common: "Más comunes", rare: "Más raros", points: "Más puntos" },
-    retroTabAchievements: "Logros",
-    retroTabSaves: "Guardados",
-    lastSession: "Última sesión",
-    playtime: "Tiempo de juego",
-    sessionToday: "hoy",
-    sessionYesterday: "ayer",
-    sessionDaysAgo: (d) => `hace ${d} días`,
-    sessionNever: "sin jugar",
 };
 const en = {
-    deckVerified: "Verified",
-    deckPlayable: "Playable",
-    deckUnsupported: "Unsupported",
-    tierNative: "Native",
-    tierPlatinum: "Platinum",
-    tierGold: "Gold",
-    tierSilver: "Silver",
-    tierBronze: "Bronze",
-    tierBorked: "Borked",
-    tierPending: "Pending",
     seeAllAchievements: "See all achievements",
     achievements: "achievements",
     platinum: "Platinum",
@@ -323,16 +237,9 @@ const en = {
     noAchievements: "No Steam achievements",
     achievementsUnavailable: "Achievements can't be read right now",
     loadingAchievements: "Loading achievements…",
-    genre: "Genre",
-    year: "Year",
-    onDisk: "On disk",
-    lastTwoWeeks: "Last 2 weeks",
-    readAll: "Read it all",
-    readLess: "Fold",
     hiddenAchievement: "Hidden achievement",
     hiddenAchievementDesc: "Revealed once you earn it.",
     installed: "Installed",
-    retro: "Retro",
     notPlayedYet: "Not played yet",
     minutesPlayed: (m) => `${m} min played`,
     hoursPlayed: (h) => `${h} h played`,
@@ -352,20 +259,16 @@ const en = {
     backToGame: "Back to game",
     play: "Play",
     gamePage: "Game page",
-    fullLibrary: "Full library",
     addTo: "Add to…",
     changeArtwork: "Change artwork…",
     favorites: "Favorites",
     properties: "Properties…",
     options: "Options",
-    addFavorite: "Add to favorites",
-    removeFavorite: "Remove from favorites",
     uninstall: "Uninstall",
     openLibrary: "Open the library",
     wholeLibrary: "Full library",
     keyPrevShelf: "PgUp",
     keyNextShelf: "PgDn",
-    noRetroGames: "No retro games installed yet.",
     noInstalledGames: "No games installed.",
     emptyShelf: "This shelf is empty.",
     online: "Online",
@@ -374,7 +277,6 @@ const en = {
     invisible: "Invisible",
     offline: "Offline",
     homeSection: "Home",
-    pageSection: "Game pages",
     hltbSection: "How long to beat",
     hltbMain: "Main Story",
     hltbMainPlus: "Main + Extras",
@@ -401,10 +303,6 @@ const en = {
     playersOnline: "Online",
     playersShowLabel: "Show Player Count",
     playersShowDesc: "How many people are playing right now.",
-    playersGraphLabel: "30-day graph",
-    playersGraphDesc: "The last 30 days of players, under the badge.",
-    playersGraphSpan: "30 days",
-    playersGraphPeak: "Peak",
     playersIconLabel: "Badge Icon",
     playersIconDesc: "Choose the icon shown in the badge",
     playersIconNames: { dot: "Status Dot", signal: "Signal Bars", wifi: "WiFi Signal", globe: "Globe", users: "Users", gamepad: "Gamepad", power: "Power" },
@@ -415,10 +313,6 @@ const en = {
     sizeSmall: "Small",
     sizeDefault: "Default",
     sizeLarge: "Large",
-    hltbOffsetLabel: "Vertical Position",
-    hltbOffsetDesc: "Move the how long to beat times up (-) or down (+)",
-    playersOffsetLabel: "Horizontal Position",
-    playersOffsetDesc: "Move the badge from left (0) to right (100); it stays inside the box",
     playersHideOnlineLabel: "Hide 'Online' Text",
     playersHideOnlineDesc: "Show only the player count number",
     playersRoundedLabel: "Rounded Corners",
@@ -436,9 +330,7 @@ const en = {
     aOpensPageDesc: "A opens the page and X plays.",
     shelvesSection: "Shelves",
     installedDesc: "Installed Steam games.",
-    retroDesc: "RomM games.",
     collectionDesc: "Steam collection.",
-    addonShelfDesc: "From an add-on.",
     lastShelf: "At least one stays on.",
     lookOff: "Theme off",
     progressOf: (a, b) => `${a} h of ~${b} h`,
@@ -470,9 +362,6 @@ const en = {
     textSection: "Text and motion",
     moreSection: "Extras",
     themeSection: "Menus and text",
-    themeLabel: "Black and one color, everywhere",
-    themeShort: "Black",
-    themeDesc: "True black and one vivid color. Vistazo applies it through Steam's own colors, no CSS Loader.",
     themeReached: "Applied to",
     themeNone: "Reached no window",
     themeError: "Error",
@@ -483,7 +372,6 @@ const en = {
     avatarLabel: "Your picture",
     avatarDesc: "The shape of your profile picture, at the top right.",
     avatarNames: { steam: "As Steam shows it", rounded: "Rounded corners", round: "Round" },
-    extrasSection: "Extras",
     cleanLaunchLabel: "Clean game launch screen",
     cleanLaunchDesc: "A simpler, quicker \"launching\" screen.",
     hideVolumeLabel: "Hide volume label",
@@ -509,48 +397,8 @@ const en = {
     updateCheck: "Check now",
     updateToastTitle: (v) => `Vistazo ${v} is out`,
     updateToastBody: "Press to update.",
-    ownGet: "Download",
-    ownSize: "Size",
-    ownSavePending: "Pending",
-    ownCancel: "Cancel",
-    ownNotHere: "The game is not installed.",
-    ownAsking: "Loading…",
-    addonsSection: "Add-ons",
-    addonsCount: (n) => (n === 0 ? "None installed" : n === 1 ? "One installed" : `${n} installed`),
-    addonsManage: "Install or update",
     settingsBack: "Vistazo settings",
-    lookSection: "Look",
     shelvesCount: (n) => (n === 1 ? "One shelf" : `${n} shelves`),
-    addonInstall: "Install",
-    addonInstalled: (v) => `Installed: ${v}.`,
-    addonTooNew: "Needs a newer Vistazo.",
-    addonsFailed: "The list could not be read. Check the connection.",
-    ownNoAnswer: (who) => `${who} is not answering right now.`,
-    ownKept: (who) => `${who} is not answering now: this is what it said last.`,
-    ownDownloading: (p) => `Downloading: ${p}%`,
-    retroPlatform: "Platform",
-    retroRating: "Rating",
-    retroSave: "Save",
-    retroSaveSynced: "Synced",
-    retroSaveConflict: "In conflict",
-    retroBios: "BIOS",
-    retroBiosOk: "Complete",
-    retroBiosMissing: "Incomplete",
-    retroHardcore: (n) => `${n} in hardcore`,
-    retroHave: "Earned by",
-    retroPlayers: (n) => `${n} players`,
-    retroTabInfo: "Description",
-    retroSee: "See",
-    retroFilter: { all: "All", earned: "Earned", locked: "Pending" },
-    retroOrder: { game: "Game order", common: "Most common", rare: "Rarest", points: "Most points" },
-    retroTabAchievements: "Achievements",
-    retroTabSaves: "Saves",
-    lastSession: "Last session",
-    playtime: "Play time",
-    sessionToday: "today",
-    sessionYesterday: "yesterday",
-    sessionDaysAgo: (d) => `${d} days ago`,
-    sessionNever: "not played",
 };
 const t = lang === "es" ? es : en;
 
@@ -678,76 +526,6 @@ const markUnloaded = () => {
     unloaded = true;
 };
 
-// Vistazo is the look; what it knows about games that are not Steam's comes from add-ons: other
-// Decky plugins, installed only by those who want them (RomM games, GeForce NOW…). An add-on
-// brings no screens of its own into Vistazo's pages: it hands over facts and things to do, and
-// Vistazo draws them like everything else. This file is the whole contract between the two.
-//
-// An add-on waits for `window.Vistazo` (Vistazo may load after it, and loads again on every
-// update: it announces itself with a "vistazo:ready" event on the window), checks
-// `Vistazo.contract >= its own`, and calls `Vistazo.register(addon)`. The call returns the
-// function that takes it out again, for when the add-on unloads.
-const CONTRACT = 1;
-const addons = new Map();
-const watchers$1 = new Set();
-const changed$1 = () => watchers$1.forEach((fn) => fn());
-const allAddons = () => [...addons.values()];
-// The add-on a non-Steam entry belongs to, if any.
-const ownerOf = (appid) => allAddons().find((a) => {
-    try {
-        return !!a.owns?.(appid);
-    }
-    catch {
-        return false;
-    }
-}) ?? null;
-// The first add-on that offers something, for the pages that only need one.
-const firstWith = (key) => allAddons().find((a) => !!a[key]) ?? null;
-// Re-renders whoever uses it when add-ons come, go or say their games changed.
-function useAddons() {
-    const [round, set] = SP_REACT.useState(0);
-    SP_REACT.useEffect(() => {
-        const fn = () => set((n) => n + 1);
-        watchers$1.add(fn);
-        return () => {
-            watchers$1.delete(fn);
-        };
-    }, []);
-    return round;
-}
-// Puts the contract on the window; returns what takes it away when Vistazo unloads.
-function openAddons() {
-    const api = {
-        contract: CONTRACT,
-        register(addon) {
-            // Only something that says who it is and was written for a contract Vistazo has.
-            if (!addon || typeof addon.id !== "string" || !/^[a-z0-9-]{2,32}$/.test(addon.id))
-                return () => undefined;
-            if (typeof addon.contract !== "number" || addon.contract > CONTRACT) {
-                console.warn(`[Vistazo] add-on ${addon.id} needs a newer Vistazo`);
-                return () => undefined;
-            }
-            addons.set(addon.id, addon);
-            changed$1();
-            return () => {
-                if (addons.get(addon.id) === addon) {
-                    addons.delete(addon.id);
-                    changed$1();
-                }
-            };
-        },
-        changed: changed$1,
-    };
-    window.Vistazo = api;
-    window.dispatchEvent(new Event("vistazo:ready"));
-    return () => {
-        if (window.Vistazo === api)
-            delete window.Vistazo;
-        addons.clear();
-        changed$1();
-    };
-}
-
 function getFacts(appid) {
     const o = safe(() => appStore.GetAppOverviewByAppID(appid), null);
     if (!o)
@@ -771,23 +549,23 @@ function getFacts(appid) {
 }
 const achCache = new Map();
 const COUNTS_KEY = "vistazo:achievement-counts";
-let counts$1 = null;
+let counts = null;
 function countStore() {
-    if (counts$1)
-        return counts$1;
-    counts$1 = {};
+    if (counts)
+        return counts;
+    counts = {};
     try {
         // Only what we wrote ourselves: anything else in there (an edited or damaged value) is dropped.
         const stored = JSON.parse(localStorage.getItem(COUNTS_KEY) ?? "{}");
         if (stored && typeof stored === "object" && !Array.isArray(stored))
             for (const [id, c] of Object.entries(stored))
                 if (/^\d+$/.test(id) && Array.isArray(c) && c.length === 3 && c.every((n) => Number.isFinite(n)))
-                    counts$1[id] = c;
+                    counts[id] = c;
     }
     catch {
         /* unreadable: start empty */
     }
-    return counts$1;
+    return counts;
 }
 let saveTimer = null;
 function saveCount(appid, achieved, total) {
@@ -797,7 +575,7 @@ function saveCount(appid, achieved, total) {
         saveTimer = setTimeout(() => {
             saveTimer = null;
             try {
-                localStorage.setItem(COUNTS_KEY, JSON.stringify(counts$1));
+                localStorage.setItem(COUNTS_KEY, JSON.stringify(counts));
             }
             catch {
                 /* storage full or unavailable: counts stay for this session */
@@ -808,7 +586,7 @@ function savedCount(appid) {
     const c = countStore()[appid];
     return c ? { achieved: c[0], total: c[1], savedAt: c[2] } : null;
 }
-const DAY$2 = 24 * 60 * 60 * 1000;
+const DAY$1 = 24 * 60 * 60 * 1000;
 function medal(achieved, total) {
     if (!total || achieved <= 0)
         return null;
@@ -817,48 +595,9 @@ function medal(achieved, total) {
     const share = achieved / total;
     return share < 1 / 3 ? "bronze" : share < 2 / 3 ? "silver" : "gold";
 }
-// Non-Steam shortcuts (Tender's RomM games among them) have the high bit of their app id set.
-const isShortcut = (appid) => appid >= 0x80000000;
-const tender$1 = (method, ...args) => DeckyBackend.call("loader/call_plugin_method", "Tender", method, ...args);
-let retroPauseUntil = 0;
-const RETRO_PAUSE = 2 * 60 * 1000;
-const TENDER_PAUSE = 10 * 60 * 1000;
-async function loadRetroCount(appid, refresh = false) {
-    // An add-on's own entry: the add-on knows its game (Tender may not even be installed).
-    const owner = ownerOf(appid);
-    if (owner?.count) {
-        const c = await Promise.resolve(owner.count(appid, refresh)).catch(() => null);
-        if (c)
-            saveCount(appid, Number(c.achieved) || 0, Number(c.total) || 0);
-        return;
-    }
-    if (Date.now() < retroPauseUntil)
-        return;
-    try {
-        const game = await tender$1("get_cached_game_detail", appid);
-        if (!game?.rom_id)
-            return;
-        const p = await tender$1("get_achievement_progress", game.rom_id);
-        if (p?.success)
-            saveCount(appid, Number(p.earned) || 0, Number(p.total) || 0);
-        // RomM didn't answer. An on-demand RomM still waking up answers 503, which Tender also reports
-        // as "no RetroAchievements username", so no failure is final: pause, then ask again.
-        else
-            retroPauseUntil = Date.now() + RETRO_PAUSE;
-    }
-    catch {
-        // Tender isn't installed, or hasn't loaded yet (after boot it may start after Vistazo): ask
-        // again later instead of giving up for the session.
-        retroPauseUntil = Date.now() + TENDER_PAUSE;
-    }
-}
-// Refreshes the saved count of any game: Steam's own achievements, or RetroAchievements for RomM.
+// Refreshes the saved count of a game's Steam achievements.
 function loadCount(appid, refresh = false) {
-    return isShortcut(appid) ? loadRetroCount(appid, refresh) : loadAchievements(appid);
-}
-// A count a game page has just read: the home shows the same figure.
-function noteCount(appid, achieved, total) {
-    saveCount(appid, achieved, total);
+    return loadAchievements(appid);
 }
 function cachedAchievements(appid) {
     return achCache.get(appid);
@@ -963,7 +702,7 @@ function showRunningGame(appid) {
 }
 // Games starting and closing. A closed game may have new achievements, which Steam writes a moment
 // after exit.
-function watchGames$1() {
+function watchGames() {
     const reg = safe(() => SteamClient.GameSessions.RegisterForAppLifetimeNotifications((n) => {
         if (!n?.unAppID)
             return;
@@ -972,8 +711,7 @@ function watchGames$1() {
             return;
         }
         achCache.delete(n.unAppID);
-        // RomM reads RetroAchievements again after the session, which takes a little longer.
-        setTimeout(() => loadCount(n.unAppID, true), isShortcut(n.unAppID) ? 20000 : 5000);
+        setTimeout(() => loadCount(n.unAppID, true), 5000);
     }), null);
     return () => safe(() => reg?.unregister(), undefined);
 }
@@ -1468,9 +1206,9 @@ function needsUpdate(cache, steamAppId) {
         return ageH > (recent ? WEEK_H : MONTH_H);
     return ageH > (hasRelease && !recent ? WEEK_H : 12);
 }
-const pending$1 = new Map();
+const pending = new Map();
 const memo = new Map();
-async function load$2(appId, appName, isSteamGame) {
+async function load$1(appId, appName, isSteamGame) {
     const steamAppId = isSteamGame ? appId : undefined;
     const all = readJson(STATS_KEY, {});
     const cache = all[String(appId)];
@@ -1501,17 +1239,17 @@ async function load$2(appId, appName, isSteamGame) {
     }
 }
 function getHltbStats(appId, appName, isSteamGame) {
-    const running = pending$1.get(appId);
+    const running = pending.get(appId);
     if (running)
         return running;
-    const p = load$2(appId, appName, isSteamGame)
+    const p = load$1(appId, appName, isSteamGame)
         .then((s) => {
         if (s)
             memo.set(appId, s);
         return s;
     })
-        .finally(() => pending$1.delete(appId));
-    pending$1.set(appId, p);
+        .finally(() => pending.delete(appId));
+    pending.set(appId, p);
     return p;
 }
 // What the game page shows: the placeholder dashes until the stats arrive.
@@ -1536,25 +1274,23 @@ const API = "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlay
 const REFRESH = 30000;
 const TTL = 5 * 60000;
 // Badge colours by how many are playing (PlayCount's thresholds).
-const BADGE$1 = { veryHigh: "#e80e0e", high: "#CFB53B", medium: "#A6A6A6", low: "#CD7F32", normal: "#4B9EEA" };
-const badgeColor = (n) => (n > 50000 ? BADGE$1.veryHigh : n > 10000 ? BADGE$1.high : n > 5000 ? BADGE$1.medium : n > 1000 ? BADGE$1.low : BADGE$1.normal);
+const BADGE = { veryHigh: "#e80e0e", high: "#CFB53B", medium: "#A6A6A6", low: "#CD7F32", normal: "#4B9EEA" };
+const badgeColor = (n) => (n > 50000 ? BADGE.veryHigh : n > 10000 ? BADGE.high : n > 5000 ? BADGE.medium : n > 1000 ? BADGE.low : BADGE.normal);
 const formatCount = (n) => new Intl.NumberFormat("en-US").format(n);
 const chartsUrl = (appid) => `https://steamcharts.com/app/${appid}`;
-const cache$1 = new Map();
-const trends = new Map();
+const cache = new Map();
 const clearPlayerCache = () => {
-    cache$1.clear();
-    trends.clear();
+    cache.clear();
 };
 async function fetchPlayerCount(appid, force = false) {
-    const hit = cache$1.get(appid);
+    const hit = cache.get(appid);
     if (hit && !force && Date.now() - hit.at < TTL)
         return hit.count;
     try {
         const response = await fetchNoCors(`${API}?appid=${appid}`, { method: "GET", headers: { Accept: "application/json" } });
         const data = JSON.parse(await response.text());
         if (data?.response?.result === 1 && typeof data.response.player_count === "number") {
-            cache$1.set(appid, { at: Date.now(), count: data.response.player_count });
+            cache.set(appid, { at: Date.now(), count: data.response.player_count });
             return data.response.player_count;
         }
     }
@@ -1565,10 +1301,10 @@ async function fetchPlayerCount(appid, force = false) {
 }
 // undefined while it loads; null when Steam has no number for this game.
 function usePlayerCount(appid, enabled) {
-    const [count, set] = SP_REACT.useState(cache$1.get(appid)?.count);
+    const [count, set] = SP_REACT.useState(cache.get(appid)?.count);
     SP_REACT.useEffect(() => {
         let alive = true;
-        set(cache$1.get(appid)?.count);
+        set(cache.get(appid)?.count);
         if (!enabled)
             return;
         const tick = (force) => fetchPlayerCount(appid, force).then((c) => alive && set(c));
@@ -1587,9 +1323,9 @@ const CAPSULES = ["normal", "large", "xl"];
 // Cover height in px (the width follows: 2:3). Stock Vistazo is 150.
 const CAPSULE_H = { normal: 150, large: 210, xl: 260 };
 const AVATARS = ["round", "rounded", "steam"];
-const KEY$2 = "vistazo:settings";
+const KEY$1 = "vistazo:settings";
 const COLORS = ["Lima", "Fucsia", "Azul", "Sobrio"];
-const DEFAULTS = { aOpensPage: false, shelves: ["installed", "retro"], avatar: "round", capsule: "large", menuRound: true, menuRadius: 27, whiteText: true, theme: true, color: "Lima", textLarge: false, cleanLaunch: true, hideVolume: true, keyboardRound: true, keyboardRadius: 10, motion: true,
+const DEFAULTS = { aOpensPage: false, shelves: ["installed"], avatar: "round", capsule: "large", menuRound: true, menuRadius: 27, whiteText: true, theme: true, color: "Lima", textLarge: false, cleanLaunch: true, hideVolume: true, keyboardRound: true, keyboardRadius: 10, motion: true,
     hltbShow: true, progressShow: true, statsX: 50, statsY: 100,
     hltbMain: true, hltbMainPlus: true, hltbComplete: true, hltbAllStyles: true, hltbDetails: true,
     hltbCustom: false, hltbTextShadow: false, hltbTextScale: 100, hltbX: 50, hltbY: 45,
@@ -1597,7 +1333,7 @@ const DEFAULTS = { aOpensPage: false, shelves: ["installed", "retro"], avatar: "
     playersRounded: true, playersCustomColors: false, playersBadgeColor: "#4B9EEA", playersTextColor: "#FFFFFF", playersIconColor: "#4CAF50",
 };
 function read() {
-    const saved = safe(() => JSON.parse(localStorage.getItem(KEY$2) ?? "null"), {});
+    const saved = safe(() => JSON.parse(localStorage.getItem(KEY$1) ?? "null"), {});
     const out = { ...DEFAULTS };
     for (const k of Object.keys(DEFAULTS)) {
         const v = saved[k];
@@ -1632,34 +1368,34 @@ function read() {
     return out;
 }
 let current = read();
-const listeners$3 = new Set();
+const listeners$1 = new Set();
 const settings = () => current;
 function setSetting(key, value) {
     if (current[key] === value)
         return;
     current = { ...current, [key]: value };
     try {
-        localStorage.setItem(KEY$2, JSON.stringify(current));
+        localStorage.setItem(KEY$1, JSON.stringify(current));
     }
     catch {
         /* storage unavailable: the choice lasts until Steam restarts */
     }
-    for (const fn of listeners$3)
+    for (const fn of listeners$1)
         fn(current);
 }
 // For what is not a component: called with the settings every time one changes.
 function onSettings(fn) {
-    listeners$3.add(fn);
+    listeners$1.add(fn);
     return () => {
-        listeners$3.delete(fn);
+        listeners$1.delete(fn);
     };
 }
 function useSettings() {
     const [s, set] = SP_REACT.useState(current);
     SP_REACT.useEffect(() => {
-        listeners$3.add(set);
+        listeners$1.add(set);
         return () => {
-            listeners$3.delete(set);
+            listeners$1.delete(set);
         };
     }, []);
     return s;
@@ -1675,7 +1411,7 @@ const DEFAULT_SETTINGS = () => ({ ...DEFAULTS });
 // with the options each of those plugins has, set in Vistazo's settings.
 // A block is placed by its position in percent: left X% and top Y%, shifted back by the same X% and Y% of
 // its own size, so 0 is the edge, 50 the middle and 100 the opposite edge: it never leaves the box.
-const place$1 = (x, y) => ({
+const place = (x, y) => ({
     position: "absolute",
     left: `${x}%`,
     top: `${y}%`,
@@ -1703,7 +1439,7 @@ function HltbBlock({ appid, name }) {
     if (!s.hltbShow || (!cells.length && !details))
         return null;
     // The appearance options (text size, shadow) only apply once "customise" is on, as in HLTB for Deck.
-    const style = place$1(s.hltbX, s.hltbY);
+    const style = place(s.hltbX, s.hltbY);
     if (s.hltbCustom) {
         style["--hltb-text-scale"] = String(s.hltbTextScale / 100);
         if (s.hltbTextShadow)
@@ -1738,7 +1474,7 @@ function ProgressBlock({ appid, name }) {
         return null;
     const end = Math.max(0, ...marks.map((m) => m.hours));
     const pct = end > 0 ? Math.min(100, (played / end) * 100) : 0;
-    return (SP_JSX.jsxs("div", { className: "vz-progress", style: place$1(s.statsX, s.statsY), children: [end > 0 && (SP_JSX.jsxs("div", { className: "vz-progress-track", children: [SP_JSX.jsx("div", { className: "vz-progress-bar", children: SP_JSX.jsx("div", { style: { width: `${pct}%` } }) }), marks.map((m) => (SP_JSX.jsx("span", { className: "vz-progress-dot", style: { left: `${(m.hours / end) * 100}%` } }, m.label)))] })), SP_JSX.jsx("div", { className: "vz-progress-text", children: played > 0 ? (end > 0 ? t.progressOf(hoursFmt(played), hoursFmt(end)) : t.progressPlayed(hoursFmt(played))) : t.progressNone })] }));
+    return (SP_JSX.jsxs("div", { className: "vz-progress", style: place(s.statsX, s.statsY), children: [end > 0 && (SP_JSX.jsxs("div", { className: "vz-progress-track", children: [SP_JSX.jsx("div", { className: "vz-progress-bar", children: SP_JSX.jsx("div", { style: { width: `${pct}%` } }) }), marks.map((m) => (SP_JSX.jsx("span", { className: "vz-progress-dot", style: { left: `${(m.hours / end) * 100}%` } }, m.label)))] })), SP_JSX.jsx("div", { className: "vz-progress-text", children: played > 0 ? (end > 0 ? t.progressOf(hoursFmt(played), hoursFmt(end)) : t.progressPlayed(hoursFmt(played))) : t.progressNone })] }));
 }
 // ----------------------------------------------------------------------------- player count
 const ICONS = { dot: FaCircle, signal: FaSignal, wifi: FaWifi, globe: FaGlobe, users: FaUsers, gamepad: FaGamepad, power: FaPowerOff };
@@ -1780,7 +1516,7 @@ function PlayersBlock({ appid }) {
     const iconSize = Math.floor(14 * s.playersSize);
     const loading = count === undefined;
     const color = s.playersCustomColors ? s.playersBadgeColor : loading ? "#686868" : badgeColor(count);
-    return (SP_JSX.jsx("div", { className: "vz-players", style: place$1(s.playersX, s.playersY), children: SP_JSX.jsxs(DFL.Button, { className: "vz-players-badge", onClick: () => DFL.Navigation.NavigateToExternalWeb(chartsUrl(appid)), style: {
+    return (SP_JSX.jsx("div", { className: "vz-players", style: place(s.playersX, s.playersY), children: SP_JSX.jsxs(DFL.Button, { className: "vz-players-badge", onClick: () => DFL.Navigation.NavigateToExternalWeb(chartsUrl(appid)), style: {
                 display: "inline-flex",
                 alignItems: "center",
                 width: "auto",
@@ -2234,15 +1970,6 @@ ${page} ${c(ps.CloudStatusRow)}${busyCloud ? `:not(:has(${busyCloud}))` : ""} {
 .vz-progress-bar > div { height: 100%; border-radius: 3px; background: var(--obs-accent, #b8f35a); }
 .vz-progress-dot { position: absolute; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.5); }
 .vz-progress-text { font-size: 11px; text-transform: uppercase; color: var(--vz-muted); }
-.vz-trend { display: flex; flex-direction: column; gap: 3px; }
-.vz-trend svg { width: 100%; height: 56px; display: block; overflow: visible; }
-.vz-trend-cap {
-  display: flex;
-  justify-content: space-between;
-  font-size: 10px;
-  text-transform: uppercase;
-  color: var(--vz-muted);
-}
 .vz-players-badge.gpfocus { outline: 2px solid var(--obs-ring, #b8f35a); outline-offset: 2px; }
 `;
     return cached;
@@ -2250,14 +1977,6 @@ ${page} ${c(ps.CloudStatusRow)}${busyCloud ? `:not(:has(${busyCloud}))` : ""} {
 
 const footerReserve = 44; // Steam's button-hint bar overlays the bottom of the page.
 const ad = DFL.appDetailsClasses;
-function formatSize(bytes) {
-    if (!bytes)
-        return null;
-    const gb = bytes / 1024 ** 3;
-    if (gb >= 1)
-        return `${num(gb, 1)} GB`;
-    return `${num(Math.round(bytes / 1024 ** 2))} MB`;
-}
 function pct(n) {
     const v = num(n, n > 0 && n < 10 ? 1 : 0);
     return lang === "es" ? `${v}\u00a0%` : `${v}%`; // Spanish spaces the sign, never splitting the line
@@ -2347,103 +2066,7 @@ function markPage(el, on) {
     page?.toggleAttribute("data-vz-page", on);
     el.parentElement?.toggleAttribute("data-vz-host", on);
 }
-// What add-ons offer to do with this game ("play on …"): quiet buttons beside Steam's play button.
-function useActions(appid, also = "") {
-    const [actions, setActions] = SP_REACT.useState([]);
-    const round = useAddons();
-    SP_REACT.useEffect(() => {
-        let alive = true;
-        Promise.all(allAddons().map((a) => Promise.resolve()
-            .then(() => a.actions?.(appid) ?? [])
-            .catch(() => []))).then((lists) => {
-            const all = lists.flat().filter((x) => x && typeof x.label === "string" && typeof x.run === "function");
-            if (alive)
-                setActions(all.slice(0, 3));
-        });
-        return () => {
-            alive = false;
-        };
-    }, [appid, round, also]);
-    return actions;
-}
-const ACTIONS_CSS = `
-.vz-acts { display: flex; gap: 12px; margin: 0 0 16px; }
-/* In Steam's play row, right after the play button: as tall as it, and as quiet as the row's own
-   small buttons. The row's play times give way when there is more than one. */
-.vz-acts.vz-acts-row { flex: none; gap: 8px; margin: 0; }
-.vz-acts-row .vz-act {
-  box-sizing: border-box; height: 48px; padding: 0 16px; line-height: 48px; max-width: 220px;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-/* One that brings its own mark is a square, like the row's controller and settings buttons. */
-.vz-acts-row .vz-act.vz-act-icon { width: 48px; padding: 0; display: flex; align-items: center; justify-content: center; }
-.vz-act-icon svg { width: 26px; height: 26px; display: block; }
-.vz-acts-row.vz-acts-2 .vz-act { max-width: 150px; padding: 0 14px; }
-.vz-acts-row.vz-acts-3 .vz-act { max-width: 136px; padding: 0 12px; font-size: 14px; }
-.vz-acts-row.vz-acts-2.vz-acts-wide + div .tool-tip-source { display: none; }
-.vz-acts-row.vz-acts-3.vz-acts-wide + div { visibility: hidden; }
-/* At the foot of the first screen, for what is seldom done (uninstalling). */
-.vz-acts.vz-acts-end { margin: auto 0 0; padding-top: 12px; justify-content: flex-end; }
-.vz-acts-end .vz-act { padding: 7px 14px; font-size: 14px; font-weight: 500; background: transparent; color: rgba(255, 255, 255, 0.6); }
-.vz-acts-end .vz-act.gpfocus { color: #f4f4f4; }
-.vz-act {
-  padding: 10px 18px; border-radius: 12px; background: rgba(255, 255, 255, 0.08); color: #f4f4f4;
-  font-size: 15px; font-weight: 600; outline: 1.5px solid transparent; outline-offset: 2px;
-}
-.vz-act.gpfocus { outline: 1.5px solid var(--obs-ring, var(--vz-accent, var(--obs-accent, #B8F35A))); outline-offset: 2px; }
-`;
-// The mark an action brings, when it is one plain path and a plain colour; else none.
-function markOf(a) {
-    const path = a.icon?.path;
-    if (typeof path !== "string" || !/^[MmLlHhVvCcSsQqTtAaZz0-9\s.,eE+-]{1,4000}$/.test(path))
-        return null;
-    const tone = a.icon?.tone;
-    return { path, tone: typeof tone === "string" && /^#[0-9a-fA-F]{6}$/.test(tone) ? tone : "currentColor" };
-}
-function Actions({ actions, end, row }) {
-    if (!actions.length)
-        return null;
-    // In the play row a mark stands for the words; anywhere else there is room for them.
-    const marks = actions.map((a) => (row ? markOf(a) : null));
-    const wide = marks.filter((m) => !m).length > 1 || (marks.some((m) => !m) && actions.length > 2);
-    const place = end ? " vz-acts-end" : row ? ` vz-acts-row vz-acts-${Math.min(3, actions.length)}${wide ? " vz-acts-wide" : ""}` : "";
-    return (SP_JSX.jsx(DFL.Focusable, { className: `vz-acts${place}`, "flow-children": "row", children: actions.map((a, i) => (SP_JSX.jsx(DFL.Focusable, { className: `vz-act${marks[i] ? " vz-act-icon" : ""}`, noFocusRing: true, onActivate: () => Promise.resolve().then(() => a.run()).catch((e) => console.warn("[Vistazo] action", e)), onOKActionDescription: a.label, children: marks[i] ? (SP_JSX.jsx("svg", { viewBox: "0 0 24 24", role: "img", "aria-label": a.label, children: SP_JSX.jsx("path", { d: marks[i].path, fill: marks[i].tone }) })) : (a.label) }, a.id))) }));
-}
-// The play rows that carry the actions of their game. Should Steam's page change shape and the
-// row not be found, the panel shows them above itself, as it used to.
-const rows = new Map();
-const rowWatchers = new Set();
-function useRowTaken(appid) {
-    const [, turn] = SP_REACT.useState(0);
-    SP_REACT.useEffect(() => {
-        const fn = () => turn((n) => n + 1);
-        rowWatchers.add(fn);
-        return () => {
-            rowWatchers.delete(fn);
-        };
-    }, []);
-    return (rows.get(appid) ?? 0) > 0;
-}
-// The actions inside Steam's play row, between the play button and the play times: reached with
-// left and right like the rest of the row.
-function RowActions({ appid }) {
-    const actions = useActions(appid);
-    SP_REACT.useLayoutEffect(() => {
-        rows.set(appid, (rows.get(appid) ?? 0) + 1);
-        rowWatchers.forEach((fn) => fn());
-        return () => {
-            rows.set(appid, (rows.get(appid) ?? 1) - 1);
-            rowWatchers.forEach((fn) => fn());
-        };
-    }, [appid]);
-    if (!actions.length)
-        return null;
-    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("style", { children: ACTIONS_CSS }), SP_JSX.jsx(Actions, { actions: actions, row: true })] }));
-}
 const Panel = SP_REACT.memo(function Panel({ appid }) {
-    const inRow = useRowTaken(appid);
-    const loose = useActions(appid);
-    const actions = inRow ? [] : loose;
     const [ach, setAch] = SP_REACT.useState(cachedAchievements(appid));
     const [achFailed, setAchFailed] = SP_REACT.useState(false);
     const facts = getFacts(appid);
@@ -2461,7 +2084,7 @@ const Panel = SP_REACT.memo(function Panel({ appid }) {
             return;
         markPage(root.current, true);
         fit(root.current);
-    }, [ach, achFailed, open, actions.length]);
+    }, [ach, achFailed, open]);
     // The mouse on a desktop: hovering the play bar or the panel selects what is under the pointer.
     SP_REACT.useEffect(() => {
         const host = root.current?.closest("[data-vz-host]");
@@ -2527,7 +2150,7 @@ const Panel = SP_REACT.memo(function Panel({ appid }) {
     const left = ach ? ach.total - ach.achieved : 0;
     // Two columns: the player's achievements on the left, the game on the right. A game without
     // achievements gives the whole width to the game.
-    return (SP_JSX.jsxs("div", { className: `vz-root${open ? " vz-reading" : ""}`, ref: root, children: [SP_JSX.jsx("style", { children: pageCss() + ACTIONS_CSS }), SP_JSX.jsx(Actions, { actions: actions }), SP_JSX.jsxs(DFL.Focusable, { className: `vz-cols${ach === null ? " vz-solo" : ""}`, "flow-children": "row", children: [ach ? (SP_JSX.jsxs(DFL.Focusable, { className: `vz-ach vz-${medal(ach.achieved, ach.total) ?? "none"}`, noFocusRing: true, onActivate: () => DFL.Navigation.Navigate(`/library/app/${appid}/achievements/my/individual`), onOKActionDescription: t.seeAllAchievements, children: [SP_JSX.jsxs("div", { className: "vz-ach-head", children: [SP_JSX.jsx(Ring, { share: share }), SP_JSX.jsxs("div", { className: "vz-ach-sum", children: [SP_JSX.jsxs("div", { className: "vz-ach-count", children: [SP_JSX.jsx("span", { className: "vz-ach-n", children: ach.achieved }), SP_JSX.jsxs("span", { className: "vz-ach-of", children: ["/", ach.total] })] }), SP_JSX.jsx("div", { className: "vz-ach-label", children: ach.achieved === ach.total ? t.platinum : t.achievements })] })] }), next.length === 0 && (SP_JSX.jsx("div", { className: "vz-ach-note", children: left > 0 ? t.hiddenLeft(left) : t.allEarned })), (ach.recent ?? ach.rarest) && (SP_JSX.jsx(AchList, { caption: ach.recent ? t.mostRecent : t.rarest, items: [(ach.recent ?? ach.rarest)] })), next.length > 0 && SP_JSX.jsx(AchList, { caption: t.upNext, items: next.slice(0, 1) })] })) : ach === null ? null : (SP_JSX.jsx("div", { className: "vz-ach vz-ach-quiet", children: achFailed ? t.achievementsUnavailable : t.loadingAchievements })), SP_JSX.jsxs("div", { className: "vz-about", children: [SP_JSX.jsx(GameBox, { appid: appid, name: facts.name }), ach === null && SP_JSX.jsx("div", { className: "vz-ach-quiet", children: t.noAchievements })] })] })] }));
+    return (SP_JSX.jsxs("div", { className: `vz-root${open ? " vz-reading" : ""}`, ref: root, children: [SP_JSX.jsx("style", { children: pageCss() }), SP_JSX.jsxs(DFL.Focusable, { className: `vz-cols${ach === null ? " vz-solo" : ""}`, "flow-children": "row", children: [ach ? (SP_JSX.jsxs(DFL.Focusable, { className: `vz-ach vz-${medal(ach.achieved, ach.total) ?? "none"}`, noFocusRing: true, onActivate: () => DFL.Navigation.Navigate(`/library/app/${appid}/achievements/my/individual`), onOKActionDescription: t.seeAllAchievements, children: [SP_JSX.jsxs("div", { className: "vz-ach-head", children: [SP_JSX.jsx(Ring, { share: share }), SP_JSX.jsxs("div", { className: "vz-ach-sum", children: [SP_JSX.jsxs("div", { className: "vz-ach-count", children: [SP_JSX.jsx("span", { className: "vz-ach-n", children: ach.achieved }), SP_JSX.jsxs("span", { className: "vz-ach-of", children: ["/", ach.total] })] }), SP_JSX.jsx("div", { className: "vz-ach-label", children: ach.achieved === ach.total ? t.platinum : t.achievements })] })] }), next.length === 0 && (SP_JSX.jsx("div", { className: "vz-ach-note", children: left > 0 ? t.hiddenLeft(left) : t.allEarned })), (ach.recent ?? ach.rarest) && (SP_JSX.jsx(AchList, { caption: ach.recent ? t.mostRecent : t.rarest, items: [(ach.recent ?? ach.rarest)] })), next.length > 0 && SP_JSX.jsx(AchList, { caption: t.upNext, items: next.slice(0, 1) })] })) : ach === null ? null : (SP_JSX.jsx("div", { className: "vz-ach vz-ach-quiet", children: achFailed ? t.achievementsUnavailable : t.loadingAchievements })), SP_JSX.jsxs("div", { className: "vz-about", children: [SP_JSX.jsx(GameBox, { appid: appid, name: facts.name }), ach === null && SP_JSX.jsx("div", { className: "vz-ach-quiet", children: t.noAchievements })] })] })] }));
 });
 // A captioned list of achievements: the badge (in color when earned), the name and the share of players.
 function AchList({ caption, items }) {
@@ -2550,8 +2173,8 @@ const topAvatar = selector("CurrentUserAvatar", topBar);
 const topButton = selector("HeaderItem", topBar + " > .Focusable:not(:has(input))");
 const topSearch = topBar + ' input[type="search"]';
 
-const STYLE$1 = "vistazo-header";
-function css$1(shape) {
+const STYLE = "vistazo-header";
+function css(shape) {
     if (shape === "steam")
         return "";
     const me = topAvatar;
@@ -2592,14 +2215,14 @@ function documents() {
     return docs;
 }
 function applyTo(doc, wanted) {
-    let style = doc.getElementById(STYLE$1);
+    let style = doc.getElementById(STYLE);
     if (!wanted) {
         style?.remove();
         return;
     }
     if (!style) {
         style = doc.createElement("style");
-        style.id = STYLE$1;
+        style.id = STYLE;
         doc.head.appendChild(style);
     }
     if (style.textContent !== wanted)
@@ -2610,7 +2233,7 @@ function applyTo(doc, wanted) {
 function watchHeader() {
     const installed = new Set();
     const apply = () => {
-        const wanted = css$1(settings().avatar);
+        const wanted = css(settings().avatar);
         for (const doc of installed) {
             if (!doc.defaultView || doc.defaultView.closed)
                 installed.delete(doc);
@@ -2632,477 +2255,13 @@ function watchHeader() {
     };
 }
 
-// Tender's interface is English only. On a Spanish Deck its texts on the retro game page are put
-// into Spanish as they are drawn: a list of the phrases Tender uses there, matched whole, so
-// anything not on the list (and the game's own texts, such as achievement names) stays as it is.
-// The original is kept and put back when the retro page is turned off.
-const EXACT = {
-    // Play row
-    Play: "Jugar",
-    Download: "Descargar",
-    "Use Existing Files": "Usar archivos existentes",
-    "Starting...": "Iniciando…",
-    Paused: "En pausa",
-    // Game info
-    Region: "Región",
-    Languages: "Idiomas",
-    Platform: "Plataforma",
-    "Developer / Publisher": "Desarrollador y editor",
-    Genres: "Géneros",
-    "Release Date": "Lanzamiento",
-    "Game Modes": "Modos de juego",
-    Players: "Jugadores",
-    Rating: "Nota",
-    "ROM File": "Archivo del juego",
-    Filename: "Nombre",
-    Revision: "Revisión",
-    Tags: "Etiquetas",
-    Spain: "España",
-    Europe: "Europa",
-    USA: "EE. UU.",
-    Japan: "Japón",
-    World: "Mundo",
-    Spanish: "Español",
-    English: "Inglés",
-    French: "Francés",
-    German: "Alemán",
-    Italian: "Italiano",
-    Japanese: "Japonés",
-    // Saves
-    active: "activo",
-    server: "servidor",
-    Synced: "Sincronizado",
-    "Last synced:": "Sincronizado:",
-    "Last updated:": "Modificado:",
-    "Server save:": "En el servidor:",
-    "Local path:": "En la consola:",
-    "Copy to slot…": "Copiar a otra ranura…",
-    "Previous Versions": "Versiones anteriores",
-    "+ New Slot": "+ Ranura nueva",
-    Never: "Nunca",
-    "Never · (not this device) ✓": "Nunca · (no desde esta consola) ✓",
-    // BIOS
-    Emulator: "Emulador",
-    "Active Core": "Núcleo activo",
-};
-// Genres and game modes come in lists ("Multiplayer, Single player"): word by word.
-const WORDS = {
-    "Role-playing (RPG)": "Rol",
-    Sport: "Deporte",
-    Adventure: "Aventura",
-    Platform: "Plataformas",
-    Puzzle: "Puzles",
-    Shooter: "Disparos",
-    Fighting: "Lucha",
-    Racing: "Carreras",
-    Simulator: "Simulación",
-    Strategy: "Estrategia",
-    "Turn-based strategy (TBS)": "Estrategia por turnos",
-    "Real Time Strategy (RTS)": "Estrategia en tiempo real",
-    Tactical: "Táctica",
-    "Hack and slash/Beat 'em up": "Acción",
-    Arcade: "Arcade",
-    Music: "Música",
-    Indie: "Independiente",
-    "Card & Board Game": "Cartas y tablero",
-    "Point-and-click": "Aventura gráfica",
-    "Visual Novel": "Novela visual",
-    Pinball: "Pinball",
-    "Quiz/Trivia": "Preguntas",
-    MOBA: "MOBA",
-    Multiplayer: "Multijugador",
-    "Single player": "Un jugador",
-    "Co-operative": "Cooperativo",
-    "Split screen": "Pantalla dividida",
-};
-const PATTERNS = [
-    [/^(\d+) \/ (\d+) Achievements$/, (m) => `${m[1]} de ${m[2]} logros`],
-    [/^(\d+) hardcore$/, (m) => `${m[1]} en modo difícil`],
-    [/^Earned \((\d+)\)$/i, (m) => `Conseguidos (${m[1]})`],
-    [/^Locked \((\d+)\)$/i, (m) => `Pendientes (${m[1]})`],
-    [/^(\d+) players? earned this$/, (m) => (m[1] === "1" ? "Lo tiene 1 jugador" : `Lo tienen ${m[1]} jugadores`)],
-    [/^(\d+) saves?$/, (m) => (m[1] === "1" ? "1 guardado" : `${m[1]} guardados`)],
-    [
-        /^(\d{4})-(\d{2})-(\d{2}) \d{2}:\d{2}$/,
-        (m) => new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" }),
-    ],
-    [/^Synced (.+)$/, (m) => `Sincronizado el ${m[1]}`],
-    [/^Extracting… (\d+)%$/, (m) => `Extrayendo… ${m[1]} %`],
-    [/^(.*) \(optional\)$/, (m) => `${m[1]} (opcional)`],
-    [/^(.*) \(required\)$/, (m) => `${m[1]} (necesario)`],
-    [
-        /^(.+) marks none of its BIOS files as required \((\d+)\/(\d+) files held\)$/,
-        (m) => `${m[1]} no necesita ninguno de sus archivos de BIOS (${m[2]} de ${m[3]} presentes)`,
-    ],
-    [
-        /^(\d+) more files? an installed emulator asks for — none required for this launch, none to download; the Library page's Platforms tab lists them$/,
-        (m) => `Otros emuladores instalados piden ${m[1]} ${m[1] === "1" ? "archivo" : "archivos"} más: ninguno hace falta para este juego ni hay nada que descargar. Están en la pestaña Plataformas de la biblioteca.`,
-    ],
-];
-// One phrase, or the same text when it is not one of Tender's.
-function inSpanish(text) {
-    if (lang !== "es")
-        return text;
-    const key = text.trim();
-    if (!key)
-        return text;
-    let out = EXACT[key] ?? EXACT[key[0] + key.slice(1).toLowerCase()];
-    if (out === undefined) {
-        for (const [re, fn] of PATTERNS) {
-            const m = re.exec(key);
-            if (m) {
-                out = fn(m);
-                break;
-            }
-        }
-    }
-    if (out === undefined && WORDS[key])
-        out = WORDS[key];
-    if (out === undefined && key.includes(", ")) {
-        const parts = key.split(", ");
-        if (parts.every((p) => WORDS[p]))
-            out = parts.map((p) => WORDS[p]).join(", ");
-    }
-    return out === undefined ? text : text.replace(key, out);
-}
-// A genre or mode on its own (for Vistazo's own panel).
-const wordInSpanish = (w) => (lang === "es" ? (WORDS[w] ?? w) : w);
-const originals = new WeakMap();
-const ours$1 = new WeakMap();
-const touched = new Set();
-function translateNode(node) {
-    const value = node.nodeValue ?? "";
-    if (ours$1.get(node) === value)
-        return; // already ours
-    const out = inSpanish(value);
-    if (out === value)
-        return;
-    if (!originals.has(node)) {
-        // Nodes Tender has thrown away are let go of now and then.
-        if (touched.size > 1500)
-            for (const t of touched)
-                if (!t.isConnected)
-                    touched.delete(t);
-        touched.add(node);
-    }
-    originals.set(node, value);
-    ours$1.set(node, out);
-    node.nodeValue = out;
-}
-function translateIn(root) {
-    if (lang !== "es" || !root)
-        return;
-    if (root.nodeType === 3)
-        return translateNode(root);
-    const walker = root.ownerDocument.createTreeWalker(root, 4 /* text nodes */);
-    let n;
-    while ((n = walker.nextNode())) {
-        // Vistazo's own panel is already in the interface language.
-        if (n.parentElement?.closest?.(".vz-retro, .vz-retro-stats"))
-            continue;
-        translateNode(n);
-    }
-}
-// Keeps a part of Tender's page in Spanish as Tender redraws it.
-const watchers = new WeakMap();
-function keepTranslated(root) {
-    if (lang !== "es" || !root || watchers.has(root))
-        return;
-    translateIn(root);
-    const view = root.ownerDocument.defaultView;
-    if (!view)
-        return;
-    const mo = new view.MutationObserver((records) => {
-        for (const r of records) {
-            if (r.type === "characterData")
-                translateIn(r.target);
-            else
-                r.addedNodes.forEach((n) => translateIn(n));
-        }
-    });
-    mo.observe(root, { subtree: true, childList: true, characterData: true });
-    watchers.set(root, mo);
-    roots.add(root);
-}
-const roots = new Set();
-// Puts Tender's own words back (the retro page was turned off, or the plugin is unloading).
-function restoreText() {
-    for (const root of roots) {
-        watchers.get(root)?.disconnect();
-        watchers.delete(root);
-    }
-    roots.clear();
-    for (const node of touched) {
-        const original = originals.get(node);
-        if (original !== undefined && node.nodeValue === ours$1.get(node))
-            node.nodeValue = original;
-        originals.delete(node);
-        ours$1.delete(node);
-    }
-    touched.clear();
-}
-
-// What each add-on said of each game, kept while Steam runs: the page shows it at once and asks
-// again.
-const seen = new Map();
-// Games closed since their page last asked: the add-on is asked to read them afresh.
-const played = new Set();
-function watchAddonGames(owned) {
-    const reg = safe(() => SteamClient.GameSessions.RegisterForAppLifetimeNotifications((u) => {
-        const appid = Number(u?.unAppID);
-        if (u && u.bRunning === false && owned(appid))
-            played.add(appid);
-    }), null);
-    return () => safe(() => reg?.unregister(), undefined);
-}
-const badge = (u) => (/^https:\/\/media\.retroachievements\.org\/[\w/.-]+$/.test(u) ? u : "");
-function useGame(addon, appid) {
-    // undefined: asking; null: the add-on has nothing (its source did not answer).
-    const [data, setData] = SP_REACT.useState(seen.get(appid));
-    const round = useAddons();
-    SP_REACT.useEffect(() => {
-        let alive = true;
-        const read = async (refresh) => {
-            const game = await Promise.resolve(addon.game?.(appid, refresh)).catch(() => null);
-            if (!alive || isUnloaded())
-                return;
-            if (!game) {
-                if (!seen.has(appid))
-                    setData(null);
-                return;
-            }
-            seen.set(appid, game);
-            setData(game);
-            if (game.achievements)
-                noteCount(appid, game.achievements.earned, game.achievements.total);
-        };
-        // What there is first; then, after a game, afresh (that may take a while).
-        read(false).then(() => {
-            if (alive && played.delete(appid))
-                read(true);
-        });
-        return () => {
-            alive = false;
-        };
-    }, [addon, appid, round]);
-    return data;
-}
-// Whether the game's file is here and how a download goes, asked again while one is under way.
-function useFile(addon, appid) {
-    const [state, setState] = SP_REACT.useState(null);
-    const [tick, setTick] = SP_REACT.useState(0);
-    const downloading = !!state?.downloading;
-    SP_REACT.useEffect(() => {
-        if (!addon.file)
-            return;
-        let alive = true;
-        const read = () => Promise.resolve(addon.file(appid))
-            .then((s) => alive && setState(s))
-            .catch(() => undefined);
-        read();
-        // Often while a download runs; now and then otherwise (one may be started elsewhere).
-        const timer = setInterval(read, downloading ? 700 : 3000);
-        return () => {
-            alive = false;
-            clearInterval(timer);
-        };
-    }, [addon, appid, tick, downloading]);
-    return [state, () => setTick((n) => n + 1)];
-}
-const AddonPage = SP_REACT.memo(function AddonPage({ appid, addon }) {
-    const game = useGame(addon, appid);
-    const [file, again] = useFile(addon, appid);
-    // What add-ons offer to do with this game (uninstall it, say), as on a Steam game's page.
-    const actions = useActions(appid, `${file?.here}`);
-    const root = SP_REACT.useRef(null);
-    const [clipped, setClipped] = SP_REACT.useState(false);
-    const [open, setOpen] = SP_REACT.useState(false);
-    const openRef = SP_REACT.useRef(open);
-    openRef.current = open;
-    // Without its file the game cannot start: Steam's play button steps aside and the button that
-    // brings the file takes its place, and the selection.
-    const bar = SP_REACT.useRef(null);
-    const missing = !!file && !file.here;
-    SP_REACT.useLayoutEffect(() => {
-        const el = bar.current;
-        const play = (root.current ? pageOf(root.current) : null)?.querySelector(`.${playClass}`);
-        if (!missing || !el || !play)
-            return;
-        play.style.visibility = "hidden";
-        el.style.marginTop = "0px";
-        el.style.marginTop = `${play.getBoundingClientRect().top - el.getBoundingClientRect().top}px`;
-        el.style.height = `${play.offsetHeight}px`;
-        el.style.setProperty("--vz-play-width", `${play.offsetWidth}px`);
-        el.querySelector(".vz-own-get")?.focus();
-        return () => {
-            play.style.removeProperty("visibility");
-            // The file is here now: the selection goes to the play button that came back.
-            setTimeout(() => {
-                if (play.isConnected)
-                    (play.querySelector(".Focusable") ?? play).focus();
-            }, 0);
-        };
-    }, [missing]);
-    // The row at the foot of the screen takes its room from the columns above it.
-    const reserve = () => (root.current?.querySelector(".vz-acts-end")?.offsetHeight ?? 0);
-    SP_REACT.useLayoutEffect(() => {
-        const el = root.current;
-        if (!el)
-            return;
-        markPage(el, true);
-        setClipped(fitPanel(el, openRef.current, reserve()));
-    }, [game, file?.here, file?.downloading, file?.problem, open, actions.length]);
-    SP_REACT.useLayoutEffect(() => {
-        const el = root.current;
-        if (!el)
-            return;
-        const page = el.closest("[data-vz-page]");
-        const ro = new ResizeObserver(() => setClipped(fitPanel(el, openRef.current, reserve())));
-        if (page)
-            ro.observe(page);
-        return () => {
-            ro.disconnect();
-            markPage(el, false);
-        };
-    }, []);
-    const name = String(safe(() => appStore.GetAppOverviewByAppID(appid)?.display_name, "") ?? "");
-    const ach = game?.achievements;
-    const list = ach?.list ?? [];
-    const got = new Set(ach?.got ?? []);
-    const total = ach?.total || list.length;
-    const earned = ach?.earned ?? 0;
-    const hardcore = ach?.hardcore ?? 0;
-    // The ones most players have come first: they are the nearest.
-    const next = list
-        .filter((a) => !got.has(a.id))
-        .sort((a, b) => b.players - a.players)
-        .slice(0, 3);
-    const cells = [];
-    if (game?.platform)
-        cells.push([t.retroPlatform, game.platform]);
-    if (game?.year)
-        cells.push([t.year, String(game.year)]);
-    if (game?.genres?.length)
-        cells.push([t.genre, game.genres.slice(0, 2).map(wordInSpanish).join(", ")]);
-    const size = formatSize(game?.size ?? 0);
-    if (size)
-        cells.push([missing ? t.ownSize : t.onDisk, size]);
-    if (game?.save)
-        cells.push([
-            t.retroSave,
-            SP_JSX.jsx("span", { className: game.save === "synced" ? "vz-own-ok" : "vz-own-warn", children: game.save === "synced" ? t.retroSaveSynced : game.save === "conflict" ? t.retroSaveConflict : t.ownSavePending }),
-        ]);
-    if (game?.bios)
-        cells.push([
-            t.retroBios,
-            SP_JSX.jsx("span", { className: game.bios === "ok" ? "vz-own-ok" : "vz-own-warn", children: game.bios === "ok" ? t.retroBiosOk : t.retroBiosMissing }),
-        ]);
-    if (game?.rating && game.rating > 0)
-        cells.push([t.retroRating, `${num(Math.round(game.rating))} %`]);
-    const downloading = !!file?.downloading;
-    const failed = !!file?.problem;
-    const share = file?.share ?? 0;
-    return (SP_JSX.jsxs("div", { className: `vz-root${open ? " vz-reading" : ""}`, ref: root, style: { display: "flex", flexDirection: "column" }, children: [SP_JSX.jsx("style", { children: pageCss() + OWN_CSS + ACTIONS_CSS }), missing && (SP_JSX.jsxs(DFL.Focusable, { className: "vz-own-bar", "flow-children": "row", ref: bar, children: [SP_JSX.jsx(DFL.Focusable, { className: `vz-own-get${downloading ? " vz-own-stop" : ""}`, noFocusRing: true, onActivate: () => Promise.resolve(downloading ? addon.cancelFile?.(appid) : addon.fetchFile?.(appid))
-                            .catch(() => undefined)
-                            .then(again), children: downloading ? t.ownCancel : t.ownGet }), SP_JSX.jsx("span", { className: `vz-own-note${failed ? " vz-own-bad" : ""}`, children: downloading ? t.ownDownloading(share) : failed ? file?.problem : t.ownNotHere })] })), SP_JSX.jsxs(DFL.Focusable, { className: `vz-cols${total > 0 ? "" : " vz-solo"}`, "flow-children": "row", children: [total > 0 && game && (SP_JSX.jsxs(DFL.Focusable, { className: `vz-ach vz-${medal(earned, total) ?? "none"}`, noFocusRing: true, onActivate: () => DFL.showModal(SP_JSX.jsx(Achievements, { name: name, list: list, got: got })), onOKActionDescription: t.seeAllAchievements, children: [SP_JSX.jsxs("div", { className: "vz-ach-head", children: [SP_JSX.jsx(Ring, { share: (earned / total) * 100 }), SP_JSX.jsxs("div", { className: "vz-ach-sum", children: [SP_JSX.jsxs("div", { className: "vz-ach-count", children: [SP_JSX.jsx("span", { className: "vz-ach-n", children: earned }), SP_JSX.jsxs("span", { className: "vz-ach-of", children: ["/", total] })] }), SP_JSX.jsxs("div", { className: "vz-ach-label", children: [earned >= total ? t.platinum : t.achievements, hardcore > 0 ? ` · ${t.retroHardcore(hardcore)}` : ""] })] })] }), next.length > 0 && (SP_JSX.jsxs("ul", { className: "vz-next", children: [SP_JSX.jsxs("li", { className: "vz-next-cap", children: [SP_JSX.jsx("span", { children: t.upNext }), SP_JSX.jsx("span", { children: t.retroHave })] }), next.map((a) => (SP_JSX.jsxs("li", { className: "vz-next-item", children: [badge(a.badgeLocked || a.badge) ? (SP_JSX.jsx("img", { className: "vz-icon", src: badge(a.badgeLocked || a.badge), alt: "" })) : (SP_JSX.jsx("span", { className: "vz-icon" })), SP_JSX.jsx("span", { className: "vz-next-name", children: a.title }), SP_JSX.jsx("span", { className: "vz-next-sub", children: a.players > 0 ? t.retroPlayers(num(a.players)) : "" })] }, a.id)))] }))] })), SP_JSX.jsxs("div", { className: "vz-about", children: [game === undefined && SP_JSX.jsx("div", { className: "vz-ach-quiet", children: t.ownAsking }), game === null && SP_JSX.jsx("div", { className: "vz-ach-quiet", children: t.ownNoAnswer(addon.name) }), game?.stale && SP_JSX.jsx("div", { className: "vz-own-kept", children: t.ownKept(addon.name) }), SP_JSX.jsx("div", { className: "vz-facts", children: cells.map(([label, value]) => (SP_JSX.jsxs("div", { className: "vz-fact", children: [SP_JSX.jsx("span", { className: "vz-fact-label", children: label }), SP_JSX.jsx("span", { className: "vz-fact-value", children: value })] }, label))) }), game?.summary &&
-                                (clipped || open ? (SP_JSX.jsx(DFL.Focusable, { className: "vz-desc-box", noFocusRing: true, onActivate: () => setOpen((o) => !o), onOKActionDescription: open ? t.readLess : t.readAll, children: SP_JSX.jsx("p", { className: `vz-desc${open ? " vz-open" : ""}`, children: game.summary }) })) : (SP_JSX.jsx("p", { className: "vz-desc", children: game.summary })))] })] }), SP_JSX.jsx(Actions, { actions: actions, end: true })] }));
-});
-// Every achievement of the game: the earned ones first, in the game's order, then the rest from
-// the one most players have (the nearest).
-function Achievements({ name, list, got, closeModal, }) {
-    const rows = [...list].sort((a, b) => {
-        const [mine, theirs] = [got.has(a.id), got.has(b.id)];
-        if (mine !== theirs)
-            return mine ? -1 : 1;
-        return mine ? a.order - b.order : b.players - a.players;
-    });
-    return (SP_JSX.jsxs(DFL.ModalRoot, { closeModal: closeModal, bAllowFullSize: true, children: [SP_JSX.jsx("style", { children: OWN_CSS }), SP_JSX.jsxs("div", { className: "vz-own-title", children: [name, SP_JSX.jsxs("span", { children: [num(got.size), " / ", num(list.length)] })] }), SP_JSX.jsx(DFL.Focusable, { className: "vz-own-list", children: rows.map((a, i) => {
-                    const mine = got.has(a.id);
-                    const img = badge(mine ? a.badge : a.badgeLocked || a.badge);
-                    // Each of the two groups under its name.
-                    const cap = i === 0 || mine !== got.has(rows[i - 1].id);
-                    return [
-                        cap && (SP_JSX.jsx("div", { className: "vz-own-cap", children: mine ? t.retroFilter.earned : t.retroFilter.locked }, mine ? "earned" : "locked")),
-                        SP_JSX.jsxs(DFL.Focusable, { className: `vz-own-row${mine ? " vz-own-mine" : ""}`, noFocusRing: true, onActivate: () => undefined, onGamepadFocus: (e) => e?.currentTarget?.scrollIntoView?.({ block: "nearest" }), children: [img ? SP_JSX.jsx("img", { src: img, alt: "" }) : SP_JSX.jsx("span", { className: "vz-own-noimg" }), SP_JSX.jsxs("div", { children: [SP_JSX.jsx("b", { children: a.title }), SP_JSX.jsx("p", { children: a.description })] }), SP_JSX.jsx("i", { children: a.players > 0 ? t.retroPlayers(num(a.players)) : "" }), SP_JSX.jsx("em", { children: num(a.points) })] }, a.id),
-                    ];
-                }) })] }));
-}
-const playClass = DFL.appActionButtonClasses.PlayButtonContainer;
-const OWN_CSS = `
-.vz-own-bar { position: relative; z-index: 1; display: flex; align-items: center; gap: 18px; margin: 0 0 22px; }
-.vz-own-get {
-  display: flex; align-items: center; justify-content: center; box-sizing: border-box;
-  width: var(--vz-play-width, 214px); height: 100%; min-height: 48px; flex: none; border-radius: 14px;
-  background: var(--obs-accent, var(--vz-accent, #b8f35a)); color: var(--obs-on-accent, #0b0b0b);
-  font-size: 16px; font-weight: 700; outline: 1.5px solid transparent; outline-offset: 3px;
-}
-.vz-own-get.vz-own-stop { background: rgba(255, 255, 255, 0.08); color: #f4f4f4; }
-.vz-own-get.gpfocus { outline: 1.5px solid var(--obs-ring, var(--vz-accent, #b8f35a)); outline-offset: 3px; }
-.vz-own-ok::before, .vz-own-warn::before {
-  content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%;
-  background: currentColor; margin-right: 7px; vertical-align: 1px;
-}
-.vz-own-ok { color: #7fe0a8; }
-.vz-own-warn { color: var(--obs-warn, #ffb040); }
-.vz-own-kept { margin: 0 0 12px; font-size: 13px; color: rgba(255, 255, 255, 0.5); }
-.vz-own-note { font-size: 14px; color: rgba(255, 255, 255, 0.6); }
-.vz-own-note.vz-own-bad { color: var(--obs-warn, #ffb040); }
-.vz-own-title {
-  display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
-  margin: 0 0 14px; font-size: 22px; font-weight: 700; color: #f4f4f4;
-}
-.vz-own-title span { font-size: 15px; font-weight: 600; color: rgba(255, 255, 255, 0.55); font-variant-numeric: tabular-nums; }
-.vz-own-list { display: flex; flex-direction: column; gap: 6px; max-height: 63vh; overflow-y: auto; padding: 3px; }
-.vz-own-list::-webkit-scrollbar { display: none; }
-.vz-own-cap { margin: 10px 10px 2px; font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, 0.55); }
-.vz-own-cap:first-child { margin-top: 0; }
-.vz-own-row {
-  display: grid; grid-template-columns: 48px minmax(0, 1fr) auto 44px; align-items: center; gap: 14px;
-  padding: 8px 10px; border-radius: 12px; outline: 1.5px solid transparent; outline-offset: -1.5px;
-}
-.vz-own-row.vz-own-row.gpfocus { outline: 1.5px solid var(--obs-ring, #b8f35a); outline-offset: -1.5px; }
-.vz-own-row img, .vz-own-noimg { width: 48px; height: 48px; border-radius: 8px; display: block; }
-.vz-own-row:not(.vz-own-mine) img { opacity: 0.55; }
-.vz-own-row b { display: block; font-size: 15px; font-weight: 600; color: rgba(255, 255, 255, 0.7); }
-.vz-own-row.vz-own-mine b { color: #f4f4f4; }
-.vz-own-row p { margin: 2px 0 0; font-size: 13px; line-height: 18px; color: rgba(255, 255, 255, 0.55); }
-.vz-own-row i { font-style: normal; font-size: 12px; color: rgba(255, 255, 255, 0.45); white-space: nowrap; }
-.vz-own-row em {
-  font-style: normal; text-align: right; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums;
-  color: rgba(255, 255, 255, 0.55);
-}
-.vz-own-row.vz-own-mine em { color: var(--obs-reward, #f5cf5a); }
-`;
-
-// The games add-ons keep as their own entries in Steam (RomM games, say).
-const ownGames = () => allAddons().flatMap((a) => {
-    try {
-        return a.shelf?.() ?? [];
-    }
-    catch {
-        return [];
-    }
-});
-// Add-ons' own shelves, each under an id that cannot be taken for a Steam collection's.
-const addonShelves = () => allAddons().flatMap((a) => {
-    try {
-        return (a.shelves?.() ?? [])
-            .filter((s) => s && /^[a-z0-9-]{2,32}$/.test(String(s.id)) && typeof s.label === "string" && Array.isArray(s.apps))
-            .map((s) => ({ id: `addon:${a.id}:${s.id}`, label: s.label.slice(0, 30), apps: s.apps.map(Number).filter((n) => n > 0) }));
-    }
-    catch {
-        return [];
-    }
-});
 const isRomm = (c) => /^RomM:/.test(String(c?.displayName ?? ""));
 // Read from this Deck's own Steam collections every time, so each person sees theirs.
 function availableShelves() {
     const collections = safe(() => collectionStore.userCollections, []);
     const out = [{ id: "installed", label: t.installed }];
-    // "Retro" only where there are RomM games: Tender's, or the ones an add-on looks after.
     // Favourites and collections the user made (or a tool such as Steam ROM Manager made for them);
     // Steam's built-in ones (installed, soundtracks, uncategorised…) and Tender's RomM ones are left out.
-    // Shelves add-ons bring (cloud games, say), while they have something on them.
     for (const c of collections) {
         const id = String(c?.id ?? "");
         if ((id === "favorite" || /^(uc|srm)-/.test(id)) && !isRomm(c))
@@ -3141,38 +2300,8 @@ function readShelf(id) {
                 .map((o) => toGame(o, true))
                 .sort(byRecent);
         }
-        if (id.startsWith("addon:")) {
-            const shelf = addonShelves().find((s) => s.id === id);
-            return (shelf?.apps ?? [])
-                .map((appid) => overview(appid))
-                .filter(Boolean)
-                .map((o) => toGame(o, false))
-                .sort(byRecent);
-        }
-        if (id !== "retro") {
-            const c = (collectionStore.userCollections ?? []).find((x) => x.id === id);
-            return (c?.allApps ?? []).map((o) => toGame(o, isSteamApp(o))).sort(byRecent);
-        }
-        // Tender keeps one collection per console, named "RomM: <console> (<device>)".
-        const seen = new Set();
-        const games = [];
-        for (const c of collectionStore.userCollections ?? []) {
-            const m = /^RomM:\s*(.+?)(?:\s*\([^)]*\))?$/.exec(String(c.displayName ?? ""));
-            if (!m)
-                continue;
-            for (const o of c.allApps ?? []) {
-                if (seen.has(o.appid))
-                    continue;
-                seen.add(o.appid);
-                games.push(toGame(o, false, m[1]));
-            }
-        }
-        for (const appid of ownGames()) {
-            const o = overview(appid);
-            if (o && !seen.has(appid))
-                games.push({ ...toGame(o, false), own: true });
-        }
-        return games.sort(byRecent);
+        const c = (collectionStore.userCollections ?? []).find((x) => x.id === id);
+        return (c?.allApps ?? []).map((o) => toGame(o, isSteamApp(o))).sort(byRecent);
     }
     catch {
         return [];
@@ -3559,13 +2688,6 @@ html[data-vh-home] ${topBar}::before { background: transparent !important; backd
   opacity: calc(0.62 - 0.1 * var(--vh-motion));
 }
 .vh-row .vh-cover.vh-library::after { content: none; }
-/* The eye on Vistazo's own entries: a quiet mark in the corner, over the cover. */
-.vh-own {
-  position: absolute; top: 8px; right: 8px; z-index: 1; width: 16px; height: 16px; padding: 5px;
-  border-radius: 50%; background: rgba(0, 0, 0, 0.72);
-}
-.vh-own path { fill: none; stroke: #f4f4f4; stroke-width: 2; stroke-linejoin: round; }
-.vh-own circle { fill: #f4f4f4; }
 @media (prefers-reduced-motion: reduce) {
   .vh-row { --vh-motion: 0; }
 }
@@ -3900,12 +3022,10 @@ function Hero({ game }) {
 function useAchievements(game) {
     const id = game?.appid ?? 0;
     const [count, setCount] = SP_REACT.useState(() => (id ? savedCount(id) : null));
-    // An add-on that registers late (after boot, or after an update) owns its games' counts: ask again then.
-    const addonsRound = useAddons();
     SP_REACT.useEffect(() => {
         const saved = id ? savedCount(id) : null;
         setCount(saved);
-        if (!id || (saved && Date.now() - saved.savedAt < DAY$2))
+        if (!id || (saved && Date.now() - saved.savedAt < DAY$1))
             return;
         let live = true;
         const timer = setTimeout(() => {
@@ -3915,7 +3035,7 @@ function useAchievements(game) {
             live = false;
             clearTimeout(timer);
         };
-    }, [id, addonsRound]);
+    }, [id]);
     return count;
 }
 // Fills the saved counts for the shelf's games that have none, one at a time while the home is on
@@ -4029,29 +3149,25 @@ const Cover = SP_REACT.memo(function Cover({ game, first, running, aOpensPage, o
         ? { run: page.run, label: t.backToGame }
         : { run: () => launch(game), label: t.play };
     const [a, x] = !game.steam ? [page, null] : aOpensPage ? [page, play] : [play, page];
-    return (SP_JSX.jsxs(DFL.Focusable, { autoFocus: first, className: "vh-cover", noFocusRing: true, 
+    return (SP_JSX.jsx(DFL.Focusable, { autoFocus: first, className: "vh-cover", noFocusRing: true, 
         // Steam's own focus event: the browser's onFocus doesn't fire while the window isn't
         // browser-focused, but the gamepad selection still moves.
-        onGamepadFocus: (e) => onShow(game.appid, e), onActivate: a.run, onOKActionDescription: a.label, onSecondaryButton: x?.run, onSecondaryActionDescription: x?.label, onOptionsButton: (e) => openGameMenu(game, running, e), onOptionsActionDescription: t.options, children: [SP_JSX.jsx(Img, { srcs: portraitUrls(game), className: "vh-art", lazy: true, fallback: SP_JSX.jsx("span", { className: "vh-art vh-noart", children: game.name }) }), game.own && (SP_JSX.jsxs("svg", { className: "vh-own", viewBox: "0 0 24 24", "aria-hidden": "true", children: [SP_JSX.jsx("path", { d: "M2 12c2.6-4.4 6-6.6 10-6.6s7.4 2.2 10 6.6c-2.6 4.4-6 6.6-10 6.6S4.6 16.4 2 12z" }), SP_JSX.jsx("circle", { cx: "12", cy: "12", r: "3.2" })] }))] }));
+        onGamepadFocus: (e) => onShow(game.appid, e), onActivate: a.run, onOKActionDescription: a.label, onSecondaryButton: x?.run, onSecondaryActionDescription: x?.label, onOptionsButton: (e) => openGameMenu(game, running, e), onOptionsActionDescription: t.options, children: SP_JSX.jsx(Img, { srcs: portraitUrls(game), className: "vh-art", lazy: true, fallback: SP_JSX.jsx("span", { className: "vh-art vh-noart", children: game.name }) }) }));
 }, (a, b) => a.game.appid === b.game.appid &&
     a.game.name === b.game.name &&
     a.game.steam === b.game.steam &&
-    a.game.own === b.game.own &&
     a.first === b.first &&
     a.running === b.running &&
     a.aOpensPage === b.aOpensPage &&
     a.onShow === b.onShow);
 function Home() {
-    // Add-ons bring shelves and games too: read again when they say something changed.
-    const addonsRound = useAddons();
     const shelves = activeShelves(useSettings().shelves);
     const [shelf, setShelf] = SP_REACT.useState(() => shelves.some((s) => s.id === lastShelf) ? lastShelf : shelves[0].id);
     const [games, setGames] = SP_REACT.useState(() => loadShelf(shelf));
     const titleRef = SP_REACT.useRef(null);
     // Which way the last L1/R1 went: the new shelf slides in from that side.
     const [slide, setSlide] = SP_REACT.useState("");
-    // Tender builds its retro collections a few seconds after boot, and games get installed or removed
-    // while the home stays open: re-read the shelf when it changes, when it comes back into view, and
+    // Games get installed or removed while the home stays open: re-read the shelf when it changes, when it comes back into view, and
     // twice more shortly after if it came up empty.
     SP_REACT.useEffect(() => {
         const reload = () => {
@@ -4070,7 +3186,7 @@ function Home() {
             timers.forEach(clearTimeout);
             doc.removeEventListener("visibilitychange", onVisible);
         };
-    }, [shelf, addonsRound]);
+    }, [shelf]);
     // The cover a shelf opens on: the one it was left on. Worked out when the shelf is read, not on
     // every move, so moving doesn't hand the "start here" mark from cover to cover.
     const startAt = SP_REACT.useMemo(() => Math.max(0, games.findIndex((g) => g.appid === lastFocus[shelf])), [games, shelf]);
@@ -4215,260 +3331,13 @@ function Home() {
                                 return;
                             setSlide(i < at ? "vh-from-left" : "vh-from-right");
                             show(s.id);
-                        }, children: s.label }, s.id))), SP_JSX.jsx("span", { className: "vh-glyph", onClick: () => cycle(1), children: keyboard ? t.keyNextShelf : "R1" })] }), SP_JSX.jsxs(DFL.Focusable, { className: `vh-row ${slide}`, "flow-children": "row", children: [games.map((g, i) => (SP_JSX.jsx(Cover, { game: g, first: i === startAt, running: running.has(g.appid), aOpensPage: aOpensPage, onShow: onShow }, g.appid))), games.length === 0 && (SP_JSX.jsx("div", { className: "vh-empty", children: shelf === "retro" ? t.noRetroGames : shelf === "installed" ? t.noInstalledGames : t.emptyShelf })), SP_JSX.jsxs(DFL.Focusable, { className: "vh-cover vh-library", noFocusRing: true, 
+                        }, children: s.label }, s.id))), SP_JSX.jsx("span", { className: "vh-glyph", onClick: () => cycle(1), children: keyboard ? t.keyNextShelf : "R1" })] }), SP_JSX.jsxs(DFL.Focusable, { className: `vh-row ${slide}`, "flow-children": "row", children: [games.map((g, i) => (SP_JSX.jsx(Cover, { game: g, first: i === startAt, running: running.has(g.appid), aOpensPage: aOpensPage, onShow: onShow }, g.appid))), games.length === 0 && (SP_JSX.jsx("div", { className: "vh-empty", children: shelf === "installed" ? t.noInstalledGames : t.emptyShelf })), SP_JSX.jsxs(DFL.Focusable, { className: "vh-cover vh-library", noFocusRing: true, 
                         // An empty shelf has no cover to take the selection: without this nothing is selected
                         // after the switch, and L1/R1 (or the keyboard) can no longer leave it.
                         autoFocus: games.length === 0, onGamepadFocus: (e) => {
                             setFocusedId(null);
                             centerInRow(e);
                         }, onActivate: openLibrary, onOKActionDescription: t.openLibrary, children: [SP_JSX.jsx(LibraryIcon, {}), SP_JSX.jsx("span", { children: t.wholeLibrary })] })] }, shelf)] }));
-}
-
-const NAME = "Vistazo +HLTB";
-const LATEST = "https://api.github.com/repos/TinyLilGames/vistazo-hltb/releases/latest";
-// Only a zip from this project's own releases is ever handed to the installer.
-const DOWNLOADS = "https://github.com/TinyLilGames/vistazo-hltb/releases/download/";
-const UPDATE$1 = 2; // Decky's PluginInstallType.UPDATE
-const DAY$1 = 24 * 60 * 60 * 1000;
-const KEY$1 = "vistazo:update";
-const installed = () => safe(() => String(DeckyPluginLoader.plugins.find((p) => p.name === NAME).version ?? ""), "");
-const parts = (v) => v.split(".").map((n) => parseInt(n, 10) || 0);
-function isNewer(candidate, than) {
-    const a = parts(candidate);
-    const b = parts(than);
-    for (let i = 0; i < Math.max(a.length, b.length); i++) {
-        if ((a[i] ?? 0) !== (b[i] ?? 0))
-            return (a[i] ?? 0) > (b[i] ?? 0);
-    }
-    return false;
-}
-// Reads a release as GitHub describes it; null unless it has this project's zip with its checksum.
-function readRelease(data) {
-    const version = /^v(\d+(\.\d+)*)$/.exec(String(data?.tag_name ?? ""))?.[1];
-    const asset = (Array.isArray(data?.assets) ? data.assets : []).find((a) => a?.name === "Vistazo-HLTB.zip");
-    const url = String(asset?.browser_download_url ?? "");
-    const hash = /^sha256:([0-9a-f]{64})$/.exec(String(asset?.digest ?? ""))?.[1];
-    if (!version || !hash || url !== `${DOWNLOADS}v${version}/Vistazo-HLTB.zip`)
-        return null;
-    return { version, url, hash };
-}
-function load$1() {
-    const s = safe(() => JSON.parse(localStorage.getItem(KEY$1) ?? "null"), {});
-    return {
-        at: typeof s.at === "number" ? s.at : 0,
-        latest: s.latest ? readSaved(s.latest) : null,
-        told: typeof s.told === "string" ? s.told : "",
-    };
-}
-// What was saved goes through the same checks as what GitHub sends.
-const readSaved = (r) => readRelease({
-    tag_name: `v${r?.version}`,
-    assets: [{ name: "Vistazo-HLTB.zip", browser_download_url: r?.url, digest: `sha256:${r?.hash}` }],
-});
-let saved = load$1();
-let checking = false;
-let failed$1 = false;
-const listeners$2 = new Set();
-function save(next) {
-    saved = { ...saved, ...next };
-    try {
-        localStorage.setItem(KEY$1, JSON.stringify(saved));
-    }
-    catch {
-        /* storage unavailable: it is asked again after a restart */
-    }
-}
-function state() {
-    const current = installed();
-    const available = !!saved.latest && !!current && isNewer(saved.latest.version, current);
-    return { current, latest: saved.latest, available, checking, failed: failed$1 };
-}
-const publish$1 = () => {
-    const s = state();
-    for (const fn of listeners$2)
-        fn(s);
-};
-// Asks GitHub. Without `force` it keeps to once a day.
-async function checkForUpdate(force = false) {
-    // Math.abs: a clock that was ahead when this was saved must not stop the checks.
-    if (checking || (!force && Math.abs(Date.now() - saved.at) < DAY$1))
-        return;
-    checking = true;
-    failed$1 = false;
-    publish$1();
-    try {
-        const reply = await fetch(LATEST, { headers: { Accept: "application/vnd.github+json" } });
-        if (!reply.ok)
-            throw new Error(String(reply.status));
-        save({ at: Date.now(), latest: readRelease(await reply.json()) });
-    }
-    catch (e) {
-        failed$1 = true;
-        console.warn("[Vistazo] update check", e);
-    }
-    checking = false;
-    publish$1();
-}
-let asked = 0;
-// Opens Decky's own "update plugin" dialog for the newest release.
-function installUpdate() {
-    const s = state();
-    // A second press while Decky's dialog is coming up would open another one.
-    if (!s.available || !s.latest || Date.now() - asked < 5000)
-        return;
-    asked = Date.now();
-    Promise.resolve(DeckyBackend.call("utilities/install_plugin", s.latest.url, NAME, s.latest.version, s.latest.hash, UPDATE$1)).catch((e) => console.warn("[Vistazo] update", e));
-}
-// Once a day, a while after Steam starts, and one notification per new version. The settings screen
-// can always ask by hand.
-function watchUpdates() {
-    const run = async () => {
-        if (isUnloaded())
-            return;
-        await checkForUpdate();
-        const s = state();
-        if (isUnloaded() || !s.available || !s.latest || saved.told === s.latest.version)
-            return;
-        save({ told: s.latest.version });
-        toaster.toast({ title: t.updateToastTitle(s.latest.version), body: t.updateToastBody, onClick: installUpdate });
-    };
-    const first = setTimeout(run, 45 * 1000);
-    const daily = setInterval(run, DAY$1 / 4);
-    return () => {
-        clearTimeout(first);
-        clearInterval(daily);
-    };
-}
-function useUpdate() {
-    const [s, set] = SP_REACT.useState(state);
-    SP_REACT.useEffect(() => {
-        listeners$2.add(set);
-        set(state());
-        return () => {
-            listeners$2.delete(set);
-        };
-    }, []);
-    return s;
-}
-
-const OWNER = "m4rz3r0";
-const LIST = `https://raw.githubusercontent.com/${OWNER}/vistazo-decky/main/addons.json`;
-const INSTALL = 0; // Decky's PluginInstallType.INSTALL
-const UPDATE = 2;
-const DAY = 24 * 60 * 60 * 1000;
-const KEY = "vistazo:addons";
-const text = (v) => {
-    const s = v && typeof v === "object" ? v[lang] ?? v.en : v;
-    return typeof s === "string" ? s.slice(0, 200) : "";
-};
-// One entry of the list, only when every part of it is what it should be.
-function readOffer(e) {
-    const [id, plugin, repo, zip] = [e?.id, e?.plugin, e?.repo, e?.zip].map((v) => (typeof v === "string" ? v : ""));
-    if (!/^[a-z0-9-]{2,32}$/.test(id) || !/^[A-Za-z0-9 ]{2,40}$/.test(plugin))
-        return null;
-    if (!/^[a-z0-9-]{2,60}$/.test(repo) || !/^[A-Za-z0-9]{2,40}\.zip$/.test(zip))
-        return null;
-    const name = text(e.name);
-    if (!name)
-        return null;
-    return { id, plugin, repo, zip, name, about: text(e.about), contract: Number(e.contract) || 1 };
-}
-const readList = (data) => (Array.isArray(data?.addons) ? data.addons : []).map(readOffer).filter((o) => !!o).slice(0, 20);
-let offers = readList(safe(() => JSON.parse(localStorage.getItem(KEY) ?? "null")?.list, null));
-let at = safe(() => Number(JSON.parse(localStorage.getItem(KEY) ?? "null")?.at) || 0, 0);
-let failed = false;
-const listeners$1 = new Set();
-const publish = () => listeners$1.forEach((fn) => fn());
-const installedVersion = (plugin) => safe(() => String(DeckyPluginLoader.plugins.find((p) => p.name === plugin)?.version ?? ""), "");
-async function readAddonList(force = false) {
-    if (!force && Math.abs(Date.now() - at) < DAY)
-        return;
-    try {
-        const reply = await fetch(LIST, { cache: "no-store" });
-        if (!reply.ok)
-            throw new Error(String(reply.status));
-        const data = await reply.json();
-        offers = readList(data);
-        at = Date.now();
-        failed = false;
-        safe(() => localStorage.setItem(KEY, JSON.stringify({ at, list: data })), undefined);
-    }
-    catch (e) {
-        failed = true;
-        console.warn("[Vistazo] add-ons list", e);
-    }
-    publish();
-}
-// The add-on's latest release: only its own zip, at its own repository's address, with its sum.
-async function latest(o) {
-    const reply = await fetch(`https://api.github.com/repos/${OWNER}/${o.repo}/releases/latest`, {
-        headers: { Accept: "application/vnd.github+json" },
-    });
-    if (!reply.ok)
-        return null;
-    const data = await reply.json();
-    const version = /^v(\d+(\.\d+)*)$/.exec(String(data?.tag_name ?? ""))?.[1];
-    const asset = (Array.isArray(data?.assets) ? data.assets : []).find((a) => a?.name === o.zip);
-    const url = String(asset?.browser_download_url ?? "");
-    const hash = /^sha256:([0-9a-f]{64})$/.exec(String(asset?.digest ?? ""))?.[1];
-    if (!version || !hash || url !== `https://github.com/${OWNER}/${o.repo}/releases/download/v${version}/${o.zip}`)
-        return null;
-    return { version, url, hash };
-}
-// Opens Decky's own dialog to install the add-on, or to update it. Returns "none" when there is
-// nothing newer, "failed" when GitHub could not be asked or has no release to trust.
-async function installAddon(o) {
-    try {
-        const release = await latest(o);
-        if (!release)
-            return "failed";
-        const have = installedVersion(o.plugin);
-        if (have && !isNewer(release.version, have))
-            return "none";
-        await DeckyBackend.call("utilities/install_plugin", release.url, o.plugin, release.version, release.hash, have ? UPDATE : INSTALL);
-        return "asked";
-    }
-    catch (e) {
-        console.warn("[Vistazo] add-on install", e);
-        return "failed";
-    }
-}
-function useAddonList() {
-    const [, set] = SP_REACT.useState(0);
-    SP_REACT.useEffect(() => {
-        const fn = () => set((n) => n + 1);
-        listeners$1.add(fn);
-        readAddonList();
-        // Decky's list of plugins changes when one is installed: looked at again now and then.
-        const timer = setInterval(fn, 3000);
-        return () => {
-            listeners$1.delete(fn);
-            clearInterval(timer);
-        };
-    }, []);
-    return {
-        offers: offers.map((o) => ({ ...o, installed: installedVersion(o.plugin), tooNew: o.contract > CONTRACT })),
-        failed,
-    };
-}
-
-// A Steam update can rename something our screens read while rendering. Without this, the error
-// reaches Steam's own boundary and the whole home or game page is replaced by an error screen;
-// with it, only our part goes away and `fallback` (Steam's own content, or nothing) shows instead.
-class Guard extends SP_REACT.Component {
-    constructor() {
-        super(...arguments);
-        this.state = { failed: false };
-    }
-    static getDerivedStateFromError() {
-        return { failed: true };
-    }
-    componentDidCatch(error) {
-        console.error(`[Vistazo] ${this.props.name}`, error);
-    }
-    render() {
-        return this.state.failed ? (this.props.fallback ?? null) : this.props.children;
-    }
 }
 
 // Small CSS Loader themes brought in as options. Their class names are matched by the readable part
@@ -4520,8 +3389,135 @@ ${COLUMN} [class*="gamepaddialog_FieldDescription_"] { font-size: 15px !importan
 ${COLUMN} button.DialogButton { font-size: 17px !important; }
 `;
 
+const NAME = "Vistazo +HLTB";
+const LATEST = "https://api.github.com/repos/TinyLilGames/vistazo-hltb/releases/latest";
+// Only a zip from this project's own releases is ever handed to the installer.
+const DOWNLOADS = "https://github.com/TinyLilGames/vistazo-hltb/releases/download/";
+const UPDATE = 2; // Decky's PluginInstallType.UPDATE
+const DAY = 24 * 60 * 60 * 1000;
+const KEY = "vistazo:update";
+const installed = () => safe(() => String(DeckyPluginLoader.plugins.find((p) => p.name === NAME).version ?? ""), "");
+const parts = (v) => v.split(".").map((n) => parseInt(n, 10) || 0);
+function isNewer(candidate, than) {
+    const a = parts(candidate);
+    const b = parts(than);
+    for (let i = 0; i < Math.max(a.length, b.length); i++) {
+        if ((a[i] ?? 0) !== (b[i] ?? 0))
+            return (a[i] ?? 0) > (b[i] ?? 0);
+    }
+    return false;
+}
+// Reads a release as GitHub describes it; null unless it has this project's zip with its checksum.
+function readRelease(data) {
+    const version = /^v(\d+(\.\d+)*)$/.exec(String(data?.tag_name ?? ""))?.[1];
+    const asset = (Array.isArray(data?.assets) ? data.assets : []).find((a) => a?.name === "Vistazo-HLTB.zip");
+    const url = String(asset?.browser_download_url ?? "");
+    const hash = /^sha256:([0-9a-f]{64})$/.exec(String(asset?.digest ?? ""))?.[1];
+    if (!version || !hash || url !== `${DOWNLOADS}v${version}/Vistazo-HLTB.zip`)
+        return null;
+    return { version, url, hash };
+}
+function load() {
+    const s = safe(() => JSON.parse(localStorage.getItem(KEY) ?? "null"), {});
+    return {
+        at: typeof s.at === "number" ? s.at : 0,
+        latest: s.latest ? readSaved(s.latest) : null,
+        told: typeof s.told === "string" ? s.told : "",
+    };
+}
+// What was saved goes through the same checks as what GitHub sends.
+const readSaved = (r) => readRelease({
+    tag_name: `v${r?.version}`,
+    assets: [{ name: "Vistazo-HLTB.zip", browser_download_url: r?.url, digest: `sha256:${r?.hash}` }],
+});
+let saved = load();
+let checking = false;
+let failed = false;
+const listeners = new Set();
+function save(next) {
+    saved = { ...saved, ...next };
+    try {
+        localStorage.setItem(KEY, JSON.stringify(saved));
+    }
+    catch {
+        /* storage unavailable: it is asked again after a restart */
+    }
+}
+function state() {
+    const current = installed();
+    const available = !!saved.latest && !!current && isNewer(saved.latest.version, current);
+    return { current, latest: saved.latest, available, checking, failed };
+}
+const publish = () => {
+    const s = state();
+    for (const fn of listeners)
+        fn(s);
+};
+// Asks GitHub. Without `force` it keeps to once a day.
+async function checkForUpdate(force = false) {
+    // Math.abs: a clock that was ahead when this was saved must not stop the checks.
+    if (checking || (!force && Math.abs(Date.now() - saved.at) < DAY))
+        return;
+    checking = true;
+    failed = false;
+    publish();
+    try {
+        const reply = await fetch(LATEST, { headers: { Accept: "application/vnd.github+json" } });
+        if (!reply.ok)
+            throw new Error(String(reply.status));
+        save({ at: Date.now(), latest: readRelease(await reply.json()) });
+    }
+    catch (e) {
+        failed = true;
+        console.warn("[Vistazo] update check", e);
+    }
+    checking = false;
+    publish();
+}
+let asked = 0;
+// Opens Decky's own "update plugin" dialog for the newest release.
+function installUpdate() {
+    const s = state();
+    // A second press while Decky's dialog is coming up would open another one.
+    if (!s.available || !s.latest || Date.now() - asked < 5000)
+        return;
+    asked = Date.now();
+    Promise.resolve(DeckyBackend.call("utilities/install_plugin", s.latest.url, NAME, s.latest.version, s.latest.hash, UPDATE)).catch((e) => console.warn("[Vistazo] update", e));
+}
+// Once a day, a while after Steam starts, and one notification per new version. The settings screen
+// can always ask by hand.
+function watchUpdates() {
+    const run = async () => {
+        if (isUnloaded())
+            return;
+        await checkForUpdate();
+        const s = state();
+        if (isUnloaded() || !s.available || !s.latest || saved.told === s.latest.version)
+            return;
+        save({ told: s.latest.version });
+        toaster.toast({ title: t.updateToastTitle(s.latest.version), body: t.updateToastBody, onClick: installUpdate });
+    };
+    const first = setTimeout(run, 45 * 1000);
+    const daily = setInterval(run, DAY / 4);
+    return () => {
+        clearTimeout(first);
+        clearInterval(daily);
+    };
+}
+function useUpdate() {
+    const [s, set] = SP_REACT.useState(state);
+    SP_REACT.useEffect(() => {
+        listeners.add(set);
+        set(state());
+        return () => {
+            listeners.delete(set);
+        };
+    }, []);
+    return s;
+}
+
 // Generated by tools/gen-obsidiana.py from tools/obsidiana-shared.css. Do not edit by hand.
-const OBSIDIANA_CSS = ":root {\n  --obs-bg: #000000;\n  --obs-surface: #121212;\n  --obs-surface-2: #1c1c1c;\n  --obs-accent: #b8f35a;\n  --obs-accent-rgb: 184, 243, 90;\n  --obs-accent-2: #8fd63f;\n  --obs-on-accent: #0b0f05;\n  --obs-radius: 12px;\n  --obs-ring: var(--obs-accent);\n  --obs-danger: #ff6b6b;\n  --obs-warn: #ffbe5c;\n  --obs-mode: #b9a6ff;\n  --obs-ingame: #5fd8a0;\n  --obs-reward: #f5cf5a;\n}\n[class*=\"gamepadui_BasicHome_\"][class*=\"gamepadui_OpaqueBackground_\"],\n:is([class*=\"gamepadlibrary_GamepadLibrary_\"], .g6lu19dQygE-),\n:is([class*=\"appdetails_ScrollContainer_\"][class*=\"appdetails_Glassy_\"], [data-vz-page]) {\n  background: var(--obs-bg) !important;\n}\n[class*=\"gamepadtabbedpage_Tab_\"] {\n  border-radius: 999px !important;\n  transition: background-color 120ms ease, color 120ms ease;\n}\n[class*=\"libraryassetimage_Container_\"],\n[class*=\"libraryassetimage_GreyBackground_\"],\n:is([class*=\"allcollections_Collection_\"], [class*=\"appportrait_InCollection_\"]) {\n  border-radius: var(--obs-radius) !important;\n}\n[class*=\"libraryassetimage_GreyBackground_\"],\n:is([class*=\"allcollections_Collection_\"], [class*=\"appportrait_InCollection_\"]) {\n  background-color: var(--obs-surface) !important;\n}\n[class*=\"appportrait_LibraryItemBoxShine_\"] {\n  display: none !important;\n}\n[class*=\"basicappdetailssectionstyler_PlaySection_\"] {\n  background-color: rgba(0, 0, 0, 0.72) !important;\n}\n:is([class*=\"appactionbutton_PlayButton_\"], .KdVXoRuMVqo-),\n.romm-btn-play {\n  color: var(--obs-on-accent) !important;\n  border-radius: 12px !important;\n  font-weight: 700 !important;\n}\n:is([class*=\"appactionbutton_PlayButton_\"], .KdVXoRuMVqo-) *,\n.romm-btn-play * {\n  color: var(--obs-on-accent) !important;\n}\nbutton[class*=\"gamepaddialog_Button_\"].DialogButton {\n  border-radius: 10px !important;\n}\nbutton[class*=\"gamepaddialog_Button_\"].DialogButton.gpfocus,\nbutton[class*=\"gamepaddialog_Button_\"].DialogButton.Primary {\n  background: var(--obs-accent) !important;\n  color: var(--obs-on-accent) !important;\n}\n.ModalPosition_Content > div:not(.ModalPosition_TopBar):not(.ModalPosition_Dismiss) {\n  border-radius: var(--obs-radius);\n}\n[class*=\"gamepaddialog_ToggleSwitch_\"][class*=\"gamepaddialog_On_\"] [class*=\"gamepaddialog_ToggleRail_\"] {\n  background: var(--obs-accent) !important;\n}\n[class*=\"gamepadslider_SliderTrack_\"] {\n  --left-track-color: var(--obs-accent) !important;\n}\n[class*=\"quickaccessmenu_QuickAccessMenu_\"],\n:is([class*=\"mainmenu_Menu_\"], .cTzdmBsj0u8-) {\n  background: var(--obs-bg) !important;\n}\n:is([class*=\"mainmenu_Item_\"], .K8qCeOKfwRI-).gpfocus {\n  background: var(--obs-focus-bg) !important;\n  border-radius: 10px !important;\n}\n:is([class*=\"mainmenu_ActiveDot_\"], .qoFVlqx8dbI-) {\n  background: #ececec !important;\n}\n.romm-play-section-row {\n  align-items: center;\n}\n.romm-btn-play {\n  border-radius: 12px !important;\n  font-size: 18px !important;\n  letter-spacing: 0.02em;\n}\n.romm-btn-dropdown {\n  background: var(--obs-accent-2) !important;\n  color: var(--obs-on-accent) !important;\n  border-radius: 12px !important;\n  margin-left: 8px !important;\n  width: 44px !important;\n}\n.romm-btn-dropdown svg { fill: var(--obs-on-accent) !important; color: var(--obs-on-accent) !important; }\n.romm-info-header {\n  font-size: 12px !important;\n  font-weight: 700 !important;\n  letter-spacing: 0.06em !important;\n}\n.romm-info-value {\n  font-size: 16px !important;\n  font-weight: 500 !important;\n  width: auto !important;\n}\n.romm-gear-btn {\n  width: 48px !important;\n  height: 48px !important;\n  border-radius: 10px !important;\n  background: var(--obs-surface-2) !important;\n}\n.romm-tab-bar {\n  justify-content: center !important;\n  gap: 6px;\n  height: auto !important;\n  padding: 14px 24px !important;\n  background: var(--obs-bg) !important;\n}\n.romm-tab {\n  font-size: 14px !important;\n  font-weight: 700 !important;\n  letter-spacing: 0.06em !important;\n  padding: 8px 20px !important;\n  height: auto !important;\n  width: auto !important;\n  border-bottom: none !important;\n  border-radius: 999px !important;\n  color: #c9cdd2 !important;\n}\n.romm-tab-content {\n  background: var(--obs-bg) !important;\n}\n.romm-panel-section-title {\n  font-size: 12px !important;\n  font-weight: 700 !important;\n  letter-spacing: 0.06em !important;\n  color: var(--obs-accent) !important;\n}\n.romm-panel-label { font-size: 13px !important; }\n.romm-panel-tag {\n  border-radius: 999px !important;\n}\n[class*=\"focusring_FocusRing_\"] {\n  border-color: var(--obs-ring) !important;\n}\n.BasicUI [class*=\"sharedappdetailsheader_TopCapsule_\"]:not([class*=\"sharedappdetailsheader_FullscreenEnterStart_\"]):not([class*=\"sharedappdetailsheader_FullscreenEnterDone_\"]) {\n  height: 35vh !important;\n}\n[class*=\"sharedappdetailsheader_HeaderBackgroundImage_\"] {\n  object-position: center 30% !important;\n}\n:is([class*=\"appactionbutton_PlayButtonContainer_\"], .-hiWGIFEsJs-) {\n  background: transparent !important;\n  border-radius: 12px !important;\n  overflow: hidden;\n}\n:is([class*=\"appdetailsplaysection_MenuButton_\"], ._9bDYflwE-1c-) {\n  border-radius: 12px !important;\n}\n.romm-play-section-row :is([class*=\"appactionbutton_PlayButtonContainer_\"], .-hiWGIFEsJs-) {\n  overflow: visible !important;\n  width: auto !important;\n}\n.romm-play-section-row .romm-btn-play.DialogButton {\n  background: linear-gradient(to right, var(--obs-accent), var(--obs-accent-2)) !important;\n  border-radius: 12px !important;\n}\n.romm-play-section-row .romm-btn-dropdown { margin-left: 12px !important; box-shadow: none !important; }\n.romm-gear-btn { box-shadow: none !important; }\n.romm-play-section-row .romm-btn-dropdown {\n  background: var(--obs-surface-2) !important;\n  color: var(--obs-accent) !important;\n}\n.romm-play-section-row .romm-btn-dropdown svg { fill: var(--obs-accent) !important; color: var(--obs-accent) !important; }\n[class*=\"gamepadhomerecentgames_RecentGamesBackgroundImages_\"] {\n  filter: saturate(0.9) brightness(0.55);\n}\n[class*=\"gamepadhomerecentgames_RecentGamesBackgroundContainer_\"]::after {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  background: linear-gradient(to bottom, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.55) 60%, #000 100%);\n  pointer-events: none;\n}\n[class*=\"gamepadhomerecentgames_RecentGamesHeaderLabel_\"] {\n  font-size: 14px !important;\n  font-weight: 600 !important;\n  letter-spacing: normal !important;\n  text-transform: none !important;\n  color: rgba(255, 255, 255, 0.55) !important;\n}\n[class*=\"basicgamecarousel_Featured_\"] [class*=\"appportrait_LibraryItemBox_\"] {\n  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);\n}\n[class*=\"basicgamecarousel_BasicGameCarouselItem_\"]:not(:has([class*=\"basicgamecarousel_Featured_\"])) [class*=\"appportrait_LibraryItemBox_\"]:not(.gpfocus) {\n  opacity: 0.85;\n}\n[class*=\"basicgamecarousel_CarouselGameLabel_\"] [class*=\"appportrait_Message_\"] {\n  font-size: 22px !important;\n  font-weight: 700 !important;\n}\n[class*=\"basicgamecarousel_CarouselGameLabel_\"] [class*=\"appportrait_SubMessage_\"],\n[class*=\"basicgamecarousel_Play_\"] {\n  color: var(--obs-accent) !important;\n  font-size: 13px !important;\n  letter-spacing: 0.04em;\n}\n:is([class*=\"recentlycompleted_Header_\"], .fWRX0yh9hj0-),\n:is([class*=\"homestorecarousel_Header_\"], .fWRX0yh9hj0-),\n:is([class*=\"recentlycompleted_Header_\"], .fWRX0yh9hj0-) *,\n:is([class*=\"homestorecarousel_Header_\"], .fWRX0yh9hj0-) * {\n  font-size: 14px !important;\n  font-weight: 600 !important;\n  letter-spacing: normal !important;\n  text-transform: none !important;\n  color: rgba(255, 255, 255, 0.55) !important;\n}\n[class*=\"gamepadhomewhatsnew_LibraryHomeWhatsNew_\"] .ReactVirtualized__Grid__innerScrollContainer > div > div > div:nth-child(2) {\n  border-radius: var(--obs-radius);\n  overflow: hidden;\n  background: var(--obs-surface) !important;\n}\n[class*=\"gamepadhomewhatsnew_LibraryHomeWhatsNew_\"] .ReactVirtualized__Grid__innerScrollContainer > div > div > div:nth-child(2) > div:last-child {\n  background: var(--obs-surface) !important;\n}\n[class*=\"gamepadhomewhatsnew_LibraryHomeWhatsNew_\"] .gpfocus,\n[class*=\"recentlycompleted_RecentlyCompletedItem_\"].gpfocus,\n[class*=\"gamecapsule_GameCapsule_\"].gpfocus {\n  box-shadow: var(--obs-glow) !important;\n  border-radius: var(--obs-radius);\n}\n[class*=\"recentlycompleted_RecentlyCompletedItem_\"] {\n  background: var(--obs-surface) !important;\n  border-radius: var(--obs-radius) !important;\n  overflow: hidden;\n}\n[class*=\"recentlycompleted_BottomSection_\"] { background: var(--obs-surface-2) !important; }\n[class*=\"appportrait_LibraryItemBox_\"],\n[class*=\"appportrait_LibraryItemBox_\"] [class*=\"libraryassetimage_Container_\"],\n[class*=\"basicgamecarousel_BasicGameCarouselItemMediaContainer_\"] [class*=\"libraryassetimage_Container_\"] {\n  border-radius: var(--obs-radius) !important;\n  overflow: hidden !important;\n}\n[class*=\"appportrait_LibraryItemBox_\"] [class*=\"libraryassetimage_Image_\"],\n[class*=\"basicgamecarousel_BasicGameCarouselItemMediaContainer_\"] [class*=\"libraryassetimage_Image_\"] {\n  border-radius: var(--obs-radius) !important;\n}\n:root { --obs-glow: 0 0 0 1.5px var(--obs-ring); --obs-motion: 0; }\n[class*=\"backgroundglass_DrawBackground_\"] {\n  background-color: rgba(0, 0, 0, 0.9) !important;\n  backdrop-filter: none !important;\n}\n[class*=\"quickaccessmenu_Title_\"] { background: #000 !important;}\n[class*=\"quickaccessmenu_Tabs_\"]::after { display: none !important; }\n[class*=\"quickaccessmenu_Tab_\"][class*=\"quickaccessmenu_Selected_\"] {\n  background: transparent !important;\n  border-radius: 12px !important;\n}\n[class*=\"quickaccesscontrols_PanelSection_\"] {\n  margin: 2px 8px 12px !important;\n}\n[class*=\"quickaccesscontrols_PanelSectionTitle_\"] {\n  color: rgba(255, 255, 255, 0.5) !important;\n  text-transform: none !important;\n  letter-spacing: 0 !important;\n}\n:is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-)::after { display: none !important; }\n[class*=\"gamepaddialog_StandaloneFieldSeparator_\"] { background: transparent !important; }\n[class*=\"quickaccesscontrols_EmptyNotifications_\"]::before { border: none !important; }\n[class*=\"gamepaddialog_ToggleRail_\"] { background: rgba(255, 255, 255, 0.14) !important; }\n[class*=\"gamepaddialog_ToggleRail_\"]::before { background: var(--obs-accent) !important; }\n[class*=\"gamepaddialog_ToggleSwitch_\"] { background: #d6d6d6 !important; box-shadow: none !important; }\n[class*=\"gamepadslider_SliderHandle_\"] {\n  background: var(--obs-accent) !important;\n  box-shadow: none !important;\n  transform: scale(0.7);\n}\nbutton[class*=\"gamepaddialog_Button_\"].DialogButton:not(.Primary) {\n  background: rgba(255, 255, 255, 0.06) !important;\n  color: #dcdcdc !important;\n  border: none !important;\n}\nbutton[class*=\"gamepaddialog_Button_\"].DialogButton.gpfocus:not(.Primary) {\n  background: var(--obs-focus-bg) !important;\n  color: var(--obs-focus-fg) !important;\n}\n[class*=\"gamepadcontextmenu_contextMenuItem_\"].gpfocus,\n[class*=\"gamepadcontextmenu_contextMenuItem_\"][class*=\"gamepadcontextmenu_Focused_\"] {\n  color: var(--obs-focus-fg) !important;\n}\n:is([class*=\"header_Header_\"], .fWRX0yh9hj0-)::before,\n[class*=\"gamepadtabbedpage_TabHeaderRowWrapper_\"]::before {\n  background: #000 !important;\n}\n[class*=\"footer_BasicFooter_\"] {\n  background: #000 !important;\n  border-top: none !important;\n}\n[class*=\"gamepadtabbedpage_Tab_\"][class*=\"gamepadtabbedpage_Selected_\"] {\n  background: transparent !important;\n  box-shadow: none !important;\n}\n[class*=\"gamepadtabbedpage_Tab_\"][class*=\"gamepadtabbedpage_Selected_\"] * {\n  color: #ffffff !important;\n}\n[class*=\"gamepadtabbedpage_Glyphs_\"] img { opacity: 0.35; }\n[class*=\"appgrid_AppGridSectionHeader_\"]::after { display: none !important; }\n[class*=\"appgrid_AppGridSectionHeader_\"] { box-shadow: none !important; }\n[class*=\"appportrait_LibraryItemBox_\"],\n:is([class*=\"allcollections_Collection_\"], [class*=\"appportrait_InCollection_\"]) { box-shadow: none !important; }\n[class*=\"appportrait_LibraryItemBox_\"].gpfocus { outline: 1.5px solid var(--obs-ring) !important; outline-offset: var(--obs-ring-gap) !important; }\n[class*=\"gamepadsearch_GamepadSearch_\"] { background: #000 !important; }\n[class*=\"searchbar_SearchFieldBackground_\"],\n[class*=\"searchbar_SearchFieldBackground_\"]:is([class*=\"searchbar_WhiteBackground_\"], ._5Q30t2I8sJU-) {\n  background: rgba(255, 255, 255, 0.08) !important;\n}\n[class*=\"searchbar_SearchBox_\"] { color: #ececec !important; caret-color: var(--obs-accent); }\n[class*=\"gamepadpagedsettings_PagedSettingsDialog_\"],\n.gamepadpagedsettings_PagedSettingsDialog_PageListColumn_2EZ3o,\n.gamepadpagedsettings_PagedSettingDialog_ContentColumn_3JPle {\n  background: #000 !important;\n}\n[class*=\"gamepadpage_GamepadPage_\"] { background: #000 !important; }\n.gamepadpagedsettings_PagedSettingsDialog_PageListColumn_2EZ3o .gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r {\n  background: transparent !important;\n  color: rgba(255, 255, 255, 0.55) !important;\n}\n.gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r[class*=\"gamepadpagedsettings_Active_\"]::before,\n.gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r[class*=\"gamepadpagedsettings_Active_\"]::after {\n  display: none !important;\n}\n.gamepadpagedsettings_PagedSettingsDialog_PageListColumn_2EZ3o .gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r.gpfocus {\n  border-radius: 12px !important;\n}\n.PageListColumn > .gamepadpagedsettings_PagedSettingsDialog_PageList_3c_Jp { padding-top: 46px !important; }\n[class*=\"controllerconfigurator_ControllerConfiguratorMain_\"],\n[class*=\"controllerconfigurator_TopSection_\"],\n[class*=\"controllerconfigurator_BottomSection_\"] { background: var(--obs-bg) !important; }\n[class*=\"controllerconfigurator_BottomSection_\"] :is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-):not(.gpfocus):not(.gpfocuswithin) { background: var(--obs-surface) !important; }\n[class*=\"controllerconfigurator_BottomSection_\"] :is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-) { border-radius: var(--obs-radius) !important; }\n._RiDEAdV4_Reset {\n  text-transform: none !important;\n  letter-spacing: 0 !important;\n  font-size: var(--obs-fs-section) !important;\n  font-weight: 600 !important;\n  color: rgba(255, 255, 255, 0.55) !important;\n}\n.DialogControlsSectionHeader {\n  text-transform: none !important;\n  letter-spacing: 0 !important;\n  border-bottom: none !important;\n  font-size: var(--obs-fs-section) !important;\n  font-weight: 600 !important;\n  color: rgba(255, 255, 255, 0.55) !important;\n  padding-left: 16px !important;\n}\n.DialogLabel { text-transform: none !important; letter-spacing: 0 !important; }\na[href]:not([class]) { color: var(--obs-accent) !important; }\n.gamepadpagedsettings_PagedSettingDialog_ContentColumn_3JPle :is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-) {\n  background: transparent !important;\n}\n[class*=\"appgrid_Rule_\"] { display: none !important; }\n[class*=\"searchbar_SearchIconLeft_\"] { color: rgba(255, 255, 255, 0.6) !important; }\n.gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r { border-left: none !important; }\n:is([class*=\"virtualkeyboard_Keyboard_\"], .Panel[class*=\"Layout_\"]:has([class*=\"virtualkeyboard_KeyboardKey_\"]),\n    .Panel:has(> [class*=\"Row_\"] [class~='KeyTheme_SwitchKeys_ABC'])) {\n  background: #000 !important;\n  --key-shift-label-color: #aaa !important;\n  --key-focused-shift-label-color: #ddd !important;\n  --key-deadkeyinactive-color: #aaa !important;\n  --key-deadkeyactive-color: var(--obs-accent) !important;\n  --key-focused-action-button-left-color: #fff !important;\n  --key-focused-action-button-right-color: #fff !important;\n}\n[class*=\"virtualkeyboard_KeyboardKey_\"] {\n  background: var(--obs-surface) !important;\n  border-radius: 8px !important;\n  box-shadow: none !important;\n  animation: none !important;\n  color: #ececec !important;\n}\n[class*=\"virtualkeyboard_KeyboardKey_\"]:is([class~='KeyTheme_Tab'], [class~='KeyTheme_CapsLock'], [class~='KeyTheme_Shift'],\n  [class~='KeyTheme_Backspace'], [class~='KeyTheme_Enter'], [class~='KeyTheme_AltGr'], [class~='KeyTheme_SwitchKeys_Steam'], [class~='KeyTheme_SwitchKeys_ABC'],\n  [class~='KeyTheme_ArrowLeft'], [class~='KeyTheme_ArrowRight'], [class~='KeyTheme_VKClose'], [class~='KeyTheme_VKPaste'],\n  [class*=\"virtualkeyboard_KeyboardKeyDeadKey_\"], .YmWBElpK1PI-) {\n  background: transparent !important;\n  color: #bbb !important;\n}\n[class*=\"virtualkeyboard_KeyboardKey_\"]:is([class*=\"virtualkeyboard_Focused_\"], .gpfocus, ._pLfQJE2o_Touched) {\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: -1.5px !important;\n  color: var(--obs-focus-fg) !important;\n}\n[class*=\"virtualkeyboard_KeyboardKey_\"]:is(:active, [class*=\"virtualkeyboard_PressedDown_\"]) {\n  background: rgba(var(--obs-accent-rgb), 0.24) !important;\n}\n[class*=\"virtualkeyboard_KeyboardKey_\"]:is([class*=\"virtualkeyboard_ToggleOn_\"], [class*=\"virtualkeyboard_ShiftActive_\"],\n  .ASUFrmVCLl8-, [class*=\"virtualkeyboard_KeyboardKeyDeadKeyActive_\"]) { color: var(--obs-accent) !important; }\n.friendlist.GamepadMode { background: #000 !important; }\n.friendGroup { border-top: none !important; }\n.friendListButton.AddFriendButton { background: transparent !important; }\n.friendListButton.AddFriendButton.gpfocus { color: var(--obs-focus-fg) !important; }\n.FriendsListSteamDeckTabs img { opacity: 0.35; }\n.FriendsListTab svg { opacity: 0.4; }\n.FriendsListTab.Active svg { opacity: 1; color: #ffffff !important;}\n.groupCount { color: rgba(255, 255, 255, 0.4) !important; }\n.avatarStatus { display: none !important; }\n.ChatRoomGroupAvatar, .ChatRoomMultiFriendAvatar { border: none !important; box-shadow: none !important; }\n.friend.ingame, .friend.ingame .labelHolder > :first-child * { color: #ececec !important; }\n.friend.ingame .labelHolder > :last-child * { color: var(--obs-ingame) !important; }\n.friend.online, .friend.online .labelHolder > :first-child * { color: #ececec !important; }\n.friend.online .labelHolder > :last-child * { color: rgba(255, 255, 255, 0.6) !important; }\n.friend.online.awayOrSnooze .labelHolder > :first-child * { color: rgba(255, 255, 255, 0.6) !important; }\n.friend.online.awayOrSnooze .labelHolder > :last-child * { color: rgba(242, 201, 76, 0.75) !important; }\n.friend.offline, .friend.offline * { color: rgba(255, 255, 255, 0.35) !important; }\n.friend.offline img { opacity: 0.5; }\n.friend.gpfocus {\n  box-shadow: none !important;\n}\n.friend .labelHolder svg, .friend .labelHolder svg * { fill: rgba(255, 255, 255, 0.5) !important; }\n[class*=\"chattabs_ChatTab_\"] { background: #000 !important; }\n:is([class*=\"insetshadow_FriendListInsetShadowTop_\"], ._sMvY9Kag_FriendsListInsetShadowCtn > div:empty) {\n  display: none !important;\n}\n.ChatHistorySelector, .FriendChatTypingNotification { background: transparent !important; }\n.preHorizDivider, .horizDivider { background: transparent !important; }\n[class*=\"chatentry_chatEntryControls_\"] {\n  background: rgba(255, 255, 255, 0.07) !important;\n  box-shadow: none !important;\n  border-radius: 12px !important;\n}\n.oneOnOneVoiceChatButton, .inviteAnotherFriendButton {\n  color: rgba(255, 255, 255, 0.5) !important;\n}\n.oneOnOneVoiceChatButton.gpfocus, .inviteAnotherFriendButton.gpfocus {\n  background: var(--obs-focus-bg) !important;\n  color: var(--obs-focus-fg) !important;\n}\n[class*=\"basicappdetailssectionstyler_PlaySection_\"],\n.romm-tab-bar,\n.romm-tab-content {\n  backdrop-filter: none !important;\n}\n:is([class*=\"appactionbutton_PlayButton_\"], .KdVXoRuMVqo-),\n.romm-btn-play {\n  box-shadow: none !important;\n}\n.romm-tab-bar { border-bottom: none !important; }\n.romm-tab.romm-tab-active {\n  background: transparent !important;\n  color: var(--obs-accent) !important;\n}\n.romm-tab.gpfocus:not(.romm-tab-active) {\n  background: rgba(255, 255, 255, 0.06) !important;\n  color: #ececec !important;\n}\n.romm-panel-tag {\n  background: transparent !important;\n  padding: 0 !important;\n  color: rgba(255, 255, 255, 0.6) !important;\n}\n#quickaccess_content_999 [class*=\"quickaccessmenu_Title_\"] [class*=\"gamepaddialog_Button_\"] {\n  background: transparent !important;\n  color: rgba(255, 255, 255, 0.55) !important;\n}\n#quickaccess_content_999 [class*=\"quickaccessmenu_Title_\"] [class*=\"gamepaddialog_Button_\"].gpfocus {\n  background: var(--obs-focus-bg) !important;\n  color: var(--obs-focus-fg) !important;\n}\n#quickaccess_content_999 [class*=\"gamepaddialog_Button_\"]:has(> div[style*=\"space-between\"] > svg:first-child) {\n  background: transparent !important;\n  padding-left: 12px !important;\n  color: #ececec !important;\n}\n#quickaccess_content_999 [class*=\"gamepaddialog_Button_\"] > div[style*=\"space-between\"]:has(> svg:first-child) {\n  justify-content: flex-start !important;\n  gap: 16px;\n}\n#quickaccess_content_999 [class*=\"gamepaddialog_Button_\"] > div[style*=\"space-between\"] > svg:first-child {\n  width: 20px; height: 20px; flex: none;\n  opacity: 0.5;\n}\n#quickaccess_content_999 [class*=\"gamepaddialog_Button_\"].gpfocus:has(> div[style*=\"space-between\"] > svg:first-child) {\n  box-shadow: none !important;\n  border-radius: 12px !important;\n  color: var(--obs-focus-fg) !important;\n}\n#quickaccess_content_999 [class*=\"gamepaddialog_Button_\"].gpfocus > div[style*=\"space-between\"] > svg:first-child { opacity: 1; }\n[class*=\"gamepaddialog_FieldLabel_\"] span[style*=\"color: inherit\"] {\n  color: rgba(255, 255, 255, 0.45) !important;\n  font-weight: 400;\n}\nbutton.DialogButton[class*=\"gamepaddialog_Button_\"]:has(> div[style*=\"min-width: 180px\"]),\nbutton.DialogButton[class*=\"gamepaddialog_Button_\"][style*=\"width: 40px\"][style*=\"flex-direction: column\"] {\n  background: transparent !important;\n  box-shadow: none !important;\n  color: rgba(255, 255, 255, 0.45) !important;\n}\n[class*=\"gamepaddialog_Button_\"] > div[style*=\"min-width: 180px\"] {\n  min-width: 0 !important;\n  gap: 10px;\n}\nbutton.DialogButton[class*=\"gamepaddialog_Button_\"].gpfocus:has(> div[style*=\"min-width: 180px\"]),\nbutton.DialogButton[class*=\"gamepaddialog_Button_\"].gpfocus[style*=\"width: 40px\"][style*=\"flex-direction: column\"] {\n  background: var(--obs-focus-bg) !important;\n  color: var(--obs-focus-fg) !important;\n}\nbutton.DialogButton[class*=\"gamepaddialog_Button_\"] > div[style*=\"min-width: 180px\"] > svg { display: none; }\n#quickaccess_content_999 [class*=\"quickaccessmenu_Title_\"] { z-index: 2; padding-bottom: 14px !important; }\n[class*=\"quickaccessmenu_Tab_\"] svg { color: rgba(255, 255, 255, 0.45); }\n[class*=\"quickaccessmenu_Tab_\"][class*=\"quickaccessmenu_Selected_\"] svg { color: #ffffff !important; }\n[class*=\"quickaccessmenu_Tab_\"].gpfocus {\n  background: var(--obs-focus-bg) !important;\n  border-radius: 12px;\n}\n[class*=\"quickaccessmenu_Tab_\"].gpfocus svg { color: var(--obs-focus-fg) !important; }\n[class*=\"quickaccesscontrols_PanelSectionTitle_\"] { font-size: 15px !important; }\n#quickaccess_content_999 [class*=\"gamepaddialog_Button_\"]:has(> div[style*=\"space-between\"] > svg:first-child) {\n  font-size: 17px !important;\n  padding-top: 12px !important;\n  padding-bottom: 12px !important;\n}\n[class*=\"focusring_FocusRing_\"] {\n  outline: 1.5px solid var(--obs-ring) !important;\n}\n:is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocuswithin,\n:is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocus {\n  background: var(--obs-focus-bg) !important;\n}\n:is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocus [class*=\"gamepaddialog_FieldLabel_\"],\n:is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocus [class*=\"gamepaddialog_FieldLabel_\"] * { color: var(--obs-focus-fg) !important; }\n.friend.gpfocus .labelHolder > :first-child * { color: var(--obs-focus-fg) !important; }\n.friend.gpfocus { background: var(--obs-focus-bg) !important; border-radius: 10px !important; }\n[class*=\"gamepadcontextmenu_contextMenuContents_\"] {\n  padding: 6px !important;\n  border-radius: 16px !important;\n  background: #141414 !important;\n}\n[class*=\"gamepadcontextmenu_contextMenuItem_\"] {\n  background: transparent !important;\n  border-radius: 10px !important;\n  padding: 10px 14px !important;\n  margin: 2px 0 !important;\n}\n[class*=\"gamepadcontextmenu_BasicContextMenuHeader_\"] {\n  margin-bottom: 10px !important;\n  font-size: 15px !important;\n  font-weight: 500 !important;\n  color: rgba(255, 255, 255, 0.6) !important;\n}\n[tone=\"destructive\"].gpfocus {\n  color: var(--obs-warn) !important;\n}\n[role=\"menu\"] > :not([tone]):not([role=\"separator\"]) + [tone=\"destructive\"].gpfocus {\n  color: var(--obs-danger) !important;\n}\n[class*=\"gamepadcontextmenu_ContextMenuSeparator_\"] {\n  margin: 4px 14px !important;\n  background: rgba(255, 255, 255, 0.08) !important;\n}\n#quickaccess_content_999 [class*=\"gamepaddialog_Button_\"]::before { box-shadow: none !important; }\n:is([class*=\"appactionbutton_PlayButton_\"], .KdVXoRuMVqo-),\n.romm-btn-play { background: var(--obs-accent) !important; }\n:is([class*=\"appactionbutton_PlayButton_\"], .KdVXoRuMVqo-).gpfocus,\n.romm-btn-play.gpfocus { box-shadow: none !important; }\n._3Fjw7Sm_QUgOr8r3khWTSm { backdrop-filter: none !important; background: none !important; }\n._294HV0se7vdDLPe-RvRZbb {\n  height: 210px !important;\n  background: transparent !important;\n  -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent 100%);\n}\n._294HV0se7vdDLPe-RvRZbb img { filter: brightness(0.5); object-position: center 30%; }\n._3FQHgRosfNJYE44Fsd_U6z { background: #000 !important; }\n._1UXC2lGcmNTGepRJTwtuH0 { background: transparent !important; }\n._36Dp_CLuZbFCm7KDc9tbCv { min-height: 0 !important; }\n._36Dp_CLuZbFCm7KDc9tbCv ._2iGYYePQN5QQzHWNLybmd4 { padding: 4px 0 0 !important; }\n._36Dp_CLuZbFCm7KDc9tbCv ._2SjmZt7H8ly6xW3pCbiuwG { display: none !important; }\n._36Dp_CLuZbFCm7KDc9tbCv .Pr0VCo6YB9GN5VnGd_wvF {\n  flex-direction: row !important;\n  align-items: center !important;\n  gap: 28px;\n}\n._36Dp_CLuZbFCm7KDc9tbCv ._3wNylaCAUJ8XtRM6mu2C0k { flex: none;font-size: 26px !important; font-weight: 700;}\n._36Dp_CLuZbFCm7KDc9tbCv .Pr0VCo6YB9GN5VnGd_wvF > :last-child { flex: 1; min-width: 0; }\n._gDkIgrqhJq-FtbuR9wJi { background: transparent !important; padding: 8px 16px !important; }\n._1-nHjRywUoX7Mpyc6JOPaQ { background: rgba(255, 255, 255, 0.14) !important; }\n._2Kmn7fJOkLT4KyWl467a9M { background: transparent !important; }\n._2Kmn7fJOkLT4KyWl467a9M ._2V2sHETNfa62yMoDwSF3_t { box-shadow: none !important; border-radius: 10px; }\n._2Kmn7fJOkLT4KyWl467a9M ._17dhGq-FsL8xZBes7dOOlN { font-size: 18px !important; color: #ececec !important; }\n._2Kmn7fJOkLT4KyWl467a9M.gpfocus ._17dhGq-FsL8xZBes7dOOlN { color: var(--obs-focus-fg) !important; }\n#quickaccess_content_999 { scroll-padding-top: 72px; }\n[role=\"menu\"]:has(> [role=\"separator\"] ~ [role=\"separator\"] ~ [role=\"separator\"])\n  > [tone=\"destructive\"]:not(:has(~ [tone=\"destructive\"])).gpfocus {\n  color: var(--obs-mode) !important;\n}\n[class*=\"searchbar_SearchFieldBackground_\"] {\n  clip-path: inset(5px 6px 5px 8px round 12px);\n}\n[class*=\"allcollections_CollectionLabel_\"] {\n  text-transform: none !important;\n  letter-spacing: 0 !important;\n  font-weight: 600 !important;\n  font-size: 17px !important;\n  line-height: 1.25 !important;\n  overflow-wrap: anywhere;\n  padding: 0 12px;\n}\n[class*=\"gamepadtabbedpage_TabRowTabs_\"] {\n  overflow: hidden;\n  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 56px, #000 calc(100% - 56px), transparent 100%);\n}\n.gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r {\n  margin: 0 10px !important;\n  padding-left: 14px !important;\n  padding-right: 14px !important;\n  border-radius: 10px !important;\n}\n.gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r[class*=\"gamepadpagedsettings_Active_\"]:not(.gpfocus) {\n  color: #ffffff !important;\n  font-weight: 700 !important;\n}\n.gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r.gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r.gpfocus.gpfocuswithin {\n  background: var(--obs-focus-bg) !important;\n  color: var(--obs-focus-fg) !important;\n}\n:is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocuswithin,\n:is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocus { border-radius: 14px !important; }\n:is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocuswithin [class*=\"gamepaddialog_FieldLabel_\"],\n:is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocuswithin [class*=\"gamepaddialog_FieldLabel_\"] * { color: var(--obs-focus-fg) !important; }\n.gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r ._4hESt2MY_ScaledChildren { transform: none !important; }\n._ZSDYGBEE_FakeContainer,\n._L9JpLJcP_RecordingModeOption,\n[class*=\"familysharedcomponents_FamilyMemberRow_\"] {\n  background: var(--obs-surface) !important;\n  border-color: transparent !important;\n  border-radius: 14px !important;\n}\n._L9JpLJcP_RecordingModeOption.gpfocus,\n[class*=\"familysharedcomponents_FamilyMemberRow_\"].gpfocus { background: var(--obs-focus-bg) !important; }\n._L9JpLJcP_Pip {\n  background: transparent !important;\n  border: 2px solid rgba(255, 255, 255, 0.45) !important;\n}\n._L9JpLJcP_Pip._L9JpLJcP_ActivePip {\n  background: var(--obs-accent) !important;\n  border-color: var(--obs-accent) !important;\n  box-shadow: inset 0 0 0 4px var(--obs-surface);\n}\n[class*=\"familysharedcomponents_MeBadge_\"] {\n  background: #ececec !important;\n  color: var(--obs-on-accent) !important;\n  border-radius: 6px !important;\n  padding: 0 6px !important;\n}\n:is(._o3QomEE0_TopSection, .-XITyBpX2sc-):has(> [class*=\"downloads_Section_\"]:empty) { height: 56px !important; min-height: 0 !important; }\n[class*=\"downloads_Section_\"] { background: #000 !important; }\n:is([class*=\"downloads_SectionItem_\"], .JrWOCrOivs0-) {\n  background: var(--obs-surface) !important;\n  border-radius: 14px !important;\n}\n:is([class*=\"downloads_SectionItem_\"], .JrWOCrOivs0-).gpfocus,\n:is([class*=\"downloads_SectionItem_\"], .JrWOCrOivs0-).gpfocuswithin { background: var(--obs-focus-bg) !important; }\n[class*=\"downloads_PatchNotes_\"],\n[class*=\"downloads_PatchNotes_\"] * { color: rgba(255, 255, 255, 0.7) !important; }\n:is([class*=\"downloads_DownloadsPage_\"], .kBw3oxuz7a0-) { background: #000 !important; }\n:is(._o3QomEE0_TopSection, .-XITyBpX2sc-) { box-shadow: none !important; }\n[class*=\"downloads_TopBar_\"] { display: none !important; }\n.DialogInput,\n.DialogInput:focus,\n.DialogInput.gpfocus {\n  background: rgba(255, 255, 255, 0.08) !important;\n  color: #ececec !important;\n  border: none !important;\n  border-radius: 10px !important;\n  padding-left: 14px !important;\n}\n.DialogInput:focus,\n.DialogInput.gpfocus,\n.DialogInput_Wrapper.gpfocuswithin .DialogInput {\n  background: var(--obs-focus-bg) !important;\n  box-shadow: inset 0 0 0 1.5px var(--obs-ring) !important;\n}\n[class*=\"friendinvites_InvitesList_\"] { background: #000 !important; }\n[class*=\"friendinvites_FriendCode_\"] {\n  background: var(--obs-surface) !important;\n  border-radius: 14px !important;\n}\n[class*=\"friendinvites_Code_\"] {\n  color: #ffffff !important;\n  letter-spacing: 1px;\n  font-variant-numeric: tabular-nums;\n}\n[class*=\"gamepadpage_GamepadPage_\"]:has(._mP9RJOCZ_TopList:empty) [class*=\"focusring_FocusRing_\"] { outline: none !important; }\n[class*=\"accountpanel_AccountPanelPage_\"] > :is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-):not([class*=\"gamepaddialog_WithChildrenBelow_\"]) { background: var(--obs-surface) !important; border-radius: 14px !important; margin-bottom: 8px !important; }\n[class*=\"accountpanel_AccountPanelPage_\"] > :is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocuswithin, [class*=\"accountpanel_AccountPanelPage_\"] > :is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocus { background: var(--obs-focus-bg) !important; }\n[class*=\"customizationsettings_PreviewImage_\"] { border-radius: 10px !important; }\n[class*=\"standardtemplates_AvatarStatus_\"] { display: none !important; }\n[class*=\"notificationcontent_FriendInGameAppColor_\"] { color: var(--obs-ingame) !important; }\n[class*=\"standardtemplates_Timestamp_\"] { color: rgba(255, 255, 255, 0.45) !important; }\n[class*=\"standardtemplates_StandardTemplateContainer_\"]::before { display: none !important; }\n[class*=\"standardtemplates_NewIndicator_\"] circle { fill: #ececec !important; color: #ececec !important; }\n[class*=\"standardtemplates_NewIndicator_\"] svg { filter: none !important; }\n[class*=\"gamepaddialog_FieldLabel_\"]:has(> [class*=\"gamepadslider_DescriptionValue_\"]) { flex-wrap: wrap !important; row-gap: 2px; }\n[class*=\"gamepaddialog_FieldLabel_\"] > [class*=\"gamepadslider_LabelText_\"] { white-space: nowrap !important; }\n[class*=\"gamepaddialog_FieldLabel_\"] > [class*=\"gamepadslider_DescriptionValue_\"] { margin-left: auto !important; white-space: nowrap !important;}\n[class*=\"systemmanagement_Heading_\"] { color: rgba(255, 255, 255, 0.6) !important; font-size: 17px !important; font-weight: 600 !important; }\n[class*=\"quickaccessmenu_Title_\"] { box-shadow: 0 10px 0 #000 !important; }\n[class*=\"gamepadslider_SliderNotchLabel_\"] { text-transform: none !important; letter-spacing: -0.2px !important; font-size: 12px !important; }\n[class*=\"gamepadslider_SliderNotch_\"]:first-child [class*=\"gamepadslider_SliderNotchLabel_\"] { align-self: flex-start !important; margin-left: -16px !important; }\n[class*=\"gamepadslider_SliderNotch_\"]:last-child [class*=\"gamepadslider_SliderNotchLabel_\"] { align-self: flex-end !important; }\n[id^=\"quickaccess_content_\"] [class*=\"gamepaddialog_FieldChildrenWithIcon_\"]:has(.SliderControlPanelGroup) { min-width: 0 !important; width: 100% !important; }\n[id^=\"quickaccess_content_\"] [class*=\"gamepadslider_SliderNotchLabel_\"] { font-size: 11px !important; }\n[id^=\"quickaccess_content_\"] [class*=\"gamepadslider_SliderNotch_\"]:first-child [class*=\"gamepadslider_SliderNotchLabel_\"] { margin-left: -10px !important; }\n[id^=\"quickaccess_content_\"] :is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocuswithin:has(button.DialogButton.gpfocus) { background: transparent !important; outline-color: transparent !important; }\n[class*=\"gamepaddialog_ToggleSwitch_\"] { border-color: transparent !important; }\n[class*=\"gamepaddialog_Toggle_\"]::after { display: none !important; }\n[class*=\"standardtemplates_PinnedTemplate_\"], [class*=\"standardtemplates_StandardTemplateContainer_\"] { border-radius: 10px !important; }\n[class*=\"standardtemplates_PinnedTemplate_\"].gpfocus, [class*=\"standardtemplates_StandardTemplateContainer_\"].gpfocus { background: var(--obs-focus-bg) !important; }\n[class*=\"shorttemplates_StandardTemplateContainer_\"] { border-radius: 10px !important; }\n[class*=\"shorttemplates_StandardTemplateContainer_\"].gpfocus {\n  background: var(--obs-focus-bg) !important;\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: -2px !important;\n}\n[class*=\"standardtemplates_PinnedTemplate_\"].gpfocus *, [class*=\"standardtemplates_StandardTemplateContainer_\"].gpfocus [class*=\"standardtemplates_Title_\"] { color: var(--obs-focus-fg) !important; }\n[class*=\"downloads_Button_\"] svg { color: inherit !important; fill: currentColor; }\n.gpfocus :is([class*=\"downloads_SectionItem_\"], .JrWOCrOivs0-) [class*=\"downloads_Button_\"].DialogButton.DialogButton.DialogButton { background: var(--obs-accent) !important; color: var(--obs-on-accent) !important; }\n:is([class*=\"mainmenu_Item_\"], .K8qCeOKfwRI-):is([class*=\"mainmenu_Item_\"], .K8qCeOKfwRI-) { margin: 0 10px !important; padding-left: 14px !important; transform: none !important; position: relative !important; }\n:is([class*=\"mainmenu_ActiveDot_\"], .qoFVlqx8dbI-) { left: -8px !important; width: 4px !important; border-radius: 2px !important; }\n[class*=\"progressbar_Percent_\"] { background: var(--obs-reward) !important; }\n[class*=\"gamepadtabbedpage_Tab_\"]:not([class*=\"gamepadtabbedpage_Selected_\"]),\n[class*=\"gamepadtabbedpage_Tab_\"]:not([class*=\"gamepadtabbedpage_Selected_\"]) * { color: rgba(255, 255, 255, 0.45) !important; }\n:root {\n  --obs-fs-title: 26px;\n  --obs-fs-label: 17px;\n  --obs-fs-section: 14px;\n  --obs-fs-desc: 13.5px;\n  --obs-fs-button: 16px;\n}\n.gamepadpagedsettings_PagedSettingDialog_ContentColumn_3JPle .DialogHeader {\n  font-size: var(--obs-fs-title) !important;\n  line-height: 1.2 !important;\n  letter-spacing: -0.2px;\n  margin-bottom: 16px !important;\n}\n.gamepadpagedsettings_PagedSettingDialog_ContentColumn_3JPle .SettingsDialogSubHeader {\n  font-size: var(--obs-fs-section) !important;\n  font-weight: 600 !important;\n  color: rgba(255, 255, 255, 0.55) !important;\n  padding-left: 16px !important;\n  margin-bottom: 8px !important;\n}\n.gamepadpagedsettings_PagedSettingDialog_ContentColumn_3JPle :is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-) {\n  padding: 14px 16px !important;\n  margin-top: 4px !important;\n  border-radius: 14px !important;\n}\n.gamepadpagedsettings_PagedSettingDialog_ContentColumn_3JPle [class*=\"gamepaddialog_FieldLabel_\"] {\n  font-size: var(--obs-fs-label) !important;\n  font-weight: 500 !important;\n  line-height: 1.3 !important;\n}\n.gamepadpagedsettings_PagedSettingDialog_ContentColumn_3JPle [class*=\"gamepaddialog_FieldDescription_\"] {\n  font-size: var(--obs-fs-desc) !important;\n  line-height: 1.4 !important;\n  color: rgba(255, 255, 255, 0.6) !important;\n}\n.gamepadpagedsettings_PagedSettingDialog_ContentColumn_3JPle button.DialogButton {\n  min-height: 44px !important;\n  padding: 0 20px !important;\n  border-radius: 12px !important;\n  font-size: var(--obs-fs-button) !important;\n  font-weight: 500 !important;\n}\n.gamepadpagedsettings_PagedSettingDialog_ContentColumn_3JPle button.DialogButton:has(.DialogDropDown_CurrentDisplay) { padding: 0 10px 0 14px !important; font-weight: 400 !important; }\n.gamepadpagedsettings_PagedSettingDialog_ContentColumn_3JPle [class*=\"gamepaddialog_Toggle_\"] {\n  transform: scale(1.2);\n  transform-origin: right center;\n}\n[class*=\"appdetailsplaysection_PlayBarLabel_\"] {\n  text-transform: none !important;\n  letter-spacing: normal !important;\n  font-size: 14px !important;\n  font-weight: 500 !important;\n  color: rgba(255, 255, 255, 0.55) !important;\n}\n[class*=\"systemmanagement_Heading_\"] [class*=\"systemmanagement_Text_\"] {\n  text-transform: none !important;\n  letter-spacing: normal !important;\n  font-size: inherit !important;\n  color: inherit !important;\n}\n[class*=\"quickaccesscontrols_BatteryProjectedLabel_\"] {\n  text-transform: none !important;\n  font-size: 13px !important;\n  font-weight: 500 !important;\n  color: rgba(255, 255, 255, 0.55) !important;\n}\n.tab_Soundtrack [class*=\"soundtrackcontrols_QuickAccess_\"] {\n  padding-left: 24px !important;\n  padding-right: 24px !important;\n}\n[class*=\"appgrid_LibraryImageBackgroundGlow_\"] { display: none !important; }\n[class*=\"gamepadtabbedpage_TabTitle_\"] {\n  text-transform: none !important;\n  letter-spacing: normal !important;\n  font-size: 15px !important;\n}\n[class*=\"appgrid_AppGridSectionLabel_\"],\n[class*=\"achievementslist_ListTitle_\"] {\n  text-transform: none !important;\n  letter-spacing: normal !important;\n  font-size: 14px !important;\n  font-weight: 600 !important;\n  color: rgba(255, 255, 255, 0.55) !important;\n}\n[class*=\"achievementsheader_Label_\"] {\n  text-transform: none !important;\n  letter-spacing: normal !important;\n  font-size: 14px !important;\n  font-weight: 500 !important;\n  color: rgba(255, 255, 255, 0.55) !important;\n}\n.gpfocus > [class*=\"achievementsheader_StatsBlock_\"] {\n  background: var(--obs-focus-bg) !important;\n  border-radius: 14px;\n}\n.romm-play-section-row button.romm-btn-download-idle.DialogButton,\n.romm-play-section-row button.romm-btn-play.DialogButton,\n.romm-play-section-row button.romm-btn-download-idle.DialogButton.gpfocus,\n.romm-play-section-row button.romm-btn-play.DialogButton.gpfocus {\n  background: var(--obs-accent) !important;\n  color: var(--obs-on-accent) !important;\n  filter: none !important;\n  border-radius: 12px !important;\n}\n.romm-play-section-row button.romm-btn-download-idle.DialogButton *,\n.romm-play-section-row button.romm-btn-play.DialogButton * {\n  color: var(--obs-on-accent) !important;\n}\n.romm-play-section-row button.romm-btn-download-idle.DialogButton.gpfocus,\n.romm-play-section-row button.romm-btn-play.DialogButton.gpfocus {\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: 3px !important;\n}\ndiv[style*=\"margin-top: 40px\"][style*=\"height: calc(100% - 40px)\"][style*=\"background\"] {\n  background: var(--obs-bg) !important;\n}\n.Panel[class*=\"topleveltransitionswitch_AbsoluteDiv_\"] [class*=\"gamepaddialog_WithBottomSeparatorStandard_\"] {\n  background: var(--obs-surface) !important;\n  border-radius: var(--obs-radius) !important;\n}\n.CSSLoader_ThemeCard_Container {\n  background: var(--obs-surface) !important;\n}\ndiv[style*=\"height: 10px\"][style*=\"background-color: rgb(26, 159, 255)\"] {\n  background-color: rgba(255, 255, 255, 0.82) !important;\n}\ndiv[style*=\"height: 10px\"][style*=\"background-color: rgb(76, 76, 76)\"] {\n  background-color: var(--obs-surface-2) !important;\n}\n#quickaccess_content_999 [class*=\"quickaccessmenu_Title_\"] [class*=\"quickaccessmenu_Title_\"] {\n  padding-bottom: 0 !important;\n  align-items: center;\n}\nbutton.DialogButton[style*=\"flex-direction: column\"][style*=\"white-space: nowrap\"][style*=\"padding: 0px\"] {\n  padding: 0 16px !important;\n}\n.romm-play-section-row .romm-dl-active-group {\n  animation: none !important;\n  box-shadow: none !important;\n  width: auto !important;\n}\n.romm-play-section-row button.romm-btn-download:not(.romm-btn-download-idle).DialogButton {\n  background: var(--obs-surface-2) !important;\n  color: #fff !important;\n  border-radius: 12px !important;\n  filter: none !important;\n  min-width: 200px;\n}\n.romm-play-section-row button.romm-btn-download:not(.romm-btn-download-idle).DialogButton .romm-dl-label {\n  color: #fff !important;\n  font-variant-numeric: tabular-nums;\n}\n.romm-play-section-row button.romm-btn-download:not(.romm-btn-download-idle).DialogButton.gpfocus {\n  background: var(--obs-focus-bg) !important;\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: 3px !important;\n}\n.romm-play-section-row button.romm-btn-download:not(.romm-btn-download-idle).DialogButton.gpfocus .romm-dl-label {\n  color: var(--obs-focus-fg) !important;\n}\n.romm-play-section-row .romm-dl-fill {\n  top: auto !important;\n  bottom: 0;\n  height: 4px !important;\n  background: var(--obs-accent) !important;\n  border-radius: 0 2px 2px 0;\n}\n.romm-play-section-row .romm-btn-cancel.DialogButton {\n  border-radius: 12px !important;\n  margin-left: 8px !important;\n}\n.romm-dl-complete-flash,\n.romm-dl-uninstall-flash {\n  animation: none !important;\n}\n.gpfocus [class*=\"dropdownlabel_DropDownLabelTitle_\"] { color: var(--obs-focus-fg) !important; }\n.gpfocus [class*=\"dropdownlabel_DropDownLabelDescription_\"] { color: rgba(255, 255, 255, 0.72) !important; }\n[class*=\"audio_VolumePopin_\"] {\n  background: #161616 !important;\n  border-radius: 14px !important;\n  margin: 6px 0 0 8px !important;\n}\n:root {\n  --obs-focus-fg: #ffffff;\n  --obs-focus-bg: #1a1a1a;\n  --obs-ring-gap: 3px;\n}\n:is([class*=\"mainmenu_Item_\"], .K8qCeOKfwRI-).gpfocus,\nbutton[class*=\"gamepaddialog_Button_\"].DialogButton.gpfocus:not(.Primary),\n[class*=\"gamepadcontextmenu_contextMenuItem_\"].gpfocus,\n[class*=\"gamepadcontextmenu_contextMenuItem_\"][class*=\"gamepadcontextmenu_Focused_\"],\n.oneOnOneVoiceChatButton.gpfocus,\n.inviteAnotherFriendButton.gpfocus,\n#quickaccess_content_999 [class*=\"quickaccessmenu_Title_\"] [class*=\"gamepaddialog_Button_\"].gpfocus,\nbutton.DialogButton[class*=\"gamepaddialog_Button_\"].gpfocus:has(> div[style*=\"min-width: 180px\"]),\nbutton.DialogButton[class*=\"gamepaddialog_Button_\"].gpfocus[style*=\"width: 40px\"][style*=\"flex-direction: column\"],\n:is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocus,\n.friend.gpfocus,\n._L9JpLJcP_RecordingModeOption.gpfocus,\n[class*=\"familysharedcomponents_FamilyMemberRow_\"].gpfocus,\n:is([class*=\"downloads_SectionItem_\"], .JrWOCrOivs0-).gpfocus,\n[class*=\"accountpanel_AccountPanelPage_\"] > :is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocus,\n[class*=\"standardtemplates_PinnedTemplate_\"].gpfocus,\n[class*=\"standardtemplates_StandardTemplateContainer_\"].gpfocus,\n.gpfocus > [class*=\"achievementsheader_StatsBlock_\"],\n:is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocuswithin:not(:has(button.DialogButton.gpfocus)),\n:is([class*=\"downloads_SectionItem_\"], .JrWOCrOivs0-).gpfocuswithin,\n[class*=\"accountpanel_AccountPanelPage_\"] > :is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocuswithin {\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: var(--obs-ring-gap) !important;\n}\n[class*=\"quickaccessmenu_Tab_\"].gpfocus {\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: -1.5px !important;\n}\n.gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r.gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r.gpfocus.gpfocuswithin,\n[class*=\"sortingdropdowncontrolbutton_BasicHomeDropDownControlButton_\"].gpfocus {\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: var(--obs-ring-gap) !important;\n}\n[class*=\"sortingdropdowncontrolbutton_BasicHomeDropDownControlButton_\"].gpfocus,\n[class*=\"sortingdropdowncontrolbutton_BasicHomeDropDownControlButton_\"].gpfocus * {\n  background: var(--obs-focus-bg) !important;\n  color: var(--obs-focus-fg) !important;\n  fill: var(--obs-focus-fg) !important;\n}\n:is([class*=\"mainmenu_Item_\"], .K8qCeOKfwRI-).gpfocus,\n.friend.gpfocus {\n  outline-offset: -1.5px !important;\n}\n[tone=\"destructive\"].gpfocus {\n  outline-color: var(--obs-warn) !important;\n}\n[role=\"menu\"] > :not([tone]):not([role=\"separator\"]) + [tone=\"destructive\"].gpfocus {\n  outline-color: var(--obs-danger) !important;\n}\n[role=\"menu\"]:has(> [role=\"separator\"] ~ [role=\"separator\"] ~ [role=\"separator\"])\n  > [tone=\"destructive\"]:not(:has(~ [tone=\"destructive\"])).gpfocus {\n  background: var(--obs-focus-bg) !important;\n  outline-color: var(--obs-mode) !important;\n}\n[class*=\"sortingdropdowncontrolbutton_BasicHomeDropDownControlButton_\"] { border-radius: 10px !important; }\n:is([class*=\"appactionbutton_PlayButtonContainer_\"], .-hiWGIFEsJs-):has(> :is([class*=\"appactionbutton_PlayButton_\"], .KdVXoRuMVqo-).gpfocus) {\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: var(--obs-ring-gap) !important;\n}\n:is([class*=\"appactionbutton_StreamingSelector_\"], .HAmKIz4fv-I-).gpfocus {\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: -1.5px !important;\n}\n:is([class*=\"appactionbutton_StreamingSelector_\"], .HAmKIz4fv-I-).gpfocus {\n  background: var(--obs-focus-bg) !important;\n  box-shadow: none !important;\n}\n:is([class*=\"appactionbutton_StreamingSelector_\"], .HAmKIz4fv-I-).gpfocus svg,\n:is([class*=\"appactionbutton_StreamingSelector_\"], .HAmKIz4fv-I-).gpfocus svg * {\n  color: var(--obs-focus-fg) !important;\n  fill: var(--obs-focus-fg) !important;\n}\n[class*=\"steamdeckcompatfilter_CompatFilterDialog_\"] { background: #000 !important; border: 0 !important; }\n[class*=\"steamdeckcompatfilter_CompatFilterDialogRow_\"],\n[class*=\"appfilterpane_FilterBucket_\"] { background: transparent !important; border-radius: 10px !important; }\n[class*=\"steamdeckcompatfilter_CompatFilterDialogRow_\"].gpfocus,\n[class*=\"steamdeckcompatfilter_CompatFilterDialogRow_\"].gpfocus :not(svg):not(svg *) {\n  color: var(--obs-focus-fg) !important;\n}\n[class*=\"steamdeckcompatfilter_CompatFilterDialogRow_\"].gpfocus {\n  background: var(--obs-focus-bg) !important;\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: -1.5px !important;\n}\n[class*=\"steamdeckcompatfilter_CompatFilterDialogRow_\"] [class*=\"steamdeckcompatfilter_RadioButton_\"] { background: #2a2a2a !important; }\n[class*=\"steamdeckcompatfilter_CompatFilterDialogRow_\"][class*=\"steamdeckcompatfilter_Active_\"] [class*=\"steamdeckcompatfilter_RadioButton_\"] {\n  background: #000 !important;\n  box-shadow: inset 0 0 0 4px var(--obs-accent) !important;\n}\n:is([class*=\"contentmanagement_InstallFolder_\"], .z0k0gBV8FBA-).gpfocus {\n  background: var(--obs-focus-bg) !important;\n  color: var(--obs-focus-fg) !important;\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: var(--obs-ring-gap) !important;\n}\n:is([class*=\"contentmanagement_InstallFolder_\"], .z0k0gBV8FBA-).gpfocus * { color: var(--obs-focus-fg) !important; }\n[class*=\"contentmanagement_AppBody_\"].gpfocus {\n  background: var(--obs-focus-bg) !important;\n  border-radius: 10px !important;\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: -1.5px !important;\n}\n#quickaccess_content_999 :is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocuswithin:has(button.DialogButton.gpfocus) {\n  background: transparent !important;\n}\n:is([class*=\"downloads_SectionItemWrapper_\"], .bUnE1y97uIw-).gpfocus :is([class*=\"downloads_SectionItem_\"], .JrWOCrOivs0-) {\n  background: var(--obs-focus-bg) !important;\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: -1.5px !important;\n}\n.DialogContent.GenericConfirmDialog { background: #000 !important; border: 0 !important; }\n.Shared_Radio_Group {\n  background: var(--obs-surface) !important;\n  border-radius: 14px !important;\n  padding: 4px !important;\n  gap: 4px !important;\n}\n.Shared_Radio_Group .RadioButton {\n  background: transparent !important;\n  background-image: none !important;\n  border: 0 !important;\n  border-radius: 10px !important;\n  color: rgba(255, 255, 255, 0.55) !important;\n}\n.Shared_Radio_Group .RadioButton[aria-checked=\"true\"] {\n  background: rgba(255, 255, 255, 0.1) !important;\n  color: #fff !important;\n}\n:is(._wEPhzApt_ListItem, [role=\"button\"][style*=\"--listItemAspectRatio\"]:has(> img)) { border-radius: 10px !important; overflow: hidden !important; }\n:is(._wEPhzApt_ListItem, [role=\"button\"][style*=\"--listItemAspectRatio\"]:has(> img)).gpfocus {\n  border-color: transparent !important;\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: var(--obs-ring-gap) !important;\n}\n._wEPhzApt_BackgroundImageGlow { display: none !important; }\n.ModalOverlayContent.ModalOverlayBackground {\n  backdrop-filter: none !important;\n  background: rgba(0, 0, 0, 0.82) !important;\n}\n:is([class*=\"searchbar_SearchAndTitleContainer_\"], .xoD0HmS4Uks-):has(input.gpfocus) {\n  border-radius: 16px !important;\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: -1.5px !important;\n}\n[class*=\"header_HeaderItem_\"].gpfocus {\n  background: var(--obs-focus-bg) !important;\n  color: var(--obs-focus-fg) !important;\n  border-radius: 10px !important;\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: -1.5px !important;\n}\n[class*=\"header_HeaderItem_\"].gpfocus svg,\n[class*=\"header_HeaderItem_\"].gpfocus svg * { fill: var(--obs-focus-fg) !important; }\n[class*=\"gamepadsearch_ResultTemplateImage_\"],\n[class*=\"gamepadsearch_ResultTemplateImage_\"] [class*=\"gamepadsearch_LibraryImageWithName_\"],\n[class*=\"gamepadsearch_ResultTemplateImage_\"] [class*=\"libraryassetimage_Container_\"],\n[class*=\"gamepadsearch_ResultTemplateImage_\"] img {\n  border-radius: 10px !important;\n}\n[class*=\"gamepadsearch_ResultTemplateImage_\"] [class*=\"libraryassetimage_Container_\"] { overflow: hidden !important; }\n[class*=\"gamepadsearch_ResultTemplateImage_\"] [class*=\"libraryassetimage_Container_\"]::after,\n[class*=\"gamepadsearch_ResultTemplateImage_\"] [class*=\"libraryassetimage_Container_\"]::before { display: none !important; }\n[class*=\"gamepadsearch_ResultTemplateImage_\"].gpfocus { box-shadow: none !important; }\n[class*=\"focusring_FocusRing_\"] {\n  outline-offset: var(--obs-ring-gap) !important;\n  border-radius: 10px !important;\n}\n:is(._wEPhzApt_ListItem, [role=\"button\"][style*=\"--listItemAspectRatio\"]:has(> img)) > img {\n  height: 100% !important;\n  object-fit: cover !important;\n  border-radius: 10px !important;\n  background: transparent !important;\n}\n:is(._wEPhzApt_ListItem, [role=\"button\"][style*=\"--listItemAspectRatio\"]:has(> img)) {\n  background: #161616 !important;\n  isolation: isolate !important;\n}\n:is(._wEPhzApt_ListItem, [role=\"button\"][style*=\"--listItemAspectRatio\"]:has(> img)) > img { mix-blend-mode: lighten !important; }\n[class*=\"gamepadtabbedpage_Tab_\"].gpfocus {\n  background: var(--obs-focus-bg) !important;\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: -1.5px !important;\n}\n[class*=\"gamepadtabbedpage_Tab_\"].gpfocus,\n[class*=\"gamepadtabbedpage_Tab_\"].gpfocus * { color: #fff !important; }\n:is([class*=\"mainmenu_Menu_\"], .cTzdmBsj0u8-) :is([class*=\"mainmenu_Item_\"], .K8qCeOKfwRI-):is(.gpfocus, .gpfocuswithin, :hover),\n[class*=\"gamepadcontextmenu_contextMenuItem_\"][class*=\"gamepadcontextmenu_contextMenuItem_\"][class*=\"gamepadcontextmenu_contextMenuItem_\"].gpfocus,\n.PageListColumn .gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r.gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r.gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r:is(.gpfocus, .gpfocuswithin) {\n  background: transparent !important;\n}\n.Shared_Radio_Group .RadioButton::before { display: none !important; }\n.Shared_Radio_Group .RadioButton { text-shadow: none !important; }\n.DialogSubHeader {\n  text-transform: none !important;\n  letter-spacing: 0 !important;\n  font-size: var(--obs-fs-section) !important;\n  font-weight: 600 !important;\n}\n.romm-play-section-row.romm-play-section-row :is([class*=\"appactionbutton_PlayButtonContainer_\"], .-hiWGIFEsJs-):is([class*=\"appactionbutton_PlayButtonContainer_\"], .-hiWGIFEsJs-):has(> .gpfocus) {\n  outline: 0 solid transparent !important;\n}\n[class*=\"updaterfield_PatchNotes_\"] {\n  background: var(--obs-surface) !important;\n  border-radius: var(--obs-radius) !important;\n  padding: 14px 18px !important;\n}\n[class*=\"updaterfield_PostedTime_\"],\n[class*=\"updaterfield_EventDetailTitle_\"] {\n  text-transform: none !important;\n  letter-spacing: 0 !important;\n}\n[class*=\"updaterfield_PostedTime_\"] { font-size: 12px !important; font-weight: 500 !important; }\n[class*=\"updaterfield_EventDetailTitle_\"] { font-size: 15px !important; font-weight: 600 !important; color: #f4f4f4 !important; }\n[class*=\"updaterfield_EventDetailsBody_\"] { font-size: 13px !important; }\n[class*=\"basiclibrary_OverlayAppDetailsTransitionEntered_\"] {\n  backdrop-filter: none !important;\n  background: rgba(0, 0, 0, 0.88) !important;\n}\n[class*=\"partnereventdisplay_InLibraryView_\"] {\n  background: var(--obs-surface) !important;\n  border-radius: var(--obs-radius) !important;\n  outline: 1.5px solid transparent !important;\n  outline-offset: 2px !important;\n}\n.gpfocus > [class*=\"partnereventdisplay_InLibraryView_\"] { outline-color: var(--obs-ring) !important; }\n[class*=\"partnereventdisplay_EventDetailTitleContainer_\"] { background-image: none !important; }\n[class*=\"partnereventdisplay_LibraryEventTitleContainer_\"] {\n  backdrop-filter: none !important;\n  box-shadow: none !important;\n  background: var(--obs-surface) !important;\n  border-radius: var(--obs-radius) var(--obs-radius) 0 0 !important;\n}\n[class*=\"apppartnereventspage_EventType_\"] {\n  color: rgba(255, 255, 255, 0.6) !important;\n  text-transform: none !important;\n}\n[class*=\"localdateandtime_RightSideTitles_\"] { text-transform: none !important; letter-spacing: 0 !important; }\n[class*=\"partnereventdisplay_InLibraryView_\"] a { color: var(--obs-accent) !important; }\n[class*=\"partnereventdisplay_EventBackgroundBlur_\"] { display: none !important; }\n[class*=\"partnereventdisplay_LibraryEventBodyContainer_\"] { backdrop-filter: none !important; }\n[class*=\"discussionwidget_Container_\"] { background-image: none !important; }\n[class*=\"discussionwidget_VoteContainer_\"],\n[class*=\"discussionwidget_DiscussContainer_\"] { background: transparent !important; }\n[class*=\"discussionwidget_DiscussionButton_\"] {\n  background: rgba(255, 255, 255, 0.08) !important;\n  box-shadow: none !important;\n  border-radius: var(--obs-radius) !important;\n}\n.DialogBodyText button[class*=\"cloudconflict_DialogChoiceButton_\"].DialogButton:not(.Primary),\n.DialogBodyText button[class*=\"cloudconflict_DialogChoiceButton_\"].DialogButton.gpfocus:not(.Primary) {\n  background: transparent !important;\n  color: rgba(255, 255, 255, 0.6) !important;\n}\n.DialogBodyText button[class*=\"cloudconflict_DialogChoiceButton_\"][class*=\"cloudconflict_Active_\"].DialogButton:not(.Primary),\n.DialogBodyText button[class*=\"cloudconflict_DialogChoiceButton_\"].DialogButton.gpfocus:not(.Primary) {\n  color: #ffffff !important;\n}\n[class*=\"cloudconflict_DialogChoiceButton_\"] [class*=\"cloudconflict_Title_\"] { color: inherit !important; }\n[class*=\"cloudconflict_DialogChoiceButton_\"] [class*=\"cloudconflict_LastModified_\"] { color: rgba(255, 255, 255, 0.5) !important; }\n[class*=\"cloudconflict_DialogChoiceButton_\"] [class*=\"cloudconflict_RadioButton_\"] {\n  background: transparent !important;\n  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35) !important;\n}\n[class*=\"cloudconflict_DialogChoiceButton_\"][class*=\"cloudconflict_Active_\"] [class*=\"cloudconflict_RadioButton_\"] {\n  background: radial-gradient(circle, var(--obs-accent) 0 4px, transparent 4.5px) !important;\n  box-shadow: inset 0 0 0 2px var(--obs-accent) !important;\n}\n#quickaccess_content_999 :is(.vz-setting, .vr-title) {\n  min-height: 24px; \n  align-items: center;\n  scroll-margin-block: 6px;\n  background: transparent !important;\n  border-radius: 10px !important;\n}\n#quickaccess_content_999 :is(.vz-setting, .vr-title).gpfocus {\n  color: var(--obs-focus-fg) !important;\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: 2px !important;\n}\n#quickaccess_content_999 .vz-setting [class*=\"gamepaddialog_FieldDescription_\"] {\n  color: rgba(255,255,255,.65) !important;\n}\n._xfZ18oWU_Menu,\n._xfZ18oWU_NavigationColumn,\n._xfZ18oWU_NavigationBox {\n  background: var(--obs-bg) !important;\n  box-shadow: none !important;\n  backdrop-filter: none !important;\n}\n._xfZ18oWU_NavigationMenuItem,\n._xfZ18oWU_Item {\n  background: transparent !important;\n  border-radius: 10px !important;\n  box-shadow: none !important;\n}\n:is(._xfZ18oWU_NavigationMenuItem, ._xfZ18oWU_Item).gpfocus {\n  color: var(--obs-focus-fg) !important;\n  animation: none !important;\n  transform: none !important;\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: -2px !important;\n}\n._xfZ18oWU_ActiveDot { background: #ececec !important; }\n._xfZ18oWU_NavigationMenuItemSeparator,\n._xfZ18oWU_RunnningAppSeparator { background: rgba(255,255,255,.1) !important; }\n._xfZ18oWU_FooterBoxShadow { box-shadow: none !important; }\n._xfZ18oWU_NavigationBox ._xfZ18oWU_NavigationMenuItem {\n  width: calc(100% - 16px) !important;\n  margin-inline: 8px !important;\n  box-sizing: border-box !important;\n}\n._xfZ18oWU_AppColumn, ._xfZ18oWU_ScrollMask,\n.FlexGrowUniversalSearch[class*=\"header_InQuickAccess_\"] { background: #000 !important; }";
+const OBSIDIANA_CSS = ":root {\n  --obs-bg: #000000;\n  --obs-surface: #121212;\n  --obs-surface-2: #1c1c1c;\n  --obs-accent: #b8f35a;\n  --obs-accent-rgb: 184, 243, 90;\n  --obs-accent-2: #8fd63f;\n  --obs-on-accent: #0b0f05;\n  --obs-radius: 12px;\n  --obs-ring: var(--obs-accent);\n  --obs-danger: #ff6b6b;\n  --obs-warn: #ffbe5c;\n  --obs-mode: #b9a6ff;\n  --obs-ingame: #5fd8a0;\n  --obs-reward: #f5cf5a;\n}\n[class*=\"gamepadui_BasicHome_\"][class*=\"gamepadui_OpaqueBackground_\"],\n:is([class*=\"gamepadlibrary_GamepadLibrary_\"], .g6lu19dQygE-),\n:is([class*=\"appdetails_ScrollContainer_\"][class*=\"appdetails_Glassy_\"], [data-vz-page]) {\n  background: var(--obs-bg) !important;\n}\n[class*=\"gamepadtabbedpage_Tab_\"] {\n  border-radius: 999px !important;\n  transition: background-color 120ms ease, color 120ms ease;\n}\n[class*=\"libraryassetimage_Container_\"],\n[class*=\"libraryassetimage_GreyBackground_\"],\n:is([class*=\"allcollections_Collection_\"], [class*=\"appportrait_InCollection_\"]) {\n  border-radius: var(--obs-radius) !important;\n}\n[class*=\"libraryassetimage_GreyBackground_\"],\n:is([class*=\"allcollections_Collection_\"], [class*=\"appportrait_InCollection_\"]) {\n  background-color: var(--obs-surface) !important;\n}\n[class*=\"appportrait_LibraryItemBoxShine_\"] {\n  display: none !important;\n}\n[class*=\"basicappdetailssectionstyler_PlaySection_\"] {\n  background-color: rgba(0, 0, 0, 0.72) !important;\n}\n:is([class*=\"appactionbutton_PlayButton_\"], .KdVXoRuMVqo-),\n.romm-btn-play {\n  color: var(--obs-on-accent) !important;\n  border-radius: 12px !important;\n  font-weight: 700 !important;\n}\n:is([class*=\"appactionbutton_PlayButton_\"], .KdVXoRuMVqo-) *,\n.romm-btn-play * {\n  color: var(--obs-on-accent) !important;\n}\nbutton[class*=\"gamepaddialog_Button_\"].DialogButton {\n  border-radius: 10px !important;\n}\nbutton[class*=\"gamepaddialog_Button_\"].DialogButton.gpfocus,\nbutton[class*=\"gamepaddialog_Button_\"].DialogButton.Primary {\n  background: var(--obs-accent) !important;\n  color: var(--obs-on-accent) !important;\n}\n.ModalPosition_Content > div:not(.ModalPosition_TopBar):not(.ModalPosition_Dismiss) {\n  border-radius: var(--obs-radius);\n}\n[class*=\"gamepaddialog_ToggleSwitch_\"][class*=\"gamepaddialog_On_\"] [class*=\"gamepaddialog_ToggleRail_\"] {\n  background: var(--obs-accent) !important;\n}\n[class*=\"gamepadslider_SliderTrack_\"] {\n  --left-track-color: var(--obs-accent) !important;\n}\n[class*=\"quickaccessmenu_QuickAccessMenu_\"],\n:is([class*=\"mainmenu_Menu_\"], .cTzdmBsj0u8-) {\n  background: var(--obs-bg) !important;\n}\n:is([class*=\"mainmenu_Item_\"], .K8qCeOKfwRI-).gpfocus {\n  background: var(--obs-focus-bg) !important;\n  border-radius: 10px !important;\n}\n:is([class*=\"mainmenu_ActiveDot_\"], .qoFVlqx8dbI-) {\n  background: #ececec !important;\n}\n.romm-play-section-row {\n  align-items: center;\n}\n.romm-btn-play {\n  border-radius: 12px !important;\n  font-size: 18px !important;\n  letter-spacing: 0.02em;\n}\n.romm-btn-dropdown {\n  background: var(--obs-accent-2) !important;\n  color: var(--obs-on-accent) !important;\n  border-radius: 12px !important;\n  margin-left: 8px !important;\n  width: 44px !important;\n}\n.romm-btn-dropdown svg { fill: var(--obs-on-accent) !important; color: var(--obs-on-accent) !important; }\n.romm-info-header {\n  font-size: 12px !important;\n  font-weight: 700 !important;\n  letter-spacing: 0.06em !important;\n}\n.romm-info-value {\n  font-size: 16px !important;\n  font-weight: 500 !important;\n  width: auto !important;\n}\n.romm-gear-btn {\n  width: 48px !important;\n  height: 48px !important;\n  border-radius: 10px !important;\n  background: var(--obs-surface-2) !important;\n}\n.romm-tab-bar {\n  justify-content: center !important;\n  gap: 6px;\n  height: auto !important;\n  padding: 14px 24px !important;\n  background: var(--obs-bg) !important;\n}\n.romm-tab {\n  font-size: 14px !important;\n  font-weight: 700 !important;\n  letter-spacing: 0.06em !important;\n  padding: 8px 20px !important;\n  height: auto !important;\n  width: auto !important;\n  border-bottom: none !important;\n  border-radius: 999px !important;\n  color: #c9cdd2 !important;\n}\n.romm-tab-content {\n  background: var(--obs-bg) !important;\n}\n.romm-panel-section-title {\n  font-size: 12px !important;\n  font-weight: 700 !important;\n  letter-spacing: 0.06em !important;\n  color: var(--obs-accent) !important;\n}\n.romm-panel-label { font-size: 13px !important; }\n.romm-panel-tag {\n  border-radius: 999px !important;\n}\n[class*=\"focusring_FocusRing_\"] {\n  border-color: var(--obs-ring) !important;\n}\n.BasicUI [class*=\"sharedappdetailsheader_TopCapsule_\"]:not([class*=\"sharedappdetailsheader_FullscreenEnterStart_\"]):not([class*=\"sharedappdetailsheader_FullscreenEnterDone_\"]) {\n  height: 35vh !important;\n}\n[class*=\"sharedappdetailsheader_HeaderBackgroundImage_\"] {\n  object-position: center 30% !important;\n}\n:is([class*=\"appactionbutton_PlayButtonContainer_\"], .-hiWGIFEsJs-) {\n  background: transparent !important;\n  border-radius: 12px !important;\n  overflow: hidden;\n}\n:is([class*=\"appdetailsplaysection_MenuButton_\"], ._9bDYflwE-1c-) {\n  border-radius: 12px !important;\n}\n.romm-play-section-row :is([class*=\"appactionbutton_PlayButtonContainer_\"], .-hiWGIFEsJs-) {\n  overflow: visible !important;\n  width: auto !important;\n}\n.romm-play-section-row .romm-btn-play.DialogButton {\n  background: linear-gradient(to right, var(--obs-accent), var(--obs-accent-2)) !important;\n  border-radius: 12px !important;\n}\n.romm-play-section-row .romm-btn-dropdown { margin-left: 12px !important; box-shadow: none !important; }\n.romm-gear-btn { box-shadow: none !important; }\n.romm-play-section-row .romm-btn-dropdown {\n  background: var(--obs-surface-2) !important;\n  color: var(--obs-accent) !important;\n}\n.romm-play-section-row .romm-btn-dropdown svg { fill: var(--obs-accent) !important; color: var(--obs-accent) !important; }\n[class*=\"gamepadhomerecentgames_RecentGamesBackgroundImages_\"] {\n  filter: saturate(0.9) brightness(0.55);\n}\n[class*=\"gamepadhomerecentgames_RecentGamesBackgroundContainer_\"]::after {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  background: linear-gradient(to bottom, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.55) 60%, #000 100%);\n  pointer-events: none;\n}\n[class*=\"gamepadhomerecentgames_RecentGamesHeaderLabel_\"] {\n  font-size: 14px !important;\n  font-weight: 600 !important;\n  letter-spacing: normal !important;\n  text-transform: none !important;\n  color: rgba(255, 255, 255, 0.55) !important;\n}\n[class*=\"basicgamecarousel_Featured_\"] [class*=\"appportrait_LibraryItemBox_\"] {\n  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);\n}\n[class*=\"basicgamecarousel_BasicGameCarouselItem_\"]:not(:has([class*=\"basicgamecarousel_Featured_\"])) [class*=\"appportrait_LibraryItemBox_\"]:not(.gpfocus) {\n  opacity: 0.85;\n}\n[class*=\"basicgamecarousel_CarouselGameLabel_\"] [class*=\"appportrait_Message_\"] {\n  font-size: 22px !important;\n  font-weight: 700 !important;\n}\n[class*=\"basicgamecarousel_CarouselGameLabel_\"] [class*=\"appportrait_SubMessage_\"],\n[class*=\"basicgamecarousel_Play_\"] {\n  color: var(--obs-accent) !important;\n  font-size: 13px !important;\n  letter-spacing: 0.04em;\n}\n:is([class*=\"recentlycompleted_Header_\"], .fWRX0yh9hj0-),\n:is([class*=\"homestorecarousel_Header_\"], .fWRX0yh9hj0-),\n:is([class*=\"recentlycompleted_Header_\"], .fWRX0yh9hj0-) *,\n:is([class*=\"homestorecarousel_Header_\"], .fWRX0yh9hj0-) * {\n  font-size: 14px !important;\n  font-weight: 600 !important;\n  letter-spacing: normal !important;\n  text-transform: none !important;\n  color: rgba(255, 255, 255, 0.55) !important;\n}\n[class*=\"gamepadhomewhatsnew_LibraryHomeWhatsNew_\"] .ReactVirtualized__Grid__innerScrollContainer > div > div > div:nth-child(2) {\n  border-radius: var(--obs-radius);\n  overflow: hidden;\n  background: var(--obs-surface) !important;\n}\n[class*=\"gamepadhomewhatsnew_LibraryHomeWhatsNew_\"] .ReactVirtualized__Grid__innerScrollContainer > div > div > div:nth-child(2) > div:last-child {\n  background: var(--obs-surface) !important;\n}\n[class*=\"gamepadhomewhatsnew_LibraryHomeWhatsNew_\"] .gpfocus,\n[class*=\"recentlycompleted_RecentlyCompletedItem_\"].gpfocus,\n[class*=\"gamecapsule_GameCapsule_\"].gpfocus {\n  box-shadow: var(--obs-glow) !important;\n  border-radius: var(--obs-radius);\n}\n[class*=\"recentlycompleted_RecentlyCompletedItem_\"] {\n  background: var(--obs-surface) !important;\n  border-radius: var(--obs-radius) !important;\n  overflow: hidden;\n}\n[class*=\"recentlycompleted_BottomSection_\"] { background: var(--obs-surface-2) !important; }\n[class*=\"appportrait_LibraryItemBox_\"],\n[class*=\"appportrait_LibraryItemBox_\"] [class*=\"libraryassetimage_Container_\"],\n[class*=\"basicgamecarousel_BasicGameCarouselItemMediaContainer_\"] [class*=\"libraryassetimage_Container_\"] {\n  border-radius: var(--obs-radius) !important;\n  overflow: hidden !important;\n}\n[class*=\"appportrait_LibraryItemBox_\"] [class*=\"libraryassetimage_Image_\"],\n[class*=\"basicgamecarousel_BasicGameCarouselItemMediaContainer_\"] [class*=\"libraryassetimage_Image_\"] {\n  border-radius: var(--obs-radius) !important;\n}\n:root { --obs-glow: 0 0 0 1.5px var(--obs-ring); --obs-motion: 0; }\n[class*=\"backgroundglass_DrawBackground_\"] {\n  background-color: rgba(0, 0, 0, 0.9) !important;\n  backdrop-filter: none !important;\n}\n[class*=\"quickaccessmenu_Title_\"] { background: #000 !important;}\n[class*=\"quickaccessmenu_Tabs_\"]::after { display: none !important; }\n[class*=\"quickaccessmenu_Tab_\"][class*=\"quickaccessmenu_Selected_\"] {\n  background: transparent !important;\n  border-radius: 12px !important;\n}\n[class*=\"quickaccesscontrols_PanelSection_\"] {\n  margin: 2px 8px 12px !important;\n}\n[class*=\"quickaccesscontrols_PanelSectionTitle_\"] {\n  color: rgba(255, 255, 255, 0.5) !important;\n  text-transform: none !important;\n  letter-spacing: 0 !important;\n}\n:is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-)::after { display: none !important; }\n[class*=\"gamepaddialog_StandaloneFieldSeparator_\"] { background: transparent !important; }\n[class*=\"quickaccesscontrols_EmptyNotifications_\"]::before { border: none !important; }\n[class*=\"gamepaddialog_ToggleRail_\"] { background: rgba(255, 255, 255, 0.14) !important; }\n[class*=\"gamepaddialog_ToggleRail_\"]::before { background: var(--obs-accent) !important; }\n[class*=\"gamepaddialog_ToggleSwitch_\"] { background: #d6d6d6 !important; box-shadow: none !important; }\n[class*=\"gamepadslider_SliderHandle_\"] {\n  background: var(--obs-accent) !important;\n  box-shadow: none !important;\n  transform: scale(0.7);\n}\nbutton[class*=\"gamepaddialog_Button_\"].DialogButton:not(.Primary) {\n  background: rgba(255, 255, 255, 0.06) !important;\n  color: #dcdcdc !important;\n  border: none !important;\n}\nbutton[class*=\"gamepaddialog_Button_\"].DialogButton.gpfocus:not(.Primary) {\n  background: var(--obs-focus-bg) !important;\n  color: var(--obs-focus-fg) !important;\n}\n:is([class*=\"header_Header_\"], .fWRX0yh9hj0-)::before,\n[class*=\"gamepadtabbedpage_TabHeaderRowWrapper_\"]::before {\n  background: #000 !important;\n}\n[class*=\"footer_BasicFooter_\"] {\n  background: #000 !important;\n  border-top: none !important;\n}\n[class*=\"gamepadtabbedpage_Tab_\"][class*=\"gamepadtabbedpage_Selected_\"] {\n  background: transparent !important;\n  box-shadow: none !important;\n}\n[class*=\"gamepadtabbedpage_Tab_\"][class*=\"gamepadtabbedpage_Selected_\"] * {\n  color: #ffffff !important;\n}\n[class*=\"gamepadtabbedpage_Glyphs_\"] img { opacity: 0.35; }\n[class*=\"appgrid_AppGridSectionHeader_\"]::after { display: none !important; }\n[class*=\"appgrid_AppGridSectionHeader_\"] { box-shadow: none !important; }\n[class*=\"appportrait_LibraryItemBox_\"],\n:is([class*=\"allcollections_Collection_\"], [class*=\"appportrait_InCollection_\"]) { box-shadow: none !important; }\n[class*=\"appportrait_LibraryItemBox_\"].gpfocus { outline: 1.5px solid var(--obs-ring) !important; outline-offset: var(--obs-ring-gap) !important; }\n[class*=\"gamepadsearch_GamepadSearch_\"] { background: #000 !important; }\n[class*=\"searchbar_SearchFieldBackground_\"],\n[class*=\"searchbar_SearchFieldBackground_\"]:is([class*=\"searchbar_WhiteBackground_\"], ._5Q30t2I8sJU-) {\n  background: rgba(255, 255, 255, 0.08) !important;\n}\n[class*=\"searchbar_SearchBox_\"] { color: #ececec !important; caret-color: var(--obs-accent); }\n[class*=\"gamepadpagedsettings_PagedSettingsDialog_\"],\n.gamepadpagedsettings_PagedSettingsDialog_PageListColumn_2EZ3o,\n.gamepadpagedsettings_PagedSettingDialog_ContentColumn_3JPle {\n  background: #000 !important;\n}\n[class*=\"gamepadpage_GamepadPage_\"] { background: #000 !important; }\n.gamepadpagedsettings_PagedSettingsDialog_PageListColumn_2EZ3o .gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r {\n  background: transparent !important;\n  color: rgba(255, 255, 255, 0.55) !important;\n}\n.gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r[class*=\"gamepadpagedsettings_Active_\"]::before,\n.gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r[class*=\"gamepadpagedsettings_Active_\"]::after {\n  display: none !important;\n}\n.gamepadpagedsettings_PagedSettingsDialog_PageListColumn_2EZ3o .gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r.gpfocus {\n  border-radius: 12px !important;\n}\n.PageListColumn > .gamepadpagedsettings_PagedSettingsDialog_PageList_3c_Jp { padding-top: 46px !important; }\n[class*=\"controllerconfigurator_ControllerConfiguratorMain_\"],\n[class*=\"controllerconfigurator_TopSection_\"],\n[class*=\"controllerconfigurator_BottomSection_\"] { background: var(--obs-bg) !important; }\n[class*=\"controllerconfigurator_BottomSection_\"] :is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-):not(.gpfocus):not(.gpfocuswithin) { background: var(--obs-surface) !important; }\n[class*=\"controllerconfigurator_BottomSection_\"] :is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-) { border-radius: var(--obs-radius) !important; }\n._RiDEAdV4_Reset {\n  text-transform: none !important;\n  letter-spacing: 0 !important;\n  font-size: var(--obs-fs-section) !important;\n  font-weight: 600 !important;\n  color: rgba(255, 255, 255, 0.55) !important;\n}\n.DialogControlsSectionHeader {\n  text-transform: none !important;\n  letter-spacing: 0 !important;\n  border-bottom: none !important;\n  font-size: var(--obs-fs-section) !important;\n  font-weight: 600 !important;\n  color: rgba(255, 255, 255, 0.55) !important;\n  padding-left: 16px !important;\n}\n.DialogLabel { text-transform: none !important; letter-spacing: 0 !important; }\na[href]:not([class]) { color: var(--obs-accent) !important; }\n.gamepadpagedsettings_PagedSettingDialog_ContentColumn_3JPle :is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-) {\n  background: transparent !important;\n}\n[class*=\"appgrid_Rule_\"] { display: none !important; }\n[class*=\"searchbar_SearchIconLeft_\"] { color: rgba(255, 255, 255, 0.6) !important; }\n.gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r { border-left: none !important; }\n:is([class*=\"virtualkeyboard_Keyboard_\"], .Panel[class*=\"Layout_\"]:has([class*=\"virtualkeyboard_KeyboardKey_\"]),\n    .Panel:has(> [class*=\"Row_\"] [class~='KeyTheme_SwitchKeys_ABC'])) {\n  background: #000 !important;\n  --key-shift-label-color: #aaa !important;\n  --key-focused-shift-label-color: #ddd !important;\n  --key-deadkeyinactive-color: #aaa !important;\n  --key-deadkeyactive-color: var(--obs-accent) !important;\n  --key-focused-action-button-left-color: #fff !important;\n  --key-focused-action-button-right-color: #fff !important;\n}\n[class*=\"virtualkeyboard_KeyboardKey_\"] {\n  background: var(--obs-surface) !important;\n  border-radius: 8px !important;\n  box-shadow: none !important;\n  animation: none !important;\n  color: #ececec !important;\n}\n[class*=\"virtualkeyboard_KeyboardKey_\"]:is([class~='KeyTheme_Tab'], [class~='KeyTheme_CapsLock'], [class~='KeyTheme_Shift'],\n  [class~='KeyTheme_Backspace'], [class~='KeyTheme_Enter'], [class~='KeyTheme_AltGr'], [class~='KeyTheme_SwitchKeys_Steam'], [class~='KeyTheme_SwitchKeys_ABC'],\n  [class~='KeyTheme_ArrowLeft'], [class~='KeyTheme_ArrowRight'], [class~='KeyTheme_VKClose'], [class~='KeyTheme_VKPaste'],\n  [class*=\"virtualkeyboard_KeyboardKeyDeadKey_\"], .YmWBElpK1PI-) {\n  background: transparent !important;\n  color: #bbb !important;\n}\n[class*=\"virtualkeyboard_KeyboardKey_\"]:is([class*=\"virtualkeyboard_Focused_\"], .gpfocus, ._pLfQJE2o_Touched) {\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: -1.5px !important;\n  color: var(--obs-focus-fg) !important;\n}\n[class*=\"virtualkeyboard_KeyboardKey_\"]:is(:active, [class*=\"virtualkeyboard_PressedDown_\"]) {\n  background: rgba(var(--obs-accent-rgb), 0.24) !important;\n}\n[class*=\"virtualkeyboard_KeyboardKey_\"]:is([class*=\"virtualkeyboard_ToggleOn_\"], [class*=\"virtualkeyboard_ShiftActive_\"],\n  .ASUFrmVCLl8-, [class*=\"virtualkeyboard_KeyboardKeyDeadKeyActive_\"]) { color: var(--obs-accent) !important; }\n.friendlist.GamepadMode { background: #000 !important; }\n.friendGroup { border-top: none !important; }\n.friendListButton.AddFriendButton { background: transparent !important; }\n.friendListButton.AddFriendButton.gpfocus { color: var(--obs-focus-fg) !important; }\n.FriendsListSteamDeckTabs img { opacity: 0.35; }\n.FriendsListTab svg { opacity: 0.4; }\n.FriendsListTab.Active svg { opacity: 1; color: #ffffff !important;}\n.groupCount { color: rgba(255, 255, 255, 0.4) !important; }\n.avatarStatus { display: none !important; }\n.ChatRoomGroupAvatar, .ChatRoomMultiFriendAvatar { border: none !important; box-shadow: none !important; }\n.friend.ingame, .friend.ingame .labelHolder > :first-child * { color: #ececec !important; }\n.friend.ingame .labelHolder > :last-child * { color: var(--obs-ingame) !important; }\n.friend.online, .friend.online .labelHolder > :first-child * { color: #ececec !important; }\n.friend.online .labelHolder > :last-child * { color: rgba(255, 255, 255, 0.6) !important; }\n.friend.online.awayOrSnooze .labelHolder > :first-child * { color: rgba(255, 255, 255, 0.6) !important; }\n.friend.online.awayOrSnooze .labelHolder > :last-child * { color: rgba(242, 201, 76, 0.75) !important; }\n.friend.offline, .friend.offline * { color: rgba(255, 255, 255, 0.35) !important; }\n.friend.offline img { opacity: 0.5; }\n.friend.gpfocus {\n  box-shadow: none !important;\n}\n.friend .labelHolder svg, .friend .labelHolder svg * { fill: rgba(255, 255, 255, 0.5) !important; }\n[class*=\"chattabs_ChatTab_\"] { background: #000 !important; }\n:is([class*=\"insetshadow_FriendListInsetShadowTop_\"], ._sMvY9Kag_FriendsListInsetShadowCtn > div:empty) {\n  display: none !important;\n}\n.ChatHistorySelector, .FriendChatTypingNotification { background: transparent !important; }\n.preHorizDivider, .horizDivider { background: transparent !important; }\n[class*=\"chatentry_chatEntryControls_\"] {\n  background: rgba(255, 255, 255, 0.07) !important;\n  box-shadow: none !important;\n  border-radius: 12px !important;\n}\n.oneOnOneVoiceChatButton, .inviteAnotherFriendButton {\n  color: rgba(255, 255, 255, 0.5) !important;\n}\n.oneOnOneVoiceChatButton.gpfocus, .inviteAnotherFriendButton.gpfocus {\n  background: var(--obs-focus-bg) !important;\n  color: var(--obs-focus-fg) !important;\n}\n[class*=\"basicappdetailssectionstyler_PlaySection_\"],\n.romm-tab-bar,\n.romm-tab-content {\n  backdrop-filter: none !important;\n}\n:is([class*=\"appactionbutton_PlayButton_\"], .KdVXoRuMVqo-),\n.romm-btn-play {\n  box-shadow: none !important;\n}\n.romm-tab-bar { border-bottom: none !important; }\n.romm-tab.romm-tab-active {\n  background: transparent !important;\n  color: var(--obs-accent) !important;\n}\n.romm-tab.gpfocus:not(.romm-tab-active) {\n  background: rgba(255, 255, 255, 0.06) !important;\n  color: #ececec !important;\n}\n.romm-panel-tag {\n  background: transparent !important;\n  padding: 0 !important;\n  color: rgba(255, 255, 255, 0.6) !important;\n}\n#quickaccess_content_999 [class*=\"quickaccessmenu_Title_\"] [class*=\"gamepaddialog_Button_\"] {\n  background: transparent !important;\n  color: rgba(255, 255, 255, 0.55) !important;\n}\n#quickaccess_content_999 [class*=\"quickaccessmenu_Title_\"] [class*=\"gamepaddialog_Button_\"].gpfocus {\n  background: var(--obs-focus-bg) !important;\n  color: var(--obs-focus-fg) !important;\n}\n#quickaccess_content_999 [class*=\"gamepaddialog_Button_\"]:has(> div[style*=\"space-between\"] > svg:first-child) {\n  background: transparent !important;\n  padding-left: 12px !important;\n  color: #ececec !important;\n}\n#quickaccess_content_999 [class*=\"gamepaddialog_Button_\"] > div[style*=\"space-between\"]:has(> svg:first-child) {\n  justify-content: flex-start !important;\n  gap: 16px;\n}\n#quickaccess_content_999 [class*=\"gamepaddialog_Button_\"] > div[style*=\"space-between\"] > svg:first-child {\n  width: 20px; height: 20px; flex: none;\n  opacity: 0.5;\n}\n#quickaccess_content_999 [class*=\"gamepaddialog_Button_\"].gpfocus:has(> div[style*=\"space-between\"] > svg:first-child) {\n  box-shadow: none !important;\n  border-radius: 12px !important;\n  color: var(--obs-focus-fg) !important;\n}\n#quickaccess_content_999 [class*=\"gamepaddialog_Button_\"].gpfocus > div[style*=\"space-between\"] > svg:first-child { opacity: 1; }\n[class*=\"gamepaddialog_FieldLabel_\"] span[style*=\"color: inherit\"] {\n  color: rgba(255, 255, 255, 0.45) !important;\n  font-weight: 400;\n}\nbutton.DialogButton[class*=\"gamepaddialog_Button_\"]:has(> div[style*=\"min-width: 180px\"]),\nbutton.DialogButton[class*=\"gamepaddialog_Button_\"][style*=\"width: 40px\"][style*=\"flex-direction: column\"] {\n  background: transparent !important;\n  box-shadow: none !important;\n  color: rgba(255, 255, 255, 0.45) !important;\n}\n[class*=\"gamepaddialog_Button_\"] > div[style*=\"min-width: 180px\"] {\n  min-width: 0 !important;\n  gap: 10px;\n}\nbutton.DialogButton[class*=\"gamepaddialog_Button_\"].gpfocus:has(> div[style*=\"min-width: 180px\"]),\nbutton.DialogButton[class*=\"gamepaddialog_Button_\"].gpfocus[style*=\"width: 40px\"][style*=\"flex-direction: column\"] {\n  background: var(--obs-focus-bg) !important;\n  color: var(--obs-focus-fg) !important;\n}\nbutton.DialogButton[class*=\"gamepaddialog_Button_\"] > div[style*=\"min-width: 180px\"] > svg { display: none; }\n#quickaccess_content_999 [class*=\"quickaccessmenu_Title_\"] { z-index: 2; padding-bottom: 14px !important; }\n[class*=\"quickaccessmenu_Tab_\"] svg { color: rgba(255, 255, 255, 0.45); }\n[class*=\"quickaccessmenu_Tab_\"][class*=\"quickaccessmenu_Selected_\"] svg { color: #ffffff !important; }\n[class*=\"quickaccessmenu_Tab_\"].gpfocus {\n  background: var(--obs-focus-bg) !important;\n  border-radius: 12px;\n}\n[class*=\"quickaccessmenu_Tab_\"].gpfocus svg { color: var(--obs-focus-fg) !important; }\n[class*=\"quickaccesscontrols_PanelSectionTitle_\"] { font-size: 15px !important; }\n#quickaccess_content_999 [class*=\"gamepaddialog_Button_\"]:has(> div[style*=\"space-between\"] > svg:first-child) {\n  font-size: 17px !important;\n  padding-top: 12px !important;\n  padding-bottom: 12px !important;\n}\n[class*=\"focusring_FocusRing_\"] {\n  outline: 1.5px solid var(--obs-ring) !important;\n}\n:is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocuswithin,\n:is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocus {\n  background: var(--obs-focus-bg) !important;\n}\n:is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocus [class*=\"gamepaddialog_FieldLabel_\"],\n:is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocus [class*=\"gamepaddialog_FieldLabel_\"] * { color: var(--obs-focus-fg) !important; }\n.friend.gpfocus .labelHolder > :first-child * { color: var(--obs-focus-fg) !important; }\n.friend.gpfocus { background: var(--obs-focus-bg) !important; border-radius: 10px !important; }\n[class*=\"gamepadcontextmenu_contextMenuContents_\"] {\n  padding: 6px !important;\n  border-radius: 16px !important;\n  background: #141414 !important;\n}\n[class*=\"gamepadcontextmenu_contextMenuItem_\"] {\n  background: transparent !important;\n  border-radius: 10px !important;\n  padding: 10px 14px !important;\n  margin: 2px 0 !important;\n}\n[class*=\"gamepadcontextmenu_contextMenuItem_\"][class*=\"gamepadcontextmenu_active_\"],\n[class*=\"gamepadcontextmenu_contextMenuItem_\"]:hover:where(:not(.disabled, [aria-disabled=\"true\"])) {\n  background: rgba(var(--obs-accent-rgb), 0.12) !important;\n  color: var(--obs-focus-fg) !important;\n}\n[class*=\"gamepadcontextmenu_contextMenuItem_\"].gpfocus,\n[class*=\"gamepadcontextmenu_contextMenuItem_\"][class*=\"gamepadcontextmenu_Focused_\"] {\n  color: var(--obs-focus-fg) !important;\n}\n[class*=\"gamepadcontextmenu_BasicContextMenuHeader_\"] {\n  margin-bottom: 10px !important;\n  font-size: 15px !important;\n  font-weight: 500 !important;\n  color: rgba(255, 255, 255, 0.6) !important;\n}\n[tone=\"destructive\"].gpfocus {\n  color: var(--obs-warn) !important;\n}\n[role=\"menu\"] > :not([tone]):not([role=\"separator\"]) + [tone=\"destructive\"].gpfocus {\n  color: var(--obs-danger) !important;\n}\n[class*=\"gamepadcontextmenu_ContextMenuSeparator_\"] {\n  margin: 4px 14px !important;\n  background: rgba(255, 255, 255, 0.08) !important;\n}\n#quickaccess_content_999 [class*=\"gamepaddialog_Button_\"]::before { box-shadow: none !important; }\n:is([class*=\"appactionbutton_PlayButton_\"], .KdVXoRuMVqo-),\n.romm-btn-play { background: var(--obs-accent) !important; }\n:is([class*=\"appactionbutton_PlayButton_\"], .KdVXoRuMVqo-).gpfocus,\n.romm-btn-play.gpfocus { box-shadow: none !important; }\n._3Fjw7Sm_QUgOr8r3khWTSm { backdrop-filter: none !important; background: none !important; }\n._294HV0se7vdDLPe-RvRZbb {\n  height: 210px !important;\n  background: transparent !important;\n  -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent 100%);\n}\n._294HV0se7vdDLPe-RvRZbb img { filter: brightness(0.5); object-position: center 30%; }\n._3FQHgRosfNJYE44Fsd_U6z { background: #000 !important; }\n._1UXC2lGcmNTGepRJTwtuH0 { background: transparent !important; }\n._36Dp_CLuZbFCm7KDc9tbCv { min-height: 0 !important; }\n._36Dp_CLuZbFCm7KDc9tbCv ._2iGYYePQN5QQzHWNLybmd4 { padding: 4px 0 0 !important; }\n._36Dp_CLuZbFCm7KDc9tbCv ._2SjmZt7H8ly6xW3pCbiuwG { display: none !important; }\n._36Dp_CLuZbFCm7KDc9tbCv .Pr0VCo6YB9GN5VnGd_wvF {\n  flex-direction: row !important;\n  align-items: center !important;\n  gap: 28px;\n}\n._36Dp_CLuZbFCm7KDc9tbCv ._3wNylaCAUJ8XtRM6mu2C0k { flex: none;font-size: 26px !important; font-weight: 700;}\n._36Dp_CLuZbFCm7KDc9tbCv .Pr0VCo6YB9GN5VnGd_wvF > :last-child { flex: 1; min-width: 0; }\n._gDkIgrqhJq-FtbuR9wJi { background: transparent !important; padding: 8px 16px !important; }\n._1-nHjRywUoX7Mpyc6JOPaQ { background: rgba(255, 255, 255, 0.14) !important; }\n._2Kmn7fJOkLT4KyWl467a9M { background: transparent !important; }\n._2Kmn7fJOkLT4KyWl467a9M ._2V2sHETNfa62yMoDwSF3_t { box-shadow: none !important; border-radius: 10px; }\n._2Kmn7fJOkLT4KyWl467a9M ._17dhGq-FsL8xZBes7dOOlN { font-size: 18px !important; color: #ececec !important; }\n._2Kmn7fJOkLT4KyWl467a9M.gpfocus ._17dhGq-FsL8xZBes7dOOlN { color: var(--obs-focus-fg) !important; }\n#quickaccess_content_999 { scroll-padding-top: 72px; }\n[role=\"menu\"]:has(> [role=\"separator\"] ~ [role=\"separator\"] ~ [role=\"separator\"])\n  > [tone=\"destructive\"]:not(:has(~ [tone=\"destructive\"])).gpfocus {\n  color: var(--obs-mode) !important;\n}\n[class*=\"searchbar_SearchFieldBackground_\"] {\n  clip-path: inset(5px 6px 5px 8px round 12px);\n}\n[class*=\"allcollections_CollectionLabel_\"] {\n  text-transform: none !important;\n  letter-spacing: 0 !important;\n  font-weight: 600 !important;\n  font-size: 17px !important;\n  line-height: 1.25 !important;\n  overflow-wrap: anywhere;\n  padding: 0 12px;\n}\n[class*=\"gamepadtabbedpage_TabRowTabs_\"] {\n  overflow: hidden;\n  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 56px, #000 calc(100% - 56px), transparent 100%);\n}\n.gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r {\n  margin: 0 10px !important;\n  padding-left: 14px !important;\n  padding-right: 14px !important;\n  border-radius: 10px !important;\n}\n.gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r[class*=\"gamepadpagedsettings_Active_\"]:not(.gpfocus) {\n  color: #ffffff !important;\n  font-weight: 700 !important;\n}\n.gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r.gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r.gpfocus.gpfocuswithin {\n  background: var(--obs-focus-bg) !important;\n  color: var(--obs-focus-fg) !important;\n}\n:is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocuswithin,\n:is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocus { border-radius: 14px !important; }\n:is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocuswithin [class*=\"gamepaddialog_FieldLabel_\"],\n:is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocuswithin [class*=\"gamepaddialog_FieldLabel_\"] * { color: var(--obs-focus-fg) !important; }\n.gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r ._4hESt2MY_ScaledChildren { transform: none !important; }\n._ZSDYGBEE_FakeContainer,\n._L9JpLJcP_RecordingModeOption,\n[class*=\"familysharedcomponents_FamilyMemberRow_\"] {\n  background: var(--obs-surface) !important;\n  border-color: transparent !important;\n  border-radius: 14px !important;\n}\n._L9JpLJcP_RecordingModeOption.gpfocus,\n[class*=\"familysharedcomponents_FamilyMemberRow_\"].gpfocus { background: var(--obs-focus-bg) !important; }\n._L9JpLJcP_Pip {\n  background: transparent !important;\n  border: 2px solid rgba(255, 255, 255, 0.45) !important;\n}\n._L9JpLJcP_Pip._L9JpLJcP_ActivePip {\n  background: var(--obs-accent) !important;\n  border-color: var(--obs-accent) !important;\n  box-shadow: inset 0 0 0 4px var(--obs-surface);\n}\n[class*=\"familysharedcomponents_MeBadge_\"] {\n  background: #ececec !important;\n  color: var(--obs-on-accent) !important;\n  border-radius: 6px !important;\n  padding: 0 6px !important;\n}\n:is(._o3QomEE0_TopSection, .-XITyBpX2sc-):has(> [class*=\"downloads_Section_\"]:empty) { height: 56px !important; min-height: 0 !important; }\n[class*=\"downloads_Section_\"] { background: #000 !important; }\n:is([class*=\"downloads_SectionItem_\"], .JrWOCrOivs0-) {\n  background: var(--obs-surface) !important;\n  border-radius: 14px !important;\n}\n:is([class*=\"downloads_SectionItem_\"], .JrWOCrOivs0-).gpfocus,\n:is([class*=\"downloads_SectionItem_\"], .JrWOCrOivs0-).gpfocuswithin { background: var(--obs-focus-bg) !important; }\n[class*=\"downloads_PatchNotes_\"],\n[class*=\"downloads_PatchNotes_\"] * { color: rgba(255, 255, 255, 0.7) !important; }\n:is([class*=\"downloads_DownloadsPage_\"], .kBw3oxuz7a0-) { background: #000 !important; }\n:is(._o3QomEE0_TopSection, .-XITyBpX2sc-) { box-shadow: none !important; }\n[class*=\"downloads_TopBar_\"] { display: none !important; }\n.DialogInput,\n.DialogInput:focus,\n.DialogInput.gpfocus {\n  background: rgba(255, 255, 255, 0.08) !important;\n  color: #ececec !important;\n  border: none !important;\n  border-radius: 10px !important;\n  padding-left: 14px !important;\n}\n.DialogInput:focus,\n.DialogInput.gpfocus,\n.DialogInput_Wrapper.gpfocuswithin .DialogInput {\n  background: var(--obs-focus-bg) !important;\n  box-shadow: inset 0 0 0 1.5px var(--obs-ring) !important;\n}\n[class*=\"friendinvites_InvitesList_\"] { background: #000 !important; }\n[class*=\"friendinvites_FriendCode_\"] {\n  background: var(--obs-surface) !important;\n  border-radius: 14px !important;\n}\n[class*=\"friendinvites_Code_\"] {\n  color: #ffffff !important;\n  letter-spacing: 1px;\n  font-variant-numeric: tabular-nums;\n}\n[class*=\"gamepadpage_GamepadPage_\"]:has(._mP9RJOCZ_TopList:empty) [class*=\"focusring_FocusRing_\"] { outline: none !important; }\n[class*=\"accountpanel_AccountPanelPage_\"] > :is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-):not([class*=\"gamepaddialog_WithChildrenBelow_\"]) { background: var(--obs-surface) !important; border-radius: 14px !important; margin-bottom: 8px !important; }\n[class*=\"accountpanel_AccountPanelPage_\"] > :is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocuswithin, [class*=\"accountpanel_AccountPanelPage_\"] > :is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocus { background: var(--obs-focus-bg) !important; }\n[class*=\"customizationsettings_PreviewImage_\"] { border-radius: 10px !important; }\n[class*=\"standardtemplates_AvatarStatus_\"] { display: none !important; }\n[class*=\"notificationcontent_FriendInGameAppColor_\"] { color: var(--obs-ingame) !important; }\n[class*=\"standardtemplates_Timestamp_\"] { color: rgba(255, 255, 255, 0.45) !important; }\n[class*=\"standardtemplates_StandardTemplateContainer_\"]::before { display: none !important; }\n[class*=\"standardtemplates_NewIndicator_\"] circle { fill: #ececec !important; color: #ececec !important; }\n[class*=\"standardtemplates_NewIndicator_\"] svg { filter: none !important; }\n[class*=\"gamepaddialog_FieldLabel_\"]:has(> [class*=\"gamepadslider_DescriptionValue_\"]) { flex-wrap: wrap !important; row-gap: 2px; }\n[class*=\"gamepaddialog_FieldLabel_\"] > [class*=\"gamepadslider_LabelText_\"] { white-space: nowrap !important; }\n[class*=\"gamepaddialog_FieldLabel_\"] > [class*=\"gamepadslider_DescriptionValue_\"] { margin-left: auto !important; white-space: nowrap !important;}\n[class*=\"systemmanagement_Heading_\"] { color: rgba(255, 255, 255, 0.6) !important; font-size: 17px !important; font-weight: 600 !important; }\n[class*=\"quickaccessmenu_Title_\"] { box-shadow: 0 10px 0 #000 !important; }\n[class*=\"gamepadslider_SliderNotchLabel_\"] { text-transform: none !important; letter-spacing: -0.2px !important; font-size: 12px !important; }\n[class*=\"gamepadslider_SliderNotch_\"]:first-child [class*=\"gamepadslider_SliderNotchLabel_\"] { align-self: flex-start !important; margin-left: -16px !important; }\n[class*=\"gamepadslider_SliderNotch_\"]:last-child [class*=\"gamepadslider_SliderNotchLabel_\"] { align-self: flex-end !important; }\n[id^=\"quickaccess_content_\"] [class*=\"gamepaddialog_FieldChildrenWithIcon_\"]:has(.SliderControlPanelGroup) { min-width: 0 !important; width: 100% !important; }\n[id^=\"quickaccess_content_\"] [class*=\"gamepadslider_SliderNotchLabel_\"] { font-size: 11px !important; }\n[id^=\"quickaccess_content_\"] [class*=\"gamepadslider_SliderNotch_\"]:first-child [class*=\"gamepadslider_SliderNotchLabel_\"] { margin-left: -10px !important; }\n[id^=\"quickaccess_content_\"] :is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocuswithin:has(button.DialogButton.gpfocus) { background: transparent !important; outline-color: transparent !important; }\n[class*=\"gamepaddialog_ToggleSwitch_\"] { border-color: transparent !important; }\n[class*=\"gamepaddialog_Toggle_\"]::after { display: none !important; }\n[class*=\"standardtemplates_PinnedTemplate_\"], [class*=\"standardtemplates_StandardTemplateContainer_\"] { border-radius: 10px !important; }\n[class*=\"standardtemplates_PinnedTemplate_\"].gpfocus, [class*=\"standardtemplates_StandardTemplateContainer_\"].gpfocus { background: var(--obs-focus-bg) !important; }\n[class*=\"shorttemplates_StandardTemplateContainer_\"] { border-radius: 10px !important; }\n[class*=\"shorttemplates_StandardTemplateContainer_\"].gpfocus {\n  background: var(--obs-focus-bg) !important;\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: -2px !important;\n}\n[class*=\"standardtemplates_PinnedTemplate_\"].gpfocus *, [class*=\"standardtemplates_StandardTemplateContainer_\"].gpfocus [class*=\"standardtemplates_Title_\"] { color: var(--obs-focus-fg) !important; }\n[class*=\"downloads_Button_\"] svg { color: inherit !important; fill: currentColor; }\n.gpfocus :is([class*=\"downloads_SectionItem_\"], .JrWOCrOivs0-) [class*=\"downloads_Button_\"].DialogButton.DialogButton.DialogButton { background: var(--obs-accent) !important; color: var(--obs-on-accent) !important; }\n:is([class*=\"mainmenu_Item_\"], .K8qCeOKfwRI-):is([class*=\"mainmenu_Item_\"], .K8qCeOKfwRI-) { margin: 0 10px !important; padding-left: 14px !important; transform: none !important; position: relative !important; }\n:is([class*=\"mainmenu_ActiveDot_\"], .qoFVlqx8dbI-) { left: -8px !important; width: 4px !important; border-radius: 2px !important; }\n[class*=\"progressbar_Percent_\"] { background: var(--obs-reward) !important; }\n[class*=\"gamepadtabbedpage_Tab_\"]:not([class*=\"gamepadtabbedpage_Selected_\"]),\n[class*=\"gamepadtabbedpage_Tab_\"]:not([class*=\"gamepadtabbedpage_Selected_\"]) * { color: rgba(255, 255, 255, 0.45) !important; }\n:root {\n  --obs-fs-title: 26px;\n  --obs-fs-label: 17px;\n  --obs-fs-section: 14px;\n  --obs-fs-desc: 13.5px;\n  --obs-fs-button: 16px;\n}\n.gamepadpagedsettings_PagedSettingDialog_ContentColumn_3JPle .DialogHeader {\n  font-size: var(--obs-fs-title) !important;\n  line-height: 1.2 !important;\n  letter-spacing: -0.2px;\n  margin-bottom: 16px !important;\n}\n.gamepadpagedsettings_PagedSettingDialog_ContentColumn_3JPle .SettingsDialogSubHeader {\n  font-size: var(--obs-fs-section) !important;\n  font-weight: 600 !important;\n  color: rgba(255, 255, 255, 0.55) !important;\n  padding-left: 16px !important;\n  margin-bottom: 8px !important;\n}\n.gamepadpagedsettings_PagedSettingDialog_ContentColumn_3JPle :is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-) {\n  padding: 14px 16px !important;\n  margin-top: 4px !important;\n  border-radius: 14px !important;\n}\n.gamepadpagedsettings_PagedSettingDialog_ContentColumn_3JPle [class*=\"gamepaddialog_FieldLabel_\"] {\n  font-size: var(--obs-fs-label) !important;\n  font-weight: 500 !important;\n  line-height: 1.3 !important;\n}\n.gamepadpagedsettings_PagedSettingDialog_ContentColumn_3JPle [class*=\"gamepaddialog_FieldDescription_\"] {\n  font-size: var(--obs-fs-desc) !important;\n  line-height: 1.4 !important;\n  color: rgba(255, 255, 255, 0.6) !important;\n}\n.gamepadpagedsettings_PagedSettingDialog_ContentColumn_3JPle button.DialogButton {\n  min-height: 44px !important;\n  padding: 0 20px !important;\n  border-radius: 12px !important;\n  font-size: var(--obs-fs-button) !important;\n  font-weight: 500 !important;\n}\n.gamepadpagedsettings_PagedSettingDialog_ContentColumn_3JPle button.DialogButton:has(.DialogDropDown_CurrentDisplay) { padding: 0 10px 0 14px !important; font-weight: 400 !important; }\n.gamepadpagedsettings_PagedSettingDialog_ContentColumn_3JPle [class*=\"gamepaddialog_Toggle_\"] {\n  transform: scale(1.2);\n  transform-origin: right center;\n}\n[class*=\"appdetailsplaysection_PlayBarLabel_\"] {\n  text-transform: none !important;\n  letter-spacing: normal !important;\n  font-size: 14px !important;\n  font-weight: 500 !important;\n  color: rgba(255, 255, 255, 0.55) !important;\n}\n[class*=\"systemmanagement_Heading_\"] [class*=\"systemmanagement_Text_\"] {\n  text-transform: none !important;\n  letter-spacing: normal !important;\n  font-size: inherit !important;\n  color: inherit !important;\n}\n[class*=\"quickaccesscontrols_BatteryProjectedLabel_\"] {\n  text-transform: none !important;\n  font-size: 13px !important;\n  font-weight: 500 !important;\n  color: rgba(255, 255, 255, 0.55) !important;\n}\n.tab_Soundtrack [class*=\"soundtrackcontrols_QuickAccess_\"] {\n  padding-left: 24px !important;\n  padding-right: 24px !important;\n}\n[class*=\"appgrid_LibraryImageBackgroundGlow_\"] { display: none !important; }\n[class*=\"gamepadtabbedpage_TabTitle_\"] {\n  text-transform: none !important;\n  letter-spacing: normal !important;\n  font-size: 15px !important;\n}\n[class*=\"appgrid_AppGridSectionLabel_\"],\n[class*=\"achievementslist_ListTitle_\"] {\n  text-transform: none !important;\n  letter-spacing: normal !important;\n  font-size: 14px !important;\n  font-weight: 600 !important;\n  color: rgba(255, 255, 255, 0.55) !important;\n}\n[class*=\"achievementsheader_Label_\"] {\n  text-transform: none !important;\n  letter-spacing: normal !important;\n  font-size: 14px !important;\n  font-weight: 500 !important;\n  color: rgba(255, 255, 255, 0.55) !important;\n}\n.gpfocus > [class*=\"achievementsheader_StatsBlock_\"] {\n  background: var(--obs-focus-bg) !important;\n  border-radius: 14px;\n}\n.romm-play-section-row button.romm-btn-download-idle.DialogButton,\n.romm-play-section-row button.romm-btn-play.DialogButton,\n.romm-play-section-row button.romm-btn-download-idle.DialogButton.gpfocus,\n.romm-play-section-row button.romm-btn-play.DialogButton.gpfocus {\n  background: var(--obs-accent) !important;\n  color: var(--obs-on-accent) !important;\n  filter: none !important;\n  border-radius: 12px !important;\n}\n.romm-play-section-row button.romm-btn-download-idle.DialogButton *,\n.romm-play-section-row button.romm-btn-play.DialogButton * {\n  color: var(--obs-on-accent) !important;\n}\n.romm-play-section-row button.romm-btn-download-idle.DialogButton.gpfocus,\n.romm-play-section-row button.romm-btn-play.DialogButton.gpfocus {\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: 3px !important;\n}\ndiv[style*=\"margin-top: 40px\"][style*=\"height: calc(100% - 40px)\"][style*=\"background\"] {\n  background: var(--obs-bg) !important;\n}\n.Panel[class*=\"topleveltransitionswitch_AbsoluteDiv_\"] [class*=\"gamepaddialog_WithBottomSeparatorStandard_\"] {\n  background: var(--obs-surface) !important;\n  border-radius: var(--obs-radius) !important;\n}\n.CSSLoader_ThemeCard_Container {\n  background: var(--obs-surface) !important;\n}\ndiv[style*=\"height: 10px\"][style*=\"background-color: rgb(26, 159, 255)\"] {\n  background-color: rgba(255, 255, 255, 0.82) !important;\n}\ndiv[style*=\"height: 10px\"][style*=\"background-color: rgb(76, 76, 76)\"] {\n  background-color: var(--obs-surface-2) !important;\n}\n#quickaccess_content_999 [class*=\"quickaccessmenu_Title_\"] [class*=\"quickaccessmenu_Title_\"] {\n  padding-bottom: 0 !important;\n  align-items: center;\n}\nbutton.DialogButton[style*=\"flex-direction: column\"][style*=\"white-space: nowrap\"][style*=\"padding: 0px\"] {\n  padding: 0 16px !important;\n}\n.romm-play-section-row .romm-dl-active-group {\n  animation: none !important;\n  box-shadow: none !important;\n  width: auto !important;\n}\n.romm-play-section-row button.romm-btn-download:not(.romm-btn-download-idle).DialogButton {\n  background: var(--obs-surface-2) !important;\n  color: #fff !important;\n  border-radius: 12px !important;\n  filter: none !important;\n  min-width: 200px;\n}\n.romm-play-section-row button.romm-btn-download:not(.romm-btn-download-idle).DialogButton .romm-dl-label {\n  color: #fff !important;\n  font-variant-numeric: tabular-nums;\n}\n.romm-play-section-row button.romm-btn-download:not(.romm-btn-download-idle).DialogButton.gpfocus {\n  background: var(--obs-focus-bg) !important;\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: 3px !important;\n}\n.romm-play-section-row button.romm-btn-download:not(.romm-btn-download-idle).DialogButton.gpfocus .romm-dl-label {\n  color: var(--obs-focus-fg) !important;\n}\n.romm-play-section-row .romm-dl-fill {\n  top: auto !important;\n  bottom: 0;\n  height: 4px !important;\n  background: var(--obs-accent) !important;\n  border-radius: 0 2px 2px 0;\n}\n.romm-play-section-row .romm-btn-cancel.DialogButton {\n  border-radius: 12px !important;\n  margin-left: 8px !important;\n}\n.romm-dl-complete-flash,\n.romm-dl-uninstall-flash {\n  animation: none !important;\n}\n.gpfocus [class*=\"dropdownlabel_DropDownLabelTitle_\"] { color: var(--obs-focus-fg) !important; }\n.gpfocus [class*=\"dropdownlabel_DropDownLabelDescription_\"] { color: rgba(255, 255, 255, 0.72) !important; }\n[class*=\"audio_VolumePopin_\"] {\n  background: #161616 !important;\n  border-radius: 14px !important;\n  margin: 6px 0 0 8px !important;\n}\n:root {\n  --obs-focus-fg: #ffffff;\n  --obs-focus-bg: #1a1a1a;\n  --obs-ring-gap: 3px;\n}\n:is([class*=\"mainmenu_Item_\"], .K8qCeOKfwRI-).gpfocus,\nbutton[class*=\"gamepaddialog_Button_\"].DialogButton.gpfocus:not(.Primary),\n[class*=\"gamepadcontextmenu_contextMenuItem_\"].gpfocus,\n[class*=\"gamepadcontextmenu_contextMenuItem_\"][class*=\"gamepadcontextmenu_Focused_\"],\n.oneOnOneVoiceChatButton.gpfocus,\n.inviteAnotherFriendButton.gpfocus,\n#quickaccess_content_999 [class*=\"quickaccessmenu_Title_\"] [class*=\"gamepaddialog_Button_\"].gpfocus,\nbutton.DialogButton[class*=\"gamepaddialog_Button_\"].gpfocus:has(> div[style*=\"min-width: 180px\"]),\nbutton.DialogButton[class*=\"gamepaddialog_Button_\"].gpfocus[style*=\"width: 40px\"][style*=\"flex-direction: column\"],\n:is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocus,\n.friend.gpfocus,\n._L9JpLJcP_RecordingModeOption.gpfocus,\n[class*=\"familysharedcomponents_FamilyMemberRow_\"].gpfocus,\n:is([class*=\"downloads_SectionItem_\"], .JrWOCrOivs0-).gpfocus,\n[class*=\"accountpanel_AccountPanelPage_\"] > :is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocus,\n[class*=\"standardtemplates_PinnedTemplate_\"].gpfocus,\n[class*=\"standardtemplates_StandardTemplateContainer_\"].gpfocus,\n.gpfocus > [class*=\"achievementsheader_StatsBlock_\"],\n:is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocuswithin:not(:has(button.DialogButton.gpfocus)),\n:is([class*=\"downloads_SectionItem_\"], .JrWOCrOivs0-).gpfocuswithin,\n[class*=\"accountpanel_AccountPanelPage_\"] > :is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocuswithin {\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: var(--obs-ring-gap) !important;\n}\n[class*=\"quickaccessmenu_Tab_\"].gpfocus {\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: -1.5px !important;\n}\n.gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r.gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r.gpfocus.gpfocuswithin,\n[class*=\"sortingdropdowncontrolbutton_BasicHomeDropDownControlButton_\"].gpfocus {\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: var(--obs-ring-gap) !important;\n}\n[class*=\"sortingdropdowncontrolbutton_BasicHomeDropDownControlButton_\"].gpfocus,\n[class*=\"sortingdropdowncontrolbutton_BasicHomeDropDownControlButton_\"].gpfocus * {\n  background: var(--obs-focus-bg) !important;\n  color: var(--obs-focus-fg) !important;\n  fill: var(--obs-focus-fg) !important;\n}\n:is([class*=\"mainmenu_Item_\"], .K8qCeOKfwRI-).gpfocus,\n.friend.gpfocus {\n  outline-offset: -1.5px !important;\n}\n[tone=\"destructive\"].gpfocus {\n  outline-color: var(--obs-warn) !important;\n}\n[role=\"menu\"] > :not([tone]):not([role=\"separator\"]) + [tone=\"destructive\"].gpfocus {\n  outline-color: var(--obs-danger) !important;\n}\n[role=\"menu\"]:has(> [role=\"separator\"] ~ [role=\"separator\"] ~ [role=\"separator\"])\n  > [tone=\"destructive\"]:not(:has(~ [tone=\"destructive\"])).gpfocus {\n  background: var(--obs-focus-bg) !important;\n  outline-color: var(--obs-mode) !important;\n}\n[class*=\"sortingdropdowncontrolbutton_BasicHomeDropDownControlButton_\"] { border-radius: 10px !important; }\n:is([class*=\"appactionbutton_PlayButtonContainer_\"], .-hiWGIFEsJs-):has(> :is([class*=\"appactionbutton_PlayButton_\"], .KdVXoRuMVqo-).gpfocus) {\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: var(--obs-ring-gap) !important;\n}\n:is([class*=\"appactionbutton_StreamingSelector_\"], .HAmKIz4fv-I-).gpfocus {\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: -1.5px !important;\n}\n:is([class*=\"appactionbutton_StreamingSelector_\"], .HAmKIz4fv-I-).gpfocus {\n  background: var(--obs-focus-bg) !important;\n  box-shadow: none !important;\n}\n:is([class*=\"appactionbutton_StreamingSelector_\"], .HAmKIz4fv-I-).gpfocus svg,\n:is([class*=\"appactionbutton_StreamingSelector_\"], .HAmKIz4fv-I-).gpfocus svg * {\n  color: var(--obs-focus-fg) !important;\n  fill: var(--obs-focus-fg) !important;\n}\n[class*=\"steamdeckcompatfilter_CompatFilterDialog_\"] { background: #000 !important; border: 0 !important; }\n[class*=\"steamdeckcompatfilter_CompatFilterDialogRow_\"],\n[class*=\"appfilterpane_FilterBucket_\"] { background: transparent !important; border-radius: 10px !important; }\n[class*=\"steamdeckcompatfilter_CompatFilterDialogRow_\"].gpfocus,\n[class*=\"steamdeckcompatfilter_CompatFilterDialogRow_\"].gpfocus :not(svg):not(svg *) {\n  color: var(--obs-focus-fg) !important;\n}\n[class*=\"steamdeckcompatfilter_CompatFilterDialogRow_\"].gpfocus {\n  background: var(--obs-focus-bg) !important;\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: -1.5px !important;\n}\n[class*=\"steamdeckcompatfilter_CompatFilterDialogRow_\"] [class*=\"steamdeckcompatfilter_RadioButton_\"] { background: #2a2a2a !important; }\n[class*=\"steamdeckcompatfilter_CompatFilterDialogRow_\"][class*=\"steamdeckcompatfilter_Active_\"] [class*=\"steamdeckcompatfilter_RadioButton_\"] {\n  background: #000 !important;\n  box-shadow: inset 0 0 0 4px var(--obs-accent) !important;\n}\n:is([class*=\"contentmanagement_InstallFolder_\"], .z0k0gBV8FBA-).gpfocus {\n  background: var(--obs-focus-bg) !important;\n  color: var(--obs-focus-fg) !important;\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: var(--obs-ring-gap) !important;\n}\n:is([class*=\"contentmanagement_InstallFolder_\"], .z0k0gBV8FBA-).gpfocus * { color: var(--obs-focus-fg) !important; }\n[class*=\"contentmanagement_AppBody_\"].gpfocus {\n  background: var(--obs-focus-bg) !important;\n  border-radius: 10px !important;\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: -1.5px !important;\n}\n#quickaccess_content_999 :is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocuswithin:has(button.DialogButton.gpfocus) {\n  background: transparent !important;\n}\n:is([class*=\"downloads_SectionItemWrapper_\"], .bUnE1y97uIw-).gpfocus :is([class*=\"downloads_SectionItem_\"], .JrWOCrOivs0-) {\n  background: var(--obs-focus-bg) !important;\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: -1.5px !important;\n}\n.DialogContent.GenericConfirmDialog { background: #000 !important; border: 0 !important; }\n.Shared_Radio_Group {\n  background: var(--obs-surface) !important;\n  border-radius: 14px !important;\n  padding: 4px !important;\n  gap: 4px !important;\n}\n.Shared_Radio_Group .RadioButton {\n  background: transparent !important;\n  background-image: none !important;\n  border: 0 !important;\n  border-radius: 10px !important;\n  color: rgba(255, 255, 255, 0.55) !important;\n}\n.Shared_Radio_Group .RadioButton[aria-checked=\"true\"] {\n  background: rgba(255, 255, 255, 0.1) !important;\n  color: #fff !important;\n}\n:is(._wEPhzApt_ListItem, [role=\"button\"][style*=\"--listItemAspectRatio\"]:has(> img)) { border-radius: 10px !important; overflow: hidden !important; }\n:is(._wEPhzApt_ListItem, [role=\"button\"][style*=\"--listItemAspectRatio\"]:has(> img)).gpfocus {\n  border-color: transparent !important;\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: var(--obs-ring-gap) !important;\n}\n._wEPhzApt_BackgroundImageGlow { display: none !important; }\n.ModalOverlayContent.ModalOverlayBackground {\n  backdrop-filter: none !important;\n  background: rgba(0, 0, 0, 0.82) !important;\n}\n:is([class*=\"searchbar_SearchAndTitleContainer_\"], .xoD0HmS4Uks-):has(input.gpfocus) {\n  border-radius: 16px !important;\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: -1.5px !important;\n}\n[class*=\"header_HeaderItem_\"].gpfocus {\n  background: var(--obs-focus-bg) !important;\n  color: var(--obs-focus-fg) !important;\n  border-radius: 10px !important;\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: -1.5px !important;\n}\n[class*=\"header_HeaderItem_\"].gpfocus svg,\n[class*=\"header_HeaderItem_\"].gpfocus svg * { fill: var(--obs-focus-fg) !important; }\n[class*=\"gamepadsearch_ResultTemplateImage_\"],\n[class*=\"gamepadsearch_ResultTemplateImage_\"] [class*=\"gamepadsearch_LibraryImageWithName_\"],\n[class*=\"gamepadsearch_ResultTemplateImage_\"] [class*=\"libraryassetimage_Container_\"],\n[class*=\"gamepadsearch_ResultTemplateImage_\"] img {\n  border-radius: 10px !important;\n}\n[class*=\"gamepadsearch_ResultTemplateImage_\"] [class*=\"libraryassetimage_Container_\"] { overflow: hidden !important; }\n[class*=\"gamepadsearch_ResultTemplateImage_\"] [class*=\"libraryassetimage_Container_\"]::after,\n[class*=\"gamepadsearch_ResultTemplateImage_\"] [class*=\"libraryassetimage_Container_\"]::before { display: none !important; }\n[class*=\"gamepadsearch_ResultTemplateImage_\"].gpfocus { box-shadow: none !important; }\n[class*=\"focusring_FocusRing_\"] {\n  outline-offset: var(--obs-ring-gap) !important;\n  border-radius: 10px !important;\n}\n:is(._wEPhzApt_ListItem, [role=\"button\"][style*=\"--listItemAspectRatio\"]:has(> img)) > img {\n  height: 100% !important;\n  object-fit: cover !important;\n  border-radius: 10px !important;\n  background: transparent !important;\n}\n:is(._wEPhzApt_ListItem, [role=\"button\"][style*=\"--listItemAspectRatio\"]:has(> img)) {\n  background: #161616 !important;\n  isolation: isolate !important;\n}\n:is(._wEPhzApt_ListItem, [role=\"button\"][style*=\"--listItemAspectRatio\"]:has(> img)) > img { mix-blend-mode: lighten !important; }\n[class*=\"gamepadtabbedpage_Tab_\"].gpfocus {\n  background: var(--obs-focus-bg) !important;\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: -1.5px !important;\n}\n[class*=\"gamepadtabbedpage_Tab_\"].gpfocus,\n[class*=\"gamepadtabbedpage_Tab_\"].gpfocus * { color: #fff !important; }\n:is([class*=\"mainmenu_Menu_\"], .cTzdmBsj0u8-) :is([class*=\"mainmenu_Item_\"], .K8qCeOKfwRI-):is(.gpfocus, .gpfocuswithin, :hover),\n[class*=\"gamepadcontextmenu_contextMenuItem_\"][class*=\"gamepadcontextmenu_contextMenuItem_\"][class*=\"gamepadcontextmenu_contextMenuItem_\"].gpfocus,\n.PageListColumn .gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r.gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r.gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r:is(.gpfocus, .gpfocuswithin) {\n  background: transparent !important;\n}\n.Shared_Radio_Group .RadioButton::before { display: none !important; }\n.Shared_Radio_Group .RadioButton { text-shadow: none !important; }\n.DialogSubHeader {\n  text-transform: none !important;\n  letter-spacing: 0 !important;\n  font-size: var(--obs-fs-section) !important;\n  font-weight: 600 !important;\n}\n.romm-play-section-row.romm-play-section-row :is([class*=\"appactionbutton_PlayButtonContainer_\"], .-hiWGIFEsJs-):is([class*=\"appactionbutton_PlayButtonContainer_\"], .-hiWGIFEsJs-):has(> .gpfocus) {\n  outline: 0 solid transparent !important;\n}\n[class*=\"updaterfield_PatchNotes_\"] {\n  background: var(--obs-surface) !important;\n  border-radius: var(--obs-radius) !important;\n  padding: 14px 18px !important;\n}\n[class*=\"updaterfield_PostedTime_\"],\n[class*=\"updaterfield_EventDetailTitle_\"] {\n  text-transform: none !important;\n  letter-spacing: 0 !important;\n}\n[class*=\"updaterfield_PostedTime_\"] { font-size: 12px !important; font-weight: 500 !important; }\n[class*=\"updaterfield_EventDetailTitle_\"] { font-size: 15px !important; font-weight: 600 !important; color: #f4f4f4 !important; }\n[class*=\"updaterfield_EventDetailsBody_\"] { font-size: 13px !important; }\n[class*=\"basiclibrary_OverlayAppDetailsTransitionEntered_\"] {\n  backdrop-filter: none !important;\n  background: rgba(0, 0, 0, 0.88) !important;\n}\n[class*=\"partnereventdisplay_InLibraryView_\"] {\n  background: var(--obs-surface) !important;\n  border-radius: var(--obs-radius) !important;\n  outline: 1.5px solid transparent !important;\n  outline-offset: 2px !important;\n}\n.gpfocus > [class*=\"partnereventdisplay_InLibraryView_\"] { outline-color: var(--obs-ring) !important; }\n[class*=\"partnereventdisplay_EventDetailTitleContainer_\"] { background-image: none !important; }\n[class*=\"partnereventdisplay_LibraryEventTitleContainer_\"] {\n  backdrop-filter: none !important;\n  box-shadow: none !important;\n  background: var(--obs-surface) !important;\n  border-radius: var(--obs-radius) var(--obs-radius) 0 0 !important;\n}\n[class*=\"apppartnereventspage_EventType_\"] {\n  color: rgba(255, 255, 255, 0.6) !important;\n  text-transform: none !important;\n}\n[class*=\"localdateandtime_RightSideTitles_\"] { text-transform: none !important; letter-spacing: 0 !important; }\n[class*=\"partnereventdisplay_InLibraryView_\"] a { color: var(--obs-accent) !important; }\n[class*=\"partnereventdisplay_EventBackgroundBlur_\"] { display: none !important; }\n[class*=\"partnereventdisplay_LibraryEventBodyContainer_\"] { backdrop-filter: none !important; }\n[class*=\"discussionwidget_Container_\"] { background-image: none !important; }\n[class*=\"discussionwidget_VoteContainer_\"],\n[class*=\"discussionwidget_DiscussContainer_\"] { background: transparent !important; }\n[class*=\"discussionwidget_DiscussionButton_\"] {\n  background: rgba(255, 255, 255, 0.08) !important;\n  box-shadow: none !important;\n  border-radius: var(--obs-radius) !important;\n}\n.DialogBodyText button[class*=\"cloudconflict_DialogChoiceButton_\"].DialogButton:not(.Primary),\n.DialogBodyText button[class*=\"cloudconflict_DialogChoiceButton_\"].DialogButton.gpfocus:not(.Primary) {\n  background: transparent !important;\n  color: rgba(255, 255, 255, 0.6) !important;\n}\n.DialogBodyText button[class*=\"cloudconflict_DialogChoiceButton_\"][class*=\"cloudconflict_Active_\"].DialogButton:not(.Primary),\n.DialogBodyText button[class*=\"cloudconflict_DialogChoiceButton_\"].DialogButton.gpfocus:not(.Primary) {\n  color: #ffffff !important;\n}\n[class*=\"cloudconflict_DialogChoiceButton_\"] [class*=\"cloudconflict_Title_\"] { color: inherit !important; }\n[class*=\"cloudconflict_DialogChoiceButton_\"] [class*=\"cloudconflict_LastModified_\"] { color: rgba(255, 255, 255, 0.5) !important; }\n[class*=\"cloudconflict_DialogChoiceButton_\"] [class*=\"cloudconflict_RadioButton_\"] {\n  background: transparent !important;\n  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35) !important;\n}\n[class*=\"cloudconflict_DialogChoiceButton_\"][class*=\"cloudconflict_Active_\"] [class*=\"cloudconflict_RadioButton_\"] {\n  background: radial-gradient(circle, var(--obs-accent) 0 4px, transparent 4.5px) !important;\n  box-shadow: inset 0 0 0 2px var(--obs-accent) !important;\n}\n#quickaccess_content_999 :is(.vz-setting, .vr-title) {\n  min-height: 24px; \n  align-items: center;\n  scroll-margin-block: 6px;\n  background: transparent !important;\n  border-radius: 10px !important;\n}\n#quickaccess_content_999 :is(.vz-setting, .vr-title).gpfocus {\n  color: var(--obs-focus-fg) !important;\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: 2px !important;\n}\n#quickaccess_content_999 .vz-setting [class*=\"gamepaddialog_FieldDescription_\"] {\n  color: rgba(255,255,255,.65) !important;\n}\n._xfZ18oWU_Menu,\n._xfZ18oWU_NavigationColumn,\n._xfZ18oWU_NavigationBox {\n  background: var(--obs-bg) !important;\n  box-shadow: none !important;\n  backdrop-filter: none !important;\n}\n._xfZ18oWU_NavigationMenuItem,\n._xfZ18oWU_Item {\n  background: transparent !important;\n  border-radius: 10px !important;\n  box-shadow: none !important;\n}\n:is(._xfZ18oWU_NavigationMenuItem, ._xfZ18oWU_Item).gpfocus {\n  color: var(--obs-focus-fg) !important;\n  animation: none !important;\n  transform: none !important;\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: -2px !important;\n}\n._xfZ18oWU_ActiveDot { background: #ececec !important; }\n._xfZ18oWU_NavigationMenuItemSeparator,\n._xfZ18oWU_RunnningAppSeparator { background: rgba(255,255,255,.1) !important; }\n._xfZ18oWU_FooterBoxShadow { box-shadow: none !important; }\n._xfZ18oWU_NavigationBox ._xfZ18oWU_NavigationMenuItem {\n  width: calc(100% - 16px) !important;\n  margin-inline: 8px !important;\n  box-sizing: border-box !important;\n}\n._xfZ18oWU_AppColumn, ._xfZ18oWU_ScrollMask,\n.FlexGrowUniversalSearch[class*=\"header_InQuickAccess_\"] { background: #000 !important; }";
 
 const PALETTES = {
     Lima: { accent: "#b8f35a", rgb: [184, 243, 90], accent2: "#8fd63f", on: "#0b0f05" },
@@ -4722,10 +3718,9 @@ function LayoutSettings() {
                         }, children: t.layoutReset }) }) })] }));
 }
 
-const shelfDesc = (id) => id === "installed" ? t.installedDesc : id === "retro" ? t.retroDesc : id.startsWith("addon:") ? t.addonShelfDesc : t.collectionDesc;
+const shelfDesc = (id) => (id === "installed" ? t.installedDesc : t.collectionDesc);
 function SettingsPanel() {
     const s = useSettings();
-    useAddons(); // their shelves come and go
     // A setting that depends on another says why it is off instead of its usual line.
     const toggle = (key, label, description, blockedBy) => (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ToggleField, { label: label, description: description, checked: s[key], disabled: false, onChange: (v) => setSetting(key, v) }) }));
     const home = (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.PanelSection, { title: t.homeSection, children: toggle("aOpensPage", t.aOpensPageLabel, t.aOpensPageDesc) }), SP_JSX.jsx(DFL.PanelSection, { title: t.shelvesSection, children: availableShelves().map((shelf) => {
@@ -4742,9 +3737,6 @@ function SettingsPanel() {
         lastGroup = g;
         setGroup(g);
     };
-    const addons = allAddons().filter((a) => a.Settings);
-    const addon = group?.startsWith("addon:") ? addons.find((a) => `addon:${a.id}` === group) : undefined;
-    const AddonRows = addon?.Settings;
     const shelvesOn = availableShelves().filter((x) => s.shelves.includes(x.id)).length;
     const row = (g, label, summary) => (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.Field, { focusable: true, highlightOnFocus: true, onActivate: () => open(g), onClick: () => open(g), label: label, description: summary || undefined, bottomSeparator: "none", children: SP_JSX.jsx("span", { style: { opacity: 0.5 }, children: "\u203A" }) }) }, g));
     const hltbSummary = [s.hltbMain, s.hltbMainPlus, s.hltbComplete, s.hltbAllStyles].some(Boolean)
@@ -4755,7 +3747,7 @@ function SettingsPanel() {
     const PARENT = { hltb: "page", players: "page", layout: "page" };
     const back = () => open(group ? PARENT[group] ?? null : null);
     const pageMenu = (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.PanelSection, { title: t.boxItemsSection, children: [toggle("players", t.playersShowLabel, t.playersShowDesc), toggle("hltbShow", t.hltbShowLabel, t.hltbShowDesc), toggle("progressShow", t.progressLabel, t.progressDesc)] }), SP_JSX.jsxs(DFL.PanelSection, { title: t.groupBoxTitle, children: [row("hltb", t.hltbSection, hltbSummary), row("players", t.playersSection, s.players ? t.playersIconNames[s.playersIcon] : ""), row("layout", t.layoutSection, "")] })] }));
-    const body = group === "home" ? home : group === "look" ? look : group === "page" ? pageMenu : group === "layout" ? SP_JSX.jsx(LayoutSettings, {}) : group === "hltb" ? SP_JSX.jsx(HltbSettings, {}) : group === "players" ? SP_JSX.jsx(PlayersSettings, {}) : group === "addons" ? SP_JSX.jsx(AddonList, {}) : addon && AddonRows ? (SP_JSX.jsx(Guard, { name: `add-on ${addon.id}`, children: SP_JSX.jsx(AddonRows, {}) })) : null;
+    const body = group === "home" ? home : group === "look" ? look : group === "page" ? pageMenu : group === "layout" ? SP_JSX.jsx(LayoutSettings, {}) : group === "hltb" ? SP_JSX.jsx(HltbSettings, {}) : group === "players" ? SP_JSX.jsx(PlayersSettings, {}) : null;
     if (body)
         return (SP_JSX.jsxs(DFL.Focusable, { onCancelButton: back, children: [SP_JSX.jsx(DFL.PanelSection, { children: SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.Field, { focusable: true, highlightOnFocus: true, onActivate: back, onClick: back, label: `‹  ${group && PARENT[group] ? t.groupPage : t.settingsBack}`, bottomSeparator: "none" }) }) }), body] }));
     // Three groups and the version: nothing to scroll through, each row says how its group stands.
@@ -4763,27 +3755,6 @@ function SettingsPanel() {
 }
 // The group that was open stays open while Steam runs (coming back from a dialog, say).
 let lastGroup = null;
-// The add-ons there are, each with what it is for and one button: install it, or bring it up to
-// date. Decky does the installing and asks first; taking one away is done from Decky's own list.
-function AddonList() {
-    const { offers, failed } = useAddonList();
-    if (!offers.length)
-        return failed ? (SP_JSX.jsx(DFL.PanelSection, { title: t.addonsSection, children: SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ButtonItem, { layout: "below", description: t.addonsFailed, onClick: () => readAddonList(true), children: t.updateCheck }) }) })) : null;
-    return (SP_JSX.jsx(DFL.PanelSection, { title: t.addonsSection, children: offers.map((o) => (SP_JSX.jsx(AddonRow, { offer: o }, o.id))) }));
-}
-function AddonRow({ offer }) {
-    const [busy, setBusy] = SP_REACT.useState(false);
-    const [said, setSaid] = SP_REACT.useState(null);
-    const note = offer.tooNew ? t.addonTooNew : said ?? (offer.installed ? `${offer.about} ${t.addonInstalled(offer.installed)}` : offer.about);
-    return (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ButtonItem, { layout: "below", label: offer.name, description: note, disabled: busy || offer.tooNew, onClick: () => {
-                setBusy(true);
-                setSaid(null);
-                installAddon(offer).then((r) => {
-                    setSaid(r === "none" ? t.upToDate : r === "failed" ? t.updateFailed : null);
-                    setBusy(false);
-                });
-            }, children: offer.installed ? t.updateCheck : t.addonInstall }) }));
-}
 // The installed version and one button: update when there is something newer, otherwise look now.
 function UpdateRows() {
     const u = useUpdate();
@@ -4819,1014 +3790,6 @@ function ThemeSection() {
         };
     }, [s.theme, s.color, s.whiteText, s.menuRound, s.menuRadius, s.motion, s.textLarge]);
     return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.PanelSection, { title: t.themeSection, children: [SP_JSX.jsxs(DFL.PanelSectionRow, { children: [SP_JSX.jsx("span", { ref: probe, style: { display: "none" } }), SP_JSX.jsx(DFL.ToggleField, { label: t.themeOnLabel, description: t.themeOnDesc, checked: s.theme, onChange: (v) => setSetting("theme", v) })] }), s.theme && (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.DropdownItem, { label: t.colorLabel, description: t.colorDesc, rgOptions: COLORS.map((c) => ({ data: c, label: t.colorNames[c] })), selectedOption: s.color, onChange: (o) => setSetting("color", o.data) }) }), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ToggleField, { label: t.whiteTextLabel, description: t.whiteTextDesc, checked: s.whiteText, onChange: (v) => setSetting("whiteText", v) }) })] })), reached && (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.Field, { label: t.themeReached, description: reached, bottomSeparator: "none" }) }))] }), SP_JSX.jsxs(DFL.PanelSection, { title: t.textSection, children: [SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ToggleField, { label: t.motionLabel, description: t.motionDesc, checked: s.motion, onChange: (v) => setSetting("motion", v) }) }), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ToggleField, { label: t.textLargeLabel, description: t.textLargeDesc, checked: s.textLarge, onChange: (v) => setSetting("textLarge", v) }) })] })] }));
-}
-
-const tender = (method, ...args) => DeckyBackend.call("loader/call_plugin_method", "Tender", method, ...args);
-const cache = new Map();
-// After RomM fails to answer, no more reads through it for a while.
-// Games Tender has nothing for (or could not answer about): its own page is left as it is.
-const unavailable = new Set();
-const QUIET = 2 * 60 * 1000;
-let quietUntil = 0;
-const listeners = new Set();
-const changed = () => listeners.forEach((fn) => fn());
-const fresh = new Map();
-// The game's achievement list as Tender gave it, to work out the next ones again.
-const lists = new Map();
-function nextOf(list, got) {
-    // The ones most players have come first: they are the nearest.
-    return list
-        .filter((a) => !got.has(String(a.badge_id)))
-        .sort((a, b2) => (Number(b2.num_awarded) || 0) - (Number(a.num_awarded) || 0))
-        .slice(0, 3)
-        .map((a) => ({
-        title: String(a.title ?? ""),
-        badge: String(a.badge_url_lock ?? a.badge_url ?? ""),
-        awarded: Number(a.num_awarded) || 0,
-    }));
-}
-// Achievements straight from an add-on that has its own way to the source (RomM's add-on, with
-// its own key): never behind Tender's, which reads the same source and then keeps its reading.
-const fromAddon = (raId, refresh) => Promise.resolve(firstWith("progress")?.progress?.(raId, refresh) ?? null).catch(() => null);
-const toFresh = (p) => ({
-    ids: new Set(p.ids ?? []),
-    hardcoreIds: new Set(p.hardcore_ids ?? []),
-    earned: Number(p.earned) || 0,
-    hardcore: Number(p.hardcore) || 0,
-    total: Number(p.total) || 0,
-});
-function applyFresh(appid, retro) {
-    const f = fresh.get(appid);
-    if (!f)
-        return;
-    // Tender caught up (or got further): its figures are the newer ones from now on.
-    if (retro.earned > f.earned) {
-        fresh.delete(appid);
-        return;
-    }
-    retro.earned = f.earned;
-    retro.hardcore = f.hardcore;
-    if (f.total)
-        retro.total = f.total;
-    const list = lists.get(appid);
-    if (list)
-        retro.next = nextOf(list, f.ids);
-}
-async function load(appid) {
-    try {
-        const g = await tender("get_cached_game_detail", appid);
-        if (!g?.found || !g.rom_id) {
-            cache.set(appid, null);
-            unavailable.add(appid);
-            changed();
-            return;
-        }
-        unavailable.delete(appid);
-        const before = cache.get(appid);
-        const meta = g.metadata ?? {};
-        const sum = g.achievement_summary ?? {};
-        const status = String(g.save_sync_display?.status ?? "");
-        const date = Number(meta.first_release_date) || 0;
-        const retro = {
-            platform: String(g.platform_name ?? ""),
-            year: date ? String(new Date(date * 1000).getUTCFullYear()) : "",
-            genres: (Array.isArray(meta.genres) ? meta.genres : []).slice(0, 2).map(String),
-            rating: Number(meta.average_rating) || 0,
-            summary: String(meta.summary ?? ""),
-            save: !g.save_sync_enabled ? null : status === "synced" ? "synced" : /conflict/.test(status) ? "conflict" : null,
-            bios: g.bios_level === "ok" ? "ok" : g.bios_level ? "missing" : null,
-            earned: Number(sum.earned) || 0,
-            total: Number(sum.total) || 0,
-            hardcore: Number(sum.earned_hardcore) || 0,
-            // Read again after a game: what was shown stays until the new list is in.
-            next: before?.next ?? null,
-            raId: Number(g.ra_id) || 0,
-        };
-        applyFresh(appid, retro);
-        cache.set(appid, retro);
-        changed();
-        // The slower reads fill in afterwards: which achievements are left, and the BIOS when Tender
-        // had not looked yet. They go through RomM, one at a time and never while it is not answering
-        // (an on-demand RomM takes a while to wake up): Tender needs its own calls to get through,
-        // the play button's among them.
-        let progress = null;
-        let list = null;
-        let bios = null;
-        if (Date.now() >= quietUntil) {
-            if (g.ra_id)
-                progress = await tender("get_achievement_progress", g.rom_id).catch(() => null);
-            if (g.ra_id && !progress?.success) {
-                quietUntil = Date.now() + QUIET;
-                retro.retryAt = quietUntil;
-            }
-            else {
-                if (g.ra_id)
-                    list = await tender("get_achievements", g.rom_id).catch(() => null);
-                if (!g.bios_level)
-                    bios = await tender("get_bios_status", g.rom_id).catch(() => null);
-            }
-        }
-        else {
-            retro.retryAt = quietUntil;
-        }
-        // With Vistazo's own key, the figures come straight from RomM: Tender keeps its reading for an
-        // hour, and what Vistazo learnt after a game is gone once the plugin reloads.
-        // Asked again when not known yet: at Steam's start the backend may not have answered.
-        if (retro.raId && Date.now() >= quietUntil) {
-            const p = await fromAddon(retro.raId, false);
-            if (p?.ok)
-                fresh.set(appid, toFresh(p));
-        }
-        const b = bios?.bios_status;
-        if (b?.needs_bios)
-            retro.bios = b.bios_level === "ok" ? "ok" : "missing";
-        if (progress?.success) {
-            retro.earned = Number(progress.earned) || 0;
-            retro.total = Number(progress.total) || 0;
-            retro.hardcore = Number(progress.earned_hardcore) || 0;
-        }
-        if (Array.isArray(list?.achievements) && progress?.success) {
-            lists.set(appid, list.achievements);
-            const got = new Set((progress.earned_achievements ?? []).map((e) => String(e.id)));
-            retro.next = nextOf(list.achievements, got);
-        }
-        else if (retro.next === null) {
-            retro.next = [];
-        }
-        applyFresh(appid, retro);
-        changed();
-    }
-    catch {
-        // Tender missing or not ready: asked again in a while, not on every look.
-        unavailable.add(appid);
-        changed();
-        setTimeout(() => {
-            cache.delete(appid);
-            unavailable.delete(appid);
-        }, 10000);
-    }
-}
-const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-// Only RetroAchievements' own images are shown.
-const badgeUrl = (u) => (/^https:\/\/media\.retroachievements\.org\/[\w/.-]+$/.test(u) ? u : "");
-function ringSvg(share) {
-    const r = 24;
-    const c = 2 * Math.PI * r;
-    const fill = share > 0
-        ? `<circle cx="27" cy="27" r="${r}" class="vz-ring-fill" stroke-dasharray="${(c * Math.min(100, share)) / 100} ${c}" transform="rotate(-90 27 27)"/>`
-        : "";
-    return `<svg class="vz-ring" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="${r}" class="vz-ring-track"/>${fill}<text x="27" y="27" class="vz-ring-text" dominant-baseline="central" text-anchor="middle">${num(Math.floor(share))} %</text></svg>`;
-}
-function panelHtml(d, tabs) {
-    // Each of Tender's tabs opens from the piece of this panel that names it: the achievements, the
-    // description, the save and the BIOS. Where the game has nothing to show for one, a plain cell
-    // stands in so it can still be opened.
-    const cells = [];
-    if (d.platform)
-        cells.push([t.retroPlatform, esc(d.platform)]);
-    if (d.year)
-        cells.push([t.year, esc(d.year)]);
-    if (d.genres.length)
-        cells.push([t.genre, esc(d.genres.map(wordInSpanish).join(", "))]);
-    if (d.save || tabs.has("SAVES"))
-        cells.push([
-            t.retroSave,
-            d.save === "synced"
-                ? `<span class="vz-retro-ok">${t.retroSaveSynced}</span>`
-                : d.save === "conflict"
-                    ? `<span class="vz-retro-warn">${t.retroSaveConflict}</span>`
-                    : t.retroSee,
-            "SAVES",
-        ]);
-    if (d.bios || tabs.has("BIOS"))
-        cells.push([
-            t.retroBios,
-            d.bios === "ok"
-                ? `<span class="vz-retro-ok">${t.retroBiosOk}</span>`
-                : d.bios === "missing"
-                    ? `<span class="vz-retro-warn">${t.retroBiosMissing}</span>`
-                    : t.retroSee,
-            "BIOS",
-        ]);
-    if (d.total <= 0 && tabs.has("ACHIEVEMENTS"))
-        cells.push([t.retroTabAchievements, t.retroSee, "ACHIEVEMENTS"]);
-    if (!d.summary && tabs.has("GAME INFO"))
-        cells.push([t.retroTabInfo, t.retroSee, "GAME INFO"]);
-    if (d.rating > 0)
-        cells.push([t.retroRating, `${num(Math.round(d.rating))} %`]);
-    const facts = cells
-        .map(([l, v, tab]) => `<div class="vz-fact"${tab ? ` data-vz-tab="${tab}"` : ""}><span class="vz-fact-label">${l}</span><span class="vz-fact-value">${v}</span></div>`)
-        .join("");
-    let ach = "";
-    if (d.total > 0) {
-        const next = (d.next ?? [])
-            .map((a) => `<li class="vz-next-item">${badgeUrl(a.badge) ? `<img class="vz-icon" src="${badgeUrl(a.badge)}" alt="">` : `<span class="vz-icon"></span>`}<span class="vz-next-name">${esc(a.title)}</span><span class="vz-next-sub">${a.awarded > 0 ? t.retroPlayers(num(a.awarded)) : ""}</span></li>`)
-            .join("");
-        ach = `<div class="vz-ach vz-${medal(d.earned, d.total) ?? "none"}" data-vz-tab="ACHIEVEMENTS"><div class="vz-ach-head">${ringSvg((d.earned / d.total) * 100)}<div class="vz-ach-sum"><div class="vz-ach-count"><span class="vz-ach-n">${d.earned}</span><span class="vz-ach-of">/${d.total}</span></div><div class="vz-ach-label">${d.earned >= d.total ? t.platinum : t.achievements}${d.hardcore > 0 ? ` · ${t.retroHardcore(d.hardcore)}` : ""}</div></div></div>${next ? `<ul class="vz-next"><li class="vz-next-cap"><span>${t.upNext}</span><span>${t.retroHave}</span></li>${next}</ul>` : ""}</div>`;
-    }
-    return `<div class="vz-cols${ach ? "" : " vz-solo"}">${ach}<div class="vz-about"><div class="vz-facts">${facts}</div>${d.summary ? `<p class="vz-desc" data-vz-tab="GAME INFO">${esc(d.summary)}</p>` : ""}</div></div>`;
-}
-// Last session and play time, in the play row, in the interface language (Tender's own are English).
-function statsHtml(appid) {
-    const o = safe(() => appStore.GetAppOverviewByAppID(appid), null);
-    const last = Number(o?.rt_last_time_played) || 0;
-    const mins = Number(o?.minutes_playtime_forever) || 0;
-    let when = t.sessionNever;
-    if (last > 0) {
-        const day = (ms) => new Date(ms).setHours(0, 0, 0, 0);
-        const days = Math.round((day(Date.now()) - day(last * 1000)) / 86400000);
-        when =
-            days <= 0
-                ? t.sessionToday
-                : days === 1
-                    ? t.sessionYesterday
-                    : days < 30
-                        ? t.sessionDaysAgo(days)
-                        : new Date(last * 1000).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
-    }
-    const time = mins < 60 ? `${mins} min` : `${num(mins / 60, 1)} h`;
-    const cell = (l, v) => `<div class="vz-retro-stat"><span>${l}</span><b>${esc(v)}</b></div>`;
-    return cell(t.lastSession, when) + (mins > 0 ? cell(t.playtime, time) : "");
-}
-const css = () => `${pageCss()}
-.vz-retro-ok::before, .vz-retro-warn::before {
-  content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%;
-  background: currentColor; margin-right: 7px; vertical-align: 1px;
-}
-.vz-retro-ok { color: #7fe0a8; }
-.vz-retro-warn { color: var(--obs-warn, #ffb040); }
-.vz-retro { position: relative; }
-.vz-retro-stats { display: flex; gap: 22px; margin-left: 14px; white-space: nowrap; }
-.vz-retro-stat span { display: block; font-size: 13px; font-weight: 500; color: rgba(255, 255, 255, 0.5); }
-.vz-retro-stat b { display: block; margin-top: 3px; font-size: 16px; font-weight: 600; color: #f4f4f4; }
-/* From the first frame of a RomM game page, before the panel is there: Tender's own figures, tabs
-   and tab content never show, so its page is not seen for a moment and then replaced. */
-:root[data-vz-retro-on] .romm-info-items,
-:root[data-vz-retro-on] .romm-tab-content,
-:root[data-vz-retro-on] .romm-tab:not([data-vz-at]) { display: none !important; }
-:root[data-vz-retro-on] .romm-tab-bar {
-  height: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: visible !important;
-}
-.vz-seg b.off { opacity: 0.45; }
-/* Tender's tabs are the things you can press here, but not as a row of buttons: each one lies,
-   see-through, over the piece of the panel that names it (placed by the code below), so that
-   piece is what gets the ring and opens. */
-[data-vz-retro] .romm-tab-bar {
-  height: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important;
-  overflow: visible !important; background: transparent !important;
-}
-[data-vz-retro] button.romm-tab.romm-tab.DialogButton.DialogButton.DialogButton,
-[data-vz-retro] button.romm-tab.romm-tab.DialogButton.DialogButton.DialogButton.gpfocus,
-[data-vz-retro] button.romm-tab.romm-tab.DialogButton.DialogButton.DialogButton:hover {
-  background: transparent !important; color: transparent !important;
-}
-[data-vz-retro] .romm-tab.romm-tab {
-  position: fixed !important; margin: 0 !important; padding: 0 !important; min-width: 0 !important;
-  background: transparent !important; box-shadow: none !important; border-radius: 12px !important;
-  font-size: 0 !important; color: transparent !important; filter: none !important;
-  outline: 1.5px solid transparent; transition: outline-color calc(140ms * var(--obs-motion, 0)) ease-out;
-}
-[data-vz-retro] .romm-tab:not([data-vz-at]) { display: none !important; }
-[data-vz-retro] .romm-tab.gpfocus { outline-color: var(--obs-ring, #b8f35a) !important; }
-/* What a tab holds stays out of the page until it is opened; then it comes up over the page: a
-   black sheet with the rest dimmed, scrolling inside. Calm and flat: no boxes inside boxes, no
-   capitals, and every ring drawn inside its row so none can leave the sheet. */
-[data-vz-retro] .romm-tab-content { display: none !important; }
-[data-vz-retro][data-vz-sheet] .romm-tab-content {
-  display: block !important; position: fixed !important; z-index: 20;
-  margin: 0 !important; padding: 20px 26px 24px !important; box-sizing: border-box;
-  overflow-y: auto; border-radius: 18px; background: #000 !important;
-  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.78);
-  animation: vz-sheet calc(160ms * var(--obs-motion, 0)) cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-[data-vz-retro][data-vz-sheet] .romm-tab-content::-webkit-scrollbar { display: none; }
-[data-vz-retro][data-vz-sheet] .romm-tab-content::before {
-  content: attr(data-vz-title); display: block; position: sticky; top: -20px; z-index: 2;
-  margin: -20px -26px 8px; padding: 18px 26px 10px; background: #000;
-  font-size: 22px; font-weight: 700; letter-spacing: -0.2px; color: #f4f4f4;
-}
-[data-vz-sheet] .romm-tab-content * { text-transform: none !important; letter-spacing: 0 !important; }
-/* Flat, like the rest of the interface: everything of Tender's inside sits straight on the black,
-   with no grey boxes; what is selected gets the ring, nothing gets a fill. */
-[data-vz-sheet] .romm-tab-content *:not(img):not(.romm-cheevo-progress-bar):not(.romm-cheevo-progress-fill):not(.romm-status-dot) {
-  background-color: transparent !important; background-image: none !important;
-  border-color: transparent !important; box-shadow: none !important; filter: none !important;
-}
-[data-vz-sheet] .romm-tab-content { scroll-padding: 64px 0 20px; }
-/* Tender clips some of its boxes; the ring of what is inside must not be cut. */
-[data-vz-sheet] .romm-tab-content .romm-slot-panel, [data-vz-sheet] .romm-tab-content .romm-slot-body { overflow: visible !important; }
-[data-vz-sheet] .romm-tab-content .gpfocus {
-  outline: 1.5px solid var(--obs-ring, #b8f35a) !important; outline-offset: 2px !important;
-  border-radius: 12px !important;
-}
-[data-vz-sheet] .romm-tab-content .romm-cheevo-progress-bar { background: rgba(255, 255, 255, 0.12) !important; border-radius: 3px; }
-[data-vz-sheet] .romm-tab-content .romm-cheevo-progress-fill { background: var(--obs-reward, #f5cf5a) !important; border-radius: 3px; }
-/* Actions keep the theme's quiet button. */
-[data-vz-sheet] .romm-tab-content button.DialogButton.DialogButton:not(.romm-cheevo-row):not(.romm-panel-section):not(.romm-slot-header):not(:has(div)) {
-  background-color: rgba(255, 255, 255, 0.08) !important; border-radius: 12px !important; color: #f4f4f4 !important;
-}
-/* A whole block that takes the selection (the game's card, the BIOS list): the sheet is its frame. */
-[data-vz-sheet] .romm-tab-content .romm-panel-section.romm-panel-section.romm-panel-section.DialogButton.DialogButton,
-[data-vz-sheet] .romm-tab-content .romm-panel-section.romm-panel-section.romm-panel-section.DialogButton.DialogButton.gpfocus {
-  outline: 0 solid transparent !important; padding: 0 !important; text-align: left;
-}
-[data-vz-sheet] .romm-tab-content .romm-panel-section-title,
-[data-vz-sheet] .romm-tab-content .romm-cheevo-section-title {
-  font-size: 14px !important; font-weight: 600 !important; color: rgba(255, 255, 255, 0.55) !important;
-  margin: 16px 0 8px !important;
-}
-[data-vz-sheet] .romm-tab-content .romm-cheevo-row { margin-bottom: 8px !important; padding: 6px 8px !important; }
-[data-vz-sheet] .romm-tab-content .romm-panel-label { color: rgba(255, 255, 255, 0.5) !important; }
-[data-vz-sheet] .romm-tab-content .romm-panel-summary { color: rgba(255, 255, 255, 0.78) !important; line-height: 1.5 !important; }
-/* Achievements: X shows all, earned or pending; Y changes the order. What is chosen shows by the title. */
-[data-vz-sheet] .romm-tab-content[data-vz-filter="earned"] .romm-cheevo-row:not(.romm-cheevo-row-earned),
-[data-vz-sheet] .romm-tab-content[data-vz-filter="locked"] .romm-cheevo-row.romm-cheevo-row-earned,
-[data-vz-sheet] .romm-tab-content[data-vz-plain="0"] .romm-cheevo-section-title { display: none !important; }
-[data-vz-sheet] .romm-tab-content .romm-cheevo-summary { order: -3; }
-[data-vz-sheet] .romm-tab-content .romm-cheevo-progress-bar { order: -2; }
-/* The controls stay under the title while the list scrolls: the three views as tabs (the current
-   one white on grey, like every selector here) and the order's current value. */
-[data-vz-sheet] .romm-tab-content[data-vz-tools]::before { padding-bottom: 60px; }
-[data-vz-sheet] .romm-tab-content[data-vz-tools] { scroll-padding-top: 124px; }
-.vz-sheet-tools {
-  position: fixed; z-index: 2147483000; display: flex; align-items: center; justify-content: space-between;
-  font-size: 14px; pointer-events: none; font-family: "Motiva Sans", sans-serif;
-}
-.vz-sheet-tools > span { display: flex; align-items: center; gap: 10px; }
-.vz-sheet-tools i {
-  display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px;
-  border-radius: 50%; background: rgba(255, 255, 255, 0.85); color: #000;
-  font-style: normal; font-size: 12px; font-weight: 700;
-}
-.vz-seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 14px; background: rgba(255, 255, 255, 0.06); }
-.vz-seg b {
-  padding: 6px 14px; border-radius: 10px; font-weight: 600; color: rgba(255, 255, 255, 0.55);
-  transition: background-color calc(160ms * var(--obs-motion, 0)) ease-out, color calc(160ms * var(--obs-motion, 0)) ease-out;
-}
-.vz-seg b.on { background: rgba(255, 255, 255, 0.12); color: #fff; }
-.vz-seg em { margin-left: 6px; font-style: normal; font-weight: 500; font-variant-numeric: tabular-nums; opacity: 0.6; }
-.vz-sheet-tools .vz-order { font-weight: 600; color: #f4f4f4; }
-/* Achievement rows on one grid: badge, text, date, points, each column at the same place in
-   every row. One date (Tender repeats it for hardcore), with the hardcore mark beside it. */
-[data-vz-sheet] .romm-tab-content .romm-cheevo-row { align-items: center !important; gap: 14px !important; padding: 8px 10px !important; }
-[data-vz-sheet] .romm-tab-content .romm-cheevo-img-wrap,
-[data-vz-sheet] .romm-tab-content .romm-cheevo-row > img.romm-cheevo-badge-img { flex: none !important; width: 48px !important; height: 48px !important; }
-[data-vz-sheet] .romm-tab-content .romm-cheevo-badge-img { border-radius: 8px !important; display: block !important; }
-[data-vz-sheet] .romm-tab-content .romm-cheevo-details { flex: 1 1 0 !important; min-width: 0 !important; }
-[data-vz-sheet] .romm-tab-content .romm-cheevo-title { font-size: 15px !important; font-weight: 600 !important; line-height: 20px !important; color: #f4f4f4 !important; }
-[data-vz-sheet] .romm-tab-content .romm-cheevo-desc { font-size: 13px !important; line-height: 18px !important; color: rgba(255, 255, 255, 0.7) !important; }
-[data-vz-sheet] .romm-tab-content .romm-cheevo-rarity { font-size: 12px !important; line-height: 17px !important; color: rgba(255, 255, 255, 0.45) !important; }
-[data-vz-sheet] .romm-tab-content .romm-cheevo-dates {
-  flex: none !important; width: 122px !important; flex-direction: row !important; align-items: center !important;
-  justify-content: flex-end !important; gap: 8px !important;
-}
-[data-vz-sheet] .romm-tab-content .romm-cheevo-dates:has(.romm-cheevo-hc-badge) > .romm-cheevo-date { display: none !important; }
-[data-vz-sheet] .romm-tab-content .romm-cheevo-dates > span:not([class]) { gap: 8px !important; }
-[data-vz-sheet] .romm-tab-content .romm-cheevo-date { font-size: 12px !important; line-height: 17px !important; color: rgba(255, 255, 255, 0.55) !important; padding: 0 !important; white-space: nowrap; }
-[data-vz-sheet] .romm-tab-content .romm-cheevo-hc-badge {
-  font-size: 10px !important; font-weight: 700 !important; line-height: 16px !important; padding: 0 5px !important;
-  border-radius: 5px !important; color: var(--obs-reward, #f5cf5a) !important;
-  outline: 1px solid currentColor; outline-offset: -1px;
-}
-[data-vz-sheet] .romm-tab-content .romm-cheevo-points {
-  flex: none !important; width: 52px !important; text-align: right !important; padding: 0 !important;
-  font-size: 13px !important; font-weight: 600 !important; font-variant-numeric: tabular-nums;
-  color: var(--obs-reward, #f5cf5a) !important;
-}
-[data-vz-sheet] .romm-tab-content .romm-cheevo-points-locked { color: rgba(255, 255, 255, 0.55) !important; }
-/* Steam draws its own ring as a separate layer over the whole window, so it can run past the
-   sheet: off while a sheet is open (the rows inside draw theirs, see above). */
-:root[data-vz-sheet-open] [class*="1wPplsegQqCoe06wXPhzKT"] { display: none !important; }
-[data-vz-sheet] .romm-tab-content .romm-panel-section-title,
-[data-vz-sheet] .romm-tab-content .romm-cheevo-section-title {
-  font-size: 14px !important; font-weight: 600 !important; color: rgba(255, 255, 255, 0.55) !important;
-  border: 0 !important; margin: 14px 0 8px !important;
-}
-[data-vz-sheet] .romm-tab-content .romm-cheevo-row,
-[data-vz-sheet] .romm-tab-content .romm-slot-panel {
-  background: #121212 !important; border: 0 !important; border-radius: 12px !important; box-shadow: none !important;
-}
-[data-vz-sheet] .romm-tab-content .romm-cheevo-row { margin-bottom: 6px !important; }
-[data-vz-sheet] .romm-tab-content .romm-panel-label { color: rgba(255, 255, 255, 0.5) !important; }
-[data-vz-sheet] .romm-tab-content .romm-panel-summary { color: rgba(255, 255, 255, 0.78) !important; line-height: 1.5 !important; }
-@keyframes vz-sheet { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
-/* And moving back up to the play row brings the whole first screen back, not just the button. */
-[data-vz-retro] .romm-play-section-row button,
-[data-vz-retro] .romm-play-section-row .Focusable { scroll-margin-top: 100vh; }
-`;
-const STYLE = "vz-retro-style";
-const scrollClass = DFL.appDetailsClasses.ScrollContainer;
-// Tender's name for a tab (its text), kept aside the first time we see it.
-const tabName = (tab) => { var _a; return ((_a = tab.dataset).vzName ?? (_a.vzName = (tab.textContent ?? "").trim().toUpperCase())); };
-// Tender's tab names, in our words.
-const tabLabel = (name) => ({ "GAME INFO": t.retroTabInfo, ACHIEVEMENTS: t.retroTabAchievements, SAVES: t.retroTabSaves, BIOS: "BIOS" })[name.trim().toUpperCase()] ?? name.trim();
-const pageOfRetro = (doc) => doc.querySelector("[data-vz-retro]");
-const sheetOf = (doc) => doc.querySelector("[data-vz-retro] .romm-tab-content");
-function closeSheet(doc, refocus) {
-    const page = pageOfRetro(doc);
-    if (!page?.hasAttribute("data-vz-sheet"))
-        return;
-    page.removeAttribute("data-vz-sheet");
-    doc.documentElement.removeAttribute("data-vz-sheet-open");
-    inside = null;
-    sheetName = "";
-    unplace(sheetOf(doc));
-    applyAchievements(doc);
-    doc.querySelector(".romm-tab.romm-tab-active")?.focus();
-}
-// A press on one of the buttons: Tender switches to that tab as always; we show what it holds over
-// the page and move the selection into it (it may take a moment to load).
-function openSheet(doc, tab) {
-    const page = pageOfRetro(doc);
-    if (!page)
-        return;
-    const title = tab.dataset.vzLabel ?? tab.textContent ?? "";
-    sheetName = tabName(tab);
-    page.setAttribute("data-vz-sheet", "");
-    doc.documentElement.setAttribute("data-vz-sheet-open", "");
-    let tries = 0;
-    const enter = () => {
-        const sheet = sheetOf(doc);
-        if (!sheet || !page.hasAttribute("data-vz-sheet"))
-            return;
-        sheet.dataset.vzTitle = title;
-        place(sheet);
-        applyAchievements(doc);
-        sheet.scrollTop = 0;
-        // The first thing in it that really takes the selection (some wrappers do not).
-        const within = () => !!sheet.querySelector(".gpfocus") || sheet.contains(doc.activeElement);
-        for (const el of selectable(sheet).slice(0, 12)) {
-            el.focus();
-            if (within())
-                break;
-        }
-        if (!within() && ++tries < 12)
-            setTimeout(enter, 250);
-    };
-    setTimeout(enter, 60);
-}
-// The sheet fills the window less a margin, clear of the top bar and the button hints. An ancestor
-// of Tender's content is the frame "fixed" is measured from, so the numbers are worked out from
-// where the sheet actually lands.
-function place(sheet) {
-    const view = sheet.ownerDocument.defaultView;
-    if (!view)
-        return;
-    const [mx, top, bottom] = [40, 44, 48];
-    sheet.style.top = "0px";
-    sheet.style.left = "0px";
-    const at = sheet.getBoundingClientRect();
-    sheet.style.top = `${top - at.top}px`;
-    sheet.style.left = `${mx - at.left}px`;
-    sheet.style.width = `${view.innerWidth - 2 * mx}px`;
-    sheet.style.height = `${view.innerHeight - top - bottom}px`;
-}
-const unplace = (sheet) => sheet && ["top", "left", "width", "height"].forEach((k) => sheet.style.removeProperty(k));
-const FILTERS = ["all", "earned", "locked"];
-const ORDERS = ["game", "common", "rare", "points"];
-let filter = "all";
-let order = "game";
-let sheetName = ""; // Tender's name of the tab the open sheet shows
-const firstNumber = (el) => Number((el?.textContent ?? "").replace(/[^\d]/g, "")) || 0;
-const visibleRows = (sheet) => Array.from(sheet.querySelectorAll(".romm-cheevo-row"))
-    .filter((r) => r.offsetParent !== null)
-    .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
-function counts(rows) {
-    const earned = rows.filter((r) => r.classList.contains("romm-cheevo-row-earned")).length;
-    return { all: rows.length, earned, locked: rows.length - earned };
-}
-// What can take the selection in the sheet, as shown.
-const selectable = (sheet) => Array.from(sheet.querySelectorAll("button, .Focusable")).filter((el) => el.offsetParent !== null);
-// Selecting the first thing in the sheet must not push its top out of sight (the list scrolls a
-// selected row into place a moment later, more than once).
-function keepTop(sheet, el) {
-    for (const ms of [0, 120, 300, 500])
-        setTimeout(() => {
-            if (inside === el && selectable(sheet)[0] === el)
-                sheet.scrollTop = 0;
-        }, ms);
-}
-// Applies the choice to Tender's list without touching its nodes' order: the list is a column, so
-// each row only gets its place in it.
-// RomM's newer reading after a game, put over Tender's list (which keeps its older one for an
-// hour): the rows earned since are marked as Tender marks them, with their own badge, and the
-// summary and bar count them. Tender drawing the list again undoes it; this runs again then.
-const BADGE = /\/Badge\/(\d+)(_lock)?\.png/;
-function patchSheet(sheet, f) {
-    let any = false;
-    sheet.querySelectorAll(".romm-cheevo-row").forEach((row) => {
-        const img = row.querySelector("img.romm-cheevo-badge-img");
-        const m = img ? BADGE.exec(img.getAttribute("src") ?? "") : null;
-        if (!m || !f.ids.has(m[1]) || row.classList.contains("romm-cheevo-row-earned"))
-            return;
-        any = true;
-        row.classList.add("romm-cheevo-row-earned");
-        row.dataset.vzEarned = "";
-        if (m[2])
-            img.setAttribute("src", img.getAttribute("src").replace("_lock.png", ".png"));
-        img.style.removeProperty("filter");
-        if (f.hardcoreIds.has(m[1]))
-            img.classList.add("romm-cheevo-badge-img-hc");
-        row.querySelector(".romm-cheevo-points-locked")?.classList.remove("romm-cheevo-points-locked");
-    });
-    const summary = sheet.querySelector(".romm-cheevo-summary-text");
-    const text = inSpanish(`${f.earned} / ${f.total} Achievements`);
-    if (summary && f.total && summary.textContent !== text)
-        summary.textContent = text;
-    const fill = sheet.querySelector(".romm-cheevo-progress-fill");
-    const width = `${f.total ? (f.earned / f.total) * 100 : 0}%`;
-    if (fill && f.total && fill.style.width !== width)
-        fill.style.width = width;
-    return any || !!sheet.querySelector("[data-vz-earned]");
-}
-let shownApp = 0; // the game whose page is open
-function applyAchievements(doc) {
-    const sheet = sheetOf(doc);
-    const tools = doc.querySelector(".vz-sheet-tools");
-    const on = !!sheet && sheetName === "ACHIEVEMENTS" && !!pageOfRetro(doc)?.hasAttribute("data-vz-sheet");
-    if (!on || !sheet) {
-        tools?.remove();
-        sheet?.removeAttribute("data-vz-tools");
-        return;
-    }
-    const f = fresh.get(shownApp);
-    const patched = f ? patchSheet(sheet, f) : false;
-    const rows = Array.from(sheet.querySelectorAll(".romm-cheevo-row"));
-    // A view with nothing in it (no achievement earned yet, or all of them) is never shown: there
-    // would be nothing to select.
-    if (rows.length && !counts(rows)[filter])
-        filter = "all";
-    const key = `${filter}|${order}|${rows.length}|${patched ? counts(rows).earned : "-"}`;
-    if (sheet.dataset.vzApplied !== key) {
-        sheet.dataset.vzApplied = key;
-        sheet.dataset.vzFilter = filter;
-        // Rows marked here sit where Tender put them, among the pending ones: its headings would lie,
-        // so they go and the earned come first.
-        sheet.dataset.vzPlain = filter === "all" && order === "game" && !patched ? "1" : "0";
-        if (order === "game" && patched) {
-            rows.forEach((r, i) => (r.style.order = String(r.classList.contains("romm-cheevo-row-earned") ? i + 1 : rows.length + i + 1)));
-        }
-        else if (order === "game")
-            rows.forEach((r) => r.style.removeProperty("order"));
-        else {
-            const value = (r) => order === "points" ? -firstNumber(r.querySelector(".romm-cheevo-points")) : firstNumber(r.querySelector(".romm-cheevo-rarity")) * (order === "common" ? -1 : 1);
-            rows
-                .map((r, i) => [r, value(r), i])
-                .sort((a, b) => a[1] - b[1] || a[2] - b[2])
-                .forEach(([r], i) => (r.style.order = String(i + 1)));
-        }
-    }
-    let el = tools;
-    if (!el) {
-        el = doc.createElement("div");
-        el.className = "vz-sheet-tools";
-        doc.body.appendChild(el);
-    }
-    // The three views as tabs with how many each holds, so X is seen stepping along them; the order
-    // shows its current value by Y.
-    const count = counts(rows);
-    const views = FILTERS.map((f) => `<b class="${f === filter ? "on" : count[f] ? "" : "off"}">${t.retroFilter[f]}<em>${count[f]}</em></b>`).join("");
-    const html = `<span><i>X</i><span class="vz-seg">${views}</span></span><span><i>Y</i><span class="vz-order">${t.retroOrder[order]}</span></span>`;
-    if (!sheet.hasAttribute("data-vz-tools"))
-        sheet.setAttribute("data-vz-tools", "");
-    if (el.dataset.html !== html) {
-        el.dataset.html = html;
-        el.innerHTML = html;
-    }
-    const r = sheet.getBoundingClientRect();
-    el.style.top = `${Math.round(r.top + 62)}px`;
-    el.style.left = `${Math.round(r.left + 26)}px`;
-    el.style.width = `${Math.round(r.width - 52)}px`;
-}
-// The topmost piece of the panel that can be opened (the leftmost of a row).
-function firstPiece(doc) {
-    const all = Array.from(doc.querySelectorAll("[data-vz-retro] .romm-tab[data-vz-at]"));
-    return (all.sort((p, q) => {
-        const [a, b] = [p.getBoundingClientRect(), q.getBoundingClientRect()];
-        return Math.abs(a.top - b.top) > 20 ? a.top - b.top : a.left - b.left;
-    })[0] ?? null);
-}
-let last = null; // what had the selection before
-let inside = null; // the last thing selected inside the open sheet
-const handlers = new WeakMap();
-function listen(doc) {
-    if (handlers.has(doc))
-        return;
-    const onClick = (e) => {
-        const tab = e.target?.closest?.("[data-vz-retro] .romm-tab");
-        if (tab)
-            openSheet(doc, tab);
-    };
-    // B closes the sheet instead of doing what it does on the page.
-    const onCancel = (e) => {
-        if (!pageOfRetro(doc)?.hasAttribute("data-vz-sheet"))
-            return;
-        e.stopPropagation();
-        closeSheet(doc);
-    };
-    // The selection stays inside an open sheet (B is the way out): a move that would leave it, such
-    // as up from its first row, comes back to where it was.
-    const onFocus = (e) => {
-        const page = pageOfRetro(doc);
-        if (!page?.hasAttribute("data-vz-sheet"))
-            return;
-        const target = e.target;
-        if (!target)
-            return;
-        const sheet = sheetOf(doc);
-        if (sheet && sheet.contains(target)) {
-            inside = target;
-            keepTop(sheet, target);
-            return;
-        }
-        // Back to where it was, or to the first thing the sheet shows; with nothing to select the sheet closes.
-        const back = inside?.isConnected && inside.offsetParent !== null ? inside : sheet ? selectable(sheet)[0] : null;
-        if (back)
-            setTimeout(() => back.focus(), 0);
-        else
-            closeSheet(doc);
-    };
-    // Among the pieces of the panel the selection moves by where they are on screen, not by the
-    // order of Tender's tabs. With nothing in that direction the press goes on as usual (up reaches
-    // the play row).
-    const onDirection = (e) => {
-        const dir = Number(e.detail?.button);
-        if (pageOfRetro(doc)?.hasAttribute("data-vz-sheet")) {
-            // Inside the sheet Tender's rows move as they always do. A single block taller than the
-            // sheet (the BIOS list, a long description) has nowhere to move to, so up and down scroll it.
-            const sheet = sheetOf(doc);
-            // Achievements move through the rows as they are shown (filtered, reordered), not as Tender
-            // lists them.
-            const row = e.target?.closest?.(".romm-cheevo-row");
-            if (sheet && row && (dir === 9 || dir === 10)) {
-                e.stopPropagation();
-                const rows = visibleRows(sheet);
-                const next = rows[rows.indexOf(row) + (dir === 10 ? 1 : -1)];
-                if (next)
-                    setTimeout(() => {
-                        next.focus();
-                        next.scrollIntoView({ block: "nearest" });
-                    }, 0);
-                else if (dir === 9)
-                    sheet.scrollTo({ top: 0, behavior: "smooth" });
-                return;
-            }
-            const block = e.target?.closest?.(".romm-panel-section");
-            if (!sheet || !block || (dir !== 9 && dir !== 10) || block.offsetHeight <= sheet.clientHeight)
-                return;
-            const room = dir === 10 ? sheet.scrollHeight - sheet.clientHeight - sheet.scrollTop : sheet.scrollTop;
-            if (room <= 1)
-                return;
-            e.stopPropagation();
-            sheet.scrollBy({ top: (dir === 10 ? 1 : -1) * Math.round(sheet.clientHeight * 0.6), behavior: "smooth" });
-            return;
-        }
-        // Down from the play row goes straight to the first piece of the panel. Left to Steam it lands
-        // on whichever tab Tender has current (the description) and only then gets moved, which showed.
-        if (dir === 10 && e.target?.closest?.("[data-vz-retro] .romm-play-section-row")) {
-            const first = firstPiece(doc);
-            if (first) {
-                e.stopPropagation();
-                last = first;
-                setTimeout(() => first.focus(), 0);
-            }
-            return;
-        }
-        const from = e.target?.closest?.("[data-vz-retro] .romm-tab");
-        if (!from)
-            return;
-        const [dx, dy] = dir === 9 ? [0, -1] : dir === 10 ? [0, 1] : dir === 11 ? [-1, 0] : dir === 12 ? [1, 0] : [0, 0];
-        if (!dx && !dy)
-            return;
-        const a = from.getBoundingClientRect();
-        let best = null;
-        let bestScore = Infinity;
-        for (const tab of Array.from(doc.querySelectorAll("[data-vz-retro] .romm-tab[data-vz-at]"))) {
-            if (tab === from)
-                continue;
-            const b = tab.getBoundingClientRect();
-            // How far the other one starts beyond this one's edge in that direction, and how far aside.
-            const along = dx ? (dx > 0 ? b.left - a.right : a.left - b.right) : dy > 0 ? b.top - a.bottom : a.top - b.bottom;
-            if (along < -4)
-                continue;
-            const aside = dx
-                ? Math.max(0, Math.max(a.top, b.top) - Math.min(a.bottom, b.bottom))
-                : Math.max(0, Math.max(a.left, b.left) - Math.min(a.right, b.right));
-            // Between two equally near, the one that starts level with this one.
-            const level = dx ? Math.abs(b.top - a.top) : Math.abs(b.left - a.left);
-            const score = Math.max(0, along) + 3 * aside + level / 100;
-            if (score < bestScore) {
-                bestScore = score;
-                best = tab;
-            }
-        }
-        if (dy < 0 && best) {
-            // Something above only counts when it is right over this one; otherwise up leaves to the play row.
-            const b = best.getBoundingClientRect();
-            if (Math.max(a.left, b.left) >= Math.min(a.right, b.right))
-                best = null;
-        }
-        // Up with nothing above goes on to the play row; any other press stays among the pieces
-        // (Tender's own order of tabs means nothing here).
-        if (!best && dy < 0)
-            return;
-        e.stopPropagation();
-        const to = best;
-        if (to)
-            setTimeout(() => to.focus(), 0);
-    };
-    // Coming down from the play row lands on the topmost piece (the leftmost of a row), whatever tab
-    // Tender had current.
-    const onEnter = (e) => {
-        const target = e.target;
-        const to = target?.closest?.("[data-vz-retro] .romm-tab");
-        const fromEl = last;
-        last = target;
-        if (!to || fromEl?.closest?.(".romm-tab, .romm-tab-content") || pageOfRetro(doc)?.hasAttribute("data-vz-sheet"))
-            return;
-        const first = firstPiece(doc);
-        if (first && first !== to)
-            setTimeout(() => first.focus(), 0);
-    };
-    // X and Y in the achievements sheet: what to show, and the order.
-    const onButton = (e) => {
-        const button = Number(e.detail?.button);
-        if ((button !== 3 && button !== 4) || sheetName !== "ACHIEVEMENTS" || !pageOfRetro(doc)?.hasAttribute("data-vz-sheet"))
-            return;
-        e.stopPropagation();
-        const sheet = sheetOf(doc);
-        if (!sheet)
-            return;
-        if (button === 3) {
-            // The next view that has something in it.
-            const count = counts(Array.from(sheet.querySelectorAll(".romm-cheevo-row")));
-            let i = FILTERS.indexOf(filter);
-            do
-                i = (i + 1) % FILTERS.length;
-            while (!count[FILTERS[i]] && FILTERS[i] !== filter);
-            filter = FILTERS[i];
-        }
-        else
-            order = ORDERS[(ORDERS.indexOf(order) + 1) % ORDERS.length];
-        applyAchievements(doc);
-        const first = visibleRows(sheet)[0];
-        if (first)
-            setTimeout(() => first.focus(), 0);
-    };
-    const list = [
-        ["vgp_onbuttondown", onButton],
-        ["vgp_ondirection", onDirection],
-        ["focusin", onEnter],
-        ["click", onClick],
-        ["vgp_oncancel", onCancel],
-        ["focusin", onFocus],
-    ];
-    for (const [name, fn] of list)
-        doc.addEventListener(name, fn, true);
-    handlers.set(doc, list);
-}
-function unlisten(doc) {
-    for (const [name, fn] of handlers.get(doc) ?? [])
-        doc.removeEventListener(name, fn, true);
-    handlers.delete(doc);
-}
-const ON = "data-vz-retro-on";
-// Takes everything of ours off the page. `keep` leaves the style and the mark that hides Tender's
-// tabs from the first frame: the retro page is on, this just is not one (or not yet).
-function clear(doc, keep = false) {
-    if (!doc)
-        return;
-    doc.querySelectorAll(".vz-retro, .vz-retro-stats").forEach((n) => n.remove());
-    doc.querySelectorAll("[data-vz-retro]").forEach((n) => {
-        n.removeAttribute("data-vz-retro");
-        n.removeAttribute("data-vz-page");
-        n.removeAttribute("data-vz-sheet");
-    });
-    doc.documentElement.removeAttribute("data-vz-sheet-open");
-    doc.querySelector(".vz-sheet-tools")?.remove();
-    const sheet = doc.querySelector(".romm-tab-content");
-    if (sheet) {
-        for (const a of ["data-vz-filter", "data-vz-plain", "data-vz-applied", "data-vz-title", "data-vz-tools"])
-            sheet.removeAttribute(a);
-        sheet.querySelectorAll(".romm-cheevo-row").forEach((r) => r.style.removeProperty("order"));
-    }
-    sheetName = "";
-    restoreText();
-    doc.querySelectorAll("[data-vz-label]").forEach((n) => {
-        for (const a of ["data-vz-label", "data-vz-at", "data-vz-name"])
-            n.removeAttribute(a);
-        for (const k of ["left", "top", "width", "height"])
-            n.style.removeProperty(k);
-    });
-    unlisten(doc);
-    if (keep)
-        return;
-    doc.documentElement.removeAttribute(ON);
-    doc.getElementById(STYLE)?.remove();
-}
-// Looks at the page a few times a second: Tender draws its row when it is ready, and may draw it
-// again. Cheap when there is nothing to do (two lookups).
-function sync() {
-    const win = safe(() => SteamUIStore.WindowStore.GamepadUIMainWindowInstance, null);
-    const doc = win?.BrowserWindow?.document;
-    if (!doc)
-        return;
-    const m = /^\/library\/app\/(\d+)$/.exec(String(win?.m_history?.location?.pathname ?? ""));
-    const appid = m ? Number(m[1]) : 0;
-    const row = appid ? doc.querySelector(".romm-play-section-row") : null;
-    watch(doc);
-    if (!doc.getElementById(STYLE)) {
-        const style = doc.createElement("style");
-        style.id = STYLE;
-        style.textContent = css();
-        doc.head.appendChild(style);
-    }
-    const root = doc.documentElement;
-    if (!row || !row.parentElement) {
-        if (!root.hasAttribute(ON))
-            root.setAttribute(ON, "");
-        return clear(doc, true);
-    }
-    shownApp = appid;
-    if (!cache.has(appid)) {
-        cache.set(appid, null);
-        load(appid);
-    }
-    const data = cache.get(appid);
-    // Nothing from Tender for this game: its own page shows as it is.
-    root.toggleAttribute(ON, !!data || !unavailable.has(appid));
-    if (!data)
-        return clear(doc, true);
-    if (data.retryAt && Date.now() >= data.retryAt) {
-        data.retryAt = undefined;
-        load(appid);
-    }
-    let panel = row.parentElement.querySelector(":scope > .vz-retro");
-    if (panel && panel.dataset.app !== String(appid)) {
-        panel.remove();
-        panel = null;
-    }
-    if (!panel) {
-        panel = doc.createElement("div");
-        panel.className = "vz-root vz-retro";
-        panel.dataset.app = String(appid);
-        row.after(panel);
-    }
-    const tabs = Array.from(doc.querySelectorAll(".romm-tab"));
-    const html = panelHtml(data, new Set(tabs.map(tabName)));
-    if (panel.dataset.html !== html) {
-        panel.dataset.html = html;
-        panel.innerHTML = html;
-    }
-    let stats = row.querySelector(":scope .vz-retro-stats");
-    const info = row.querySelector(".romm-info-items");
-    if (!stats && info) {
-        stats = doc.createElement("div");
-        stats.className = "vz-retro-stats";
-        info.after(stats);
-    }
-    if (stats) {
-        const s = statsHtml(appid);
-        if (stats.dataset.html !== s) {
-            stats.dataset.html = s;
-            stats.innerHTML = s;
-        }
-    }
-    const page = scrollClass ? panel.closest(`.${scrollClass}`) : null;
-    if (page && !page.hasAttribute("data-vz-retro")) {
-        page.setAttribute("data-vz-retro", "");
-        page.setAttribute("data-vz-page", "");
-    }
-    listen(doc);
-    applyAchievements(doc);
-    keepTranslated(row);
-    keepTranslated(doc.querySelector(".romm-tab-content"));
-    fitPanel(panel, false);
-    // Each of Tender's tabs goes over the piece of the panel that opens it, a little wider than it
-    // so the ring has air, and never past the edge of the window.
-    const view = doc.defaultView;
-    for (const tab of tabs) {
-        const name = tabName(tab);
-        const label = tabLabel(name);
-        if (tab.dataset.vzLabel !== label)
-            tab.dataset.vzLabel = label;
-        const target = panel.querySelector(`[data-vz-tab="${name}"]`);
-        const r = target?.getBoundingClientRect();
-        if (!r || !view || r.width <= 0 || r.height <= 0) {
-            tab.removeAttribute("data-vz-at");
-            continue;
-        }
-        const pad = 7;
-        const x = Math.max(6, r.left - pad);
-        const y = r.top - pad;
-        const w = Math.min(view.innerWidth - 6, r.right + pad) - x;
-        const h = r.height + 2 * pad;
-        const at = `${Math.round(x)},${Math.round(y)},${Math.round(w)},${Math.round(h)}`;
-        // Worked out from where the button actually lands (see place() below) and checked each time:
-        // the page scrolling or Tender redrawing the bar moves it.
-        const now = tab.getBoundingClientRect();
-        if (tab.dataset.vzAt === at && Math.abs(now.left - x) < 1 && Math.abs(now.top - y) < 1)
-            continue;
-        tab.dataset.vzAt = at;
-        tab.style.setProperty("left", "0px", "important");
-        tab.style.setProperty("top", "0px", "important");
-        tab.style.setProperty("width", `${w}px`, "important");
-        tab.style.setProperty("height", `${h}px`, "important");
-        const zero = tab.getBoundingClientRect();
-        tab.style.setProperty("left", `${x - zero.left}px`, "important");
-        tab.style.setProperty("top", `${y - zero.top}px`, "important");
-    }
-}
-// The page is also looked at the moment Tender's row appears, not only on the next tick.
-let watched = null;
-let observer = null;
-let soon = false;
-let tickNow = () => { };
-function watch(doc) {
-    if (watched === doc)
-        return;
-    observer?.disconnect();
-    watched = doc;
-    const view = doc.defaultView;
-    if (!view)
-        return;
-    observer = new view.MutationObserver(() => {
-        if (soon || !doc.querySelector(".romm-play-section-row") || doc.querySelector(".vz-retro"))
-            return;
-        soon = true;
-        view.requestAnimationFrame(() => {
-            soon = false;
-            tickNow();
-        });
-    });
-    observer.observe(doc.body, { childList: true, subtree: true });
-}
-// After a retro game: RomM reads its achievements again (with Vistazo's own key) and the page
-// shows them; without the key, what Tender has is read again a little later and a while later
-// (Tender reads RomM again when the game ends, and RomM 5.5 reads RetroAchievements by itself
-// after a game).
-const pending = new Map();
-function afterGame(appid) {
-    const data = cache.get(appid);
-    if (!data || isUnloaded())
-        return;
-    pending.get(appid)?.forEach(clearTimeout);
-    const again = () => {
-        if (!isUnloaded() && cache.has(appid))
-            load(appid);
-    };
-    pending.set(appid, [setTimeout(again, 20 * 1000), setTimeout(again, 3 * 60 * 1000)]);
-    if (!data.raId)
-        return;
-    fromAddon(data.raId, true)
-        .then((p) => {
-        if (isUnloaded() || !p?.ok)
-            return;
-        // The add-on's figures are never behind Tender's (Tender reads the same source, then keeps them).
-        fresh.set(appid, toFresh(p));
-        const now = cache.get(appid);
-        if (now)
-            applyFresh(appid, now);
-        changed();
-    })
-        .catch((e) => console.warn("[Vistazo] achievements after a game", e));
-}
-function watchGames() {
-    const reg = safe(() => SteamClient.GameSessions.RegisterForAppLifetimeNotifications((u) => {
-        if (u && u.bRunning === false && cache.get(Number(u.unAppID)))
-            afterGame(Number(u.unAppID));
-    }), null);
-    return () => {
-        safe(() => reg?.unregister(), undefined);
-        pending.forEach((ts) => ts.forEach(clearTimeout));
-        pending.clear();
-    };
-}
-function watchRetroPages() {
-    const tick = () => {
-        if (isUnloaded())
-            return;
-        try {
-            sync();
-        }
-        catch (e) {
-            console.warn("[Vistazo] retro page", e);
-        }
-    };
-    listeners.add(tick);
-    tickNow = tick;
-    const timer = setInterval(tick, 400);
-    const stopGames = watchGames();
-    return () => {
-        clearInterval(timer);
-        stopGames();
-        listeners.delete(tick);
-        observer?.disconnect();
-        observer = null;
-        watched = null;
-        tickNow = () => { };
-        clear(safe(() => SteamUIStore.WindowStore.GamepadUIMainWindowInstance.BrowserWindow.document, undefined));
-    };
 }
 
 // Calm menu sounds. Every UI sound in Steam goes through one player that fetches "/sounds/<name>.wav";
@@ -6089,6 +4052,25 @@ function hookSounds(isOn) {
     };
 }
 
+// A Steam update can rename something our screens read while rendering. Without this, the error
+// reaches Steam's own boundary and the whole home or game page is replaced by an error screen;
+// with it, only our part goes away and `fallback` (Steam's own content, or nothing) shows instead.
+class Guard extends SP_REACT.Component {
+    constructor() {
+        super(...arguments);
+        this.state = { failed: false };
+    }
+    static getDerivedStateFromError() {
+        return { failed: true };
+    }
+    componentDidCatch(error) {
+        console.error(`[Vistazo] ${this.props.name}`, error);
+    }
+    render() {
+        return this.state.failed ? (this.props.fallback ?? null) : this.props.children;
+    }
+}
+
 const ROUTE = "/library/app/:appid";
 const HOME = "/library/home";
 // Steam store games only: shortcuts (Tender/RomM and other non-Steam apps) keep their own page untouched.
@@ -6220,34 +4202,9 @@ const isTabsHost = (x) => x?.props?.fnOnCancelFromTabHeader !== undefined && x?.
 const isBody = (x) => x?.props?.onGameInfoToggle !== undefined &&
     x?.props?.setSections &&
     x?.props?.overview;
-// A game that is an add-on's own entry in Steam (a RomM game, say) gets the same first screen,
-// with what the add-on hands over. Any non-Steam entry may be one: what is put on its page looks
-// it up and stays out of the way when it is not.
-const isOwnGame = (overview) => !!overview && safe(() => !!overview.BIsShortcut?.(), false);
-// The add-on whose page this entry gets.
-const shownOwner = (appid) => ownerOf(appid);
-// Steam's play row: [play button, last session and play time, controller and settings buttons].
-// What add-ons offer to do with the game goes right after the play button, inside the row.
-const isPlayStats = (x) => x?.props?.statusPanelType !== undefined && x?.props?.overview;
-function afterPlayBar(props, out) {
-    if (!isSteamGame(props?.overview))
-        return out;
-    const row = DFL.findInReactTree(out, (x) => Array.isArray(x?.props?.children) && x.props.children.some(isPlayStats));
-    if (!row) {
-        // The row is drawn a component or two deeper (same props); follow them.
-        for (const inner of findAll(out, isBody))
-            wrapType(inner, "play-bar", afterPlayBar);
-        return out;
-    }
-    const kids = row.props.children;
-    if (!kids.some((c) => c?.key === "vistazo-acts"))
-        kids.splice(kids.findIndex(isPlayStats), 0, SP_REACT.createElement(RowSwitch, { key: "vistazo-acts", appid: props.overview.appid }));
-    return out;
-}
 function afterBody(props, out) {
     const overview = props?.overview;
-    const own = isOwnGame(overview);
-    if (!own && !isSteamGame(overview))
+    if (!isSteamGame(overview))
         return out;
     const list = DFL.findInReactTree(out, (x) => Array.isArray(x?.props?.children) &&
         x.props.children.some((c) => c && DFL.findInReactTree(c, isTabsHost)));
@@ -6258,22 +4215,18 @@ function afterBody(props, out) {
         return out;
     }
     const children = list.props.children;
-    if (!own)
-        for (const c of children)
-            if (isBody(c))
-                wrapType(c, "play-bar", afterPlayBar);
     const idx = children.findIndex((c) => c && DFL.findInReactTree(c, isTabsHost));
     // Keep the original tabs in the same boundary as the replacement. If the panel
     // cannot render, the player can still navigate Steam's own page.
     if (idx >= 0 && children[idx]?.key !== "vistazo-tabs") {
         children[idx] = SP_REACT.createElement(TabsSwitch, {
-            key: "vistazo-tabs", own, appid: overview.appid, sticky: !!props.bStickyHeader,
+            key: "vistazo-tabs", appid: overview.appid, sticky: !!props.bStickyHeader,
         }, children[idx]);
     }
     return out;
 }
 function afterDetails(props, out) {
-    if (!isSteamGame(props?.overview) && !isOwnGame(props?.overview))
+    if (!isSteamGame(props?.overview))
         return out;
     for (const body of findAll(out, isBody))
         wrapType(body, "body", afterBody);
@@ -6315,20 +4268,6 @@ const isHomeFrame = (x) => x?.props?.headerVisibility !== undefined && x?.props?
 function HomeSwitch({ steam }) {
     return SP_REACT.createElement(Guard, { name: "home", fallback: steam }, SP_REACT.createElement(Home));
 }
-function TabsSwitch({ own, appid, sticky, children }) {
-    useAddons();
-    const addon = own ? shownOwner(appid) : null;
-    if (own && !addon)
-        return children;
-    if (sticky)
-        return null;
-    return SP_REACT.createElement(Guard, {
-        name: addon ? "add-on page" : "page", key: JSON.stringify([appid, addon?.id]), fallback: children,
-    }, addon ? SP_REACT.createElement(AddonPage, { appid, addon }) : SP_REACT.createElement(Panel, { appid }));
-}
-function RowSwitch({ appid }) {
-    return SP_REACT.createElement(Guard, { name: "play row", key: appid }, SP_REACT.createElement(RowActions, { appid }));
-}
 function afterHome(_, out) {
     const frame = DFL.findInReactTree(out, isHomeFrame);
     if (!frame)
@@ -6339,6 +4278,11 @@ function afterHome(_, out) {
             children: SP_REACT.createElement(HomeSwitch, { steam: frame.props.children }),
         };
     return out;
+}
+function TabsSwitch({ appid, sticky, children }) {
+    if (sticky)
+        return null;
+    return SP_REACT.createElement(Guard, { name: "page", key: appid, fallback: children }, SP_REACT.createElement(Panel, { appid }));
 }
 function patchHome() {
     return routerHook.addPatch(HOME, (props) => {
@@ -6382,11 +4326,8 @@ var index = definePlugin(() => {
     const homePatch = patchHome();
     const removeSounds = installSounds(() => true);
     const stopTheme = watchTheme();
-    const stopWatching = watchGames$1();
+    const stopWatching = watchGames();
     const stopUpdates = watchUpdates();
-    const stopRetro = watchRetroPages();
-    const closeAddons = openAddons();
-    const stopOwn = watchAddonGames((appid) => !!ownerOf(appid));
     const stopHeader = watchHeader();
     const content = SP_JSX.jsx(SettingsPanel, {});
     return {
@@ -6400,11 +4341,8 @@ var index = definePlugin(() => {
             removeSounds();
             stopWatching();
             stopUpdates();
-            stopRetro();
-            stopOwn();
             stopHeader();
             stopTheme();
-            closeAddons();
             routerHook.removePatch(ROUTE, patch);
             routerHook.removePatch(HOME, homePatch);
             handOverPage(content);

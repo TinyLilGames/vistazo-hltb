@@ -1,9 +1,6 @@
 import { t } from "./i18n";
 import { ButtonItem, DropdownItem, Field, Focusable, PanelSection, PanelSectionRow, SliderField, ToggleField } from "@decky/ui";
 import { useEffect, useRef, useState } from "react";
-import { OfferState, installAddon, readAddonList, useAddonList } from "./addonList";
-import { allAddons, useAddons } from "./addons";
-import { Guard } from "./Guard";
 import { KEYBOARD_RADII } from "./extras";
 import { AVATARS, CAPSULES, Settings, setSetting, useSettings } from "./settings";
 import { availableShelves } from "./home/data";
@@ -17,12 +14,10 @@ import { COLORS } from "./settings";
 // happens when the switch is on; a setting that depends on another says what it needs.
 type Flag = { [K in keyof Settings]: Settings[K] extends boolean ? K : never }[keyof Settings];
 
-const shelfDesc = (id: string) =>
-  id === "installed" ? t.installedDesc : id === "retro" ? t.retroDesc : id.startsWith("addon:") ? t.addonShelfDesc : t.collectionDesc;
+const shelfDesc = (id: string) => (id === "installed" ? t.installedDesc : t.collectionDesc);
 
 export function SettingsPanel() {
   const s = useSettings();
-  useAddons(); // their shelves come and go
   // A setting that depends on another says why it is off instead of its usual line.
   const toggle = (key: Flag, label: string, description: string, blockedBy?: string) => (
     <PanelSectionRow>
@@ -133,9 +128,6 @@ export function SettingsPanel() {
     lastGroup = g;
     setGroup(g);
   };
-  const addons = allAddons().filter((a) => a.Settings);
-  const addon = group?.startsWith("addon:") ? addons.find((a) => `addon:${a.id}` === group) : undefined;
-  const AddonRows = addon?.Settings;
   const shelvesOn = availableShelves().filter((x) => s.shelves.includes(x.id)).length;
   const row = (g: string, label: string, summary: string) => (
     <PanelSectionRow key={g}>
@@ -174,11 +166,7 @@ export function SettingsPanel() {
     </>
   );
   const body =
-    group === "home" ? home : group === "look" ? look : group === "page" ? pageMenu : group === "layout" ? <LayoutSettings /> : group === "hltb" ? <HltbSettings /> : group === "players" ? <PlayersSettings /> : group === "addons" ? <AddonList /> : addon && AddonRows ? (
-      <Guard name={`add-on ${addon.id}`}>
-        <AddonRows />
-      </Guard>
-    ) : null;
+    group === "home" ? home : group === "look" ? look : group === "page" ? pageMenu : group === "layout" ? <LayoutSettings /> : group === "hltb" ? <HltbSettings /> : group === "players" ? <PlayersSettings /> : null;
   if (body)
     return (
       <Focusable onCancelButton={back}>
@@ -207,54 +195,6 @@ export function SettingsPanel() {
 
 // The group that was open stays open while Steam runs (coming back from a dialog, say).
 let lastGroup: string | null = null;
-
-// The add-ons there are, each with what it is for and one button: install it, or bring it up to
-// date. Decky does the installing and asks first; taking one away is done from Decky's own list.
-function AddonList() {
-  const { offers, failed } = useAddonList();
-  if (!offers.length)
-    return failed ? (
-      <PanelSection title={t.addonsSection}>
-        <PanelSectionRow>
-          <ButtonItem layout="below" description={t.addonsFailed} onClick={() => readAddonList(true)}>
-            {t.updateCheck}
-          </ButtonItem>
-        </PanelSectionRow>
-      </PanelSection>
-    ) : null;
-  return (
-    <PanelSection title={t.addonsSection}>
-      {offers.map((o) => (
-        <AddonRow key={o.id} offer={o} />
-      ))}
-    </PanelSection>
-  );
-}
-function AddonRow({ offer }: { offer: OfferState }) {
-  const [busy, setBusy] = useState(false);
-  const [said, setSaid] = useState<string | null>(null);
-  const note = offer.tooNew ? t.addonTooNew : said ?? (offer.installed ? `${offer.about} ${t.addonInstalled(offer.installed)}` : offer.about);
-  return (
-    <PanelSectionRow>
-      <ButtonItem
-        layout="below"
-        label={offer.name}
-        description={note}
-        disabled={busy || offer.tooNew}
-        onClick={() => {
-          setBusy(true);
-          setSaid(null);
-          installAddon(offer).then((r) => {
-            setSaid(r === "none" ? t.upToDate : r === "failed" ? t.updateFailed : null);
-            setBusy(false);
-          });
-        }}
-      >
-        {offer.installed ? t.updateCheck : t.addonInstall}
-      </ButtonItem>
-    </PanelSectionRow>
-  );
-}
 
 // The installed version and one button: update when there is something newer, otherwise look now.
 function UpdateRows() {

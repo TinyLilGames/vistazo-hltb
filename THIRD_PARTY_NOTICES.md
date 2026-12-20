@@ -59,7 +59,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 ## Obsidiana (color theme styles)
-By m4rz3r0 (the Vistazo author), the CSS Loader theme Obsidiana, updated to the version shipped with Vistazo 0.21.4. Its stylesheet is included in `tools/obsidiana-shared.css`;
+By m4rz3r0 (the Vistazo author), the CSS Loader theme Obsidiana, updated to the version shipped with Vistazo 0.21.5 (Obsidiana 1.31). Its stylesheet is included in `tools/obsidiana-shared.css`;
 `tools/gen-obsidiana.py` rewrites its class names so they survive Steam updates and produces `src/obsidiana.ts`. It can be turned off in settings.
 
 ## Round Main Menu and QAM (rounded menus)

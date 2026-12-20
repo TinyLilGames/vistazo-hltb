@@ -450,15 +450,6 @@ ${page} ${c(ps.CloudStatusRow)}${busyCloud ? `:not(:has(${busyCloud}))` : ""} {
 .vz-progress-bar > div { height: 100%; border-radius: 3px; background: var(--obs-accent, #b8f35a); }
 .vz-progress-dot { position: absolute; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.5); }
 .vz-progress-text { font-size: 11px; text-transform: uppercase; color: var(--vz-muted); }
-.vz-trend { display: flex; flex-direction: column; gap: 3px; }
-.vz-trend svg { width: 100%; height: 56px; display: block; overflow: visible; }
-.vz-trend-cap {
-  display: flex;
-  justify-content: space-between;
-  font-size: 10px;
-  text-transform: uppercase;
-  color: var(--vz-muted);
-}
 .vz-players-badge.gpfocus { outline: 2px solid var(--obs-ring, #b8f35a); outline-offset: 2px; }
 `;
   return cached;

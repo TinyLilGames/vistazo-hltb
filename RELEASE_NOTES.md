@@ -1,8 +1,12 @@
 ## What's new
 
-### Game page
-- The "From your Steam library" line and the family sharing "preferred copy" option are now hidden, so the achievements move up and the Up next achievement fits on screen
-- The achievements side is a little tighter: the Up next achievement sits closer to the Most recent one
+### Cleanup
+- Removed the old retro and add-on code that nothing used any more, and the leftover player-graph and ProtonDB code
+- The plugin is about 28% smaller and does less work in the background
+- Removed unused text and styles
 
-### Achievements (from 0.28)
-- Shows your most recent achievement with its colored badge, then one up-next achievement with the same info
+### Obsidiana
+- Updated to Obsidiana 1.31 (Vistazo 0.21.5): keeps the path visible when you open a submenu, with readable text
+
+### Includes
+- Most recent and up-next achievements, the progress bar with milestone dots, per-item toggles for the game page box, and hidden library/preferred-copy lines

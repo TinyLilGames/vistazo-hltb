@@ -6,15 +6,12 @@ import {
   findInReactTree,
 } from "@decky/ui";
 import { createElement, useEffect, useRef } from "react";
-import { Panel, RowActions } from "./Panel";
+import { Panel } from "./Panel";
 import { watchHeader } from "./header";
-import { AddonPage, watchAddonGames } from "./AddonPage";
-import { Addon, openAddons, ownerOf, useAddons } from "./addons";
 import { Home } from "./home/Home";
 import { SettingsPanel } from "./SettingsPanel";
 import { registerDoc, watchTheme } from "./palette";
 import { watchGames } from "./data";
-import { watchRetroPages } from "./retro";
 import { watchUpdates } from "./update";
 import { installSounds } from "./sounds";
 import { Guard } from "./Guard";
@@ -157,37 +154,9 @@ const isBody = (x: any) =>
   x?.props?.setSections &&
   x?.props?.overview;
 
-// A game that is an add-on's own entry in Steam (a RomM game, say) gets the same first screen,
-// with what the add-on hands over. Any non-Steam entry may be one: what is put on its page looks
-// it up and stays out of the way when it is not.
-const isOwnGame = (overview: any) => !!overview && safe(() => !!overview.BIsShortcut?.(), false);
-// The add-on whose page this entry gets.
-const shownOwner = (appid: number): Addon | null => ownerOf(appid);
-
-// Steam's play row: [play button, last session and play time, controller and settings buttons].
-// What add-ons offer to do with the game goes right after the play button, inside the row.
-const isPlayStats = (x: any) => x?.props?.statusPanelType !== undefined && x?.props?.overview;
-function afterPlayBar(props: any, out: any) {
-  if (!isSteamGame(props?.overview)) return out;
-  const row = findInReactTree(
-    out,
-    (x: any) => Array.isArray(x?.props?.children) && x.props.children.some(isPlayStats),
-  );
-  if (!row) {
-    // The row is drawn a component or two deeper (same props); follow them.
-    for (const inner of findAll(out, isBody)) wrapType(inner, "play-bar", afterPlayBar);
-    return out;
-  }
-  const kids: any[] = row.props.children;
-  if (!kids.some((c: any) => c?.key === "vistazo-acts"))
-    kids.splice(kids.findIndex(isPlayStats), 0, createElement(RowSwitch, { key: "vistazo-acts", appid: props.overview.appid }));
-  return out;
-}
-
 function afterBody(props: any, out: any) {
   const overview = props?.overview;
-  const own = isOwnGame(overview);
-  if (!own && !isSteamGame(overview)) return out;
+  if (!isSteamGame(overview)) return out;
   const list = findInReactTree(
     out,
     (x: any) =>
@@ -201,7 +170,6 @@ function afterBody(props: any, out: any) {
     return out;
   }
   const children: any[] = list.props.children;
-  if (!own) for (const c of children) if (isBody(c)) wrapType(c, "play-bar", afterPlayBar);
   const idx = children.findIndex(
     (c: any) => c && findInReactTree(c, isTabsHost),
   );
@@ -209,14 +177,14 @@ function afterBody(props: any, out: any) {
   // cannot render, the player can still navigate Steam's own page.
   if (idx >= 0 && children[idx]?.key !== "vistazo-tabs") {
     children[idx] = createElement(TabsSwitch, {
-      key: "vistazo-tabs", own, appid: overview.appid, sticky: !!props.bStickyHeader,
+      key: "vistazo-tabs", appid: overview.appid, sticky: !!props.bStickyHeader,
     }, children[idx]);
   }
   return out;
 }
 
 function afterDetails(props: any, out: any) {
-  if (!isSteamGame(props?.overview) && !isOwnGame(props?.overview)) return out;
+  if (!isSteamGame(props?.overview)) return out;
   for (const body of findAll(out, isBody)) wrapType(body, "body", afterBody);
   return out;
 }
@@ -266,20 +234,6 @@ const isHomeFrame = (x: any) =>
 function HomeSwitch({ steam }: { steam: any }) {
   return createElement(Guard, { name: "home", fallback: steam }, createElement(Home));
 }
-function TabsSwitch({ own, appid, sticky, children }: {
-  own: boolean; appid: number; sticky: boolean; children?: any;
-}) {
-  useAddons();
-  const addon = own ? shownOwner(appid) : null;
-  if (own && !addon) return children;
-  if (sticky) return null;
-  return createElement(Guard, {
-    name: addon ? "add-on page" : "page", key: JSON.stringify([appid, addon?.id]), fallback: children,
-  }, addon ? createElement(AddonPage, { appid, addon }) : createElement(Panel, { appid }));
-}
-function RowSwitch({ appid }: { appid: number }) {
-  return createElement(Guard, { name: "play row", key: appid }, createElement(RowActions, { appid }));
-}
 function afterHome(_: any, out: any) {
   const frame = findInReactTree(out, isHomeFrame);
   if (!frame) missed("home");
@@ -290,6 +244,11 @@ function afterHome(_: any, out: any) {
     };
   return out;
 }
+function TabsSwitch({ appid, sticky, children }: { appid: number; sticky: boolean; children?: any }) {
+  if (sticky) return null;
+  return createElement(Guard, { name: "page", key: appid, fallback: children }, createElement(Panel, { appid }));
+}
+
 
 function patchHome() {
   return routerHook.addPatch(HOME, (props: any) => {
@@ -350,9 +309,6 @@ export default definePlugin(() => {
   const stopTheme = watchTheme();
   const stopWatching = watchGames();
   const stopUpdates = watchUpdates();
-  const stopRetro = watchRetroPages();
-  const closeAddons = openAddons();
-  const stopOwn = watchAddonGames((appid) => !!ownerOf(appid));
   const stopHeader = watchHeader();
   const content = <SettingsPanel />;
   return {
@@ -366,11 +322,8 @@ export default definePlugin(() => {
       removeSounds();
       stopWatching();
       stopUpdates();
-      stopRetro();
-      stopOwn();
       stopHeader();
       stopTheme();
-      closeAddons();
       routerHook.removePatch(ROUTE, patch);
       routerHook.removePatch(HOME, homePatch);
       handOverPage(content);

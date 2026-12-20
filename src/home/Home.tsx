@@ -27,7 +27,6 @@ import {
 } from "./data";
 import { homeCss } from "./styles";
 import { topButton, topSearch } from "../topBar";
-import { useAddons } from "../addons";
 import { CAPSULE_H, useSettings } from "../settings";
 import { AchievementCount, DAY, Medal, loadCount, medal, runningAppIds, savedCount } from "../data";
 import { PlatinumIcon } from "../gem";
@@ -339,8 +338,6 @@ function Hero({ game }: { game: Game | null }) {
 function useAchievements(game: Game | null): AchievementCount | null {
   const id = game?.appid ?? 0;
   const [count, setCount] = useState<AchievementCount | null>(() => (id ? savedCount(id) : null));
-  // An add-on that registers late (after boot, or after an update) owns its games' counts: ask again then.
-  const addonsRound = useAddons();
   useEffect(() => {
     const saved = id ? savedCount(id) : null;
     setCount(saved);
@@ -353,7 +350,7 @@ function useAchievements(game: Game | null): AchievementCount | null {
       live = false;
       clearTimeout(timer);
     };
-  }, [id, addonsRound]);
+  }, [id]);
   return count;
 }
 
@@ -541,13 +538,6 @@ const Cover = memo(
           lazy
           fallback={<span className="vh-art vh-noart">{game.name}</span>}
         />
-        {/* Vistazo's own entry of a game Tender also has: the same cover, told apart by the eye. */}
-        {game.own && (
-          <svg className="vh-own" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M2 12c2.6-4.4 6-6.6 10-6.6s7.4 2.2 10 6.6c-2.6 4.4-6 6.6-10 6.6S4.6 16.4 2 12z" />
-            <circle cx="12" cy="12" r="3.2" />
-          </svg>
-        )}
       </Focusable>
     );
   },
@@ -555,7 +545,6 @@ const Cover = memo(
     a.game.appid === b.game.appid &&
     a.game.name === b.game.name &&
     a.game.steam === b.game.steam &&
-    a.game.own === b.game.own &&
     a.first === b.first &&
     a.running === b.running &&
     a.aOpensPage === b.aOpensPage &&
@@ -563,8 +552,6 @@ const Cover = memo(
 );
 
 export function Home() {
-  // Add-ons bring shelves and games too: read again when they say something changed.
-  const addonsRound = useAddons();
   const shelves = activeShelves(useSettings().shelves);
   const [shelf, setShelf] = useState<ShelfId>(() =>
     shelves.some((s) => s.id === lastShelf) ? lastShelf : shelves[0].id,
@@ -573,8 +560,7 @@ export function Home() {
   const titleRef = useRef<HTMLDivElement>(null);
   // Which way the last L1/R1 went: the new shelf slides in from that side.
   const [slide, setSlide] = useState<"" | "vh-from-left" | "vh-from-right">("");
-  // Tender builds its retro collections a few seconds after boot, and games get installed or removed
-  // while the home stays open: re-read the shelf when it changes, when it comes back into view, and
+  // Games get installed or removed while the home stays open: re-read the shelf when it changes, when it comes back into view, and
   // twice more shortly after if it came up empty.
   useEffect(() => {
     const reload = () => {
@@ -587,7 +573,6 @@ export function Home() {
       reload().length === 0
         ? [setTimeout(reload, 3000), setTimeout(reload, 10000)]
         : [];
-    void addonsRound;
     const doc = titleRef.current?.ownerDocument ?? document;
     const onVisible = () => !doc.hidden && reload();
     doc.addEventListener("visibilitychange", onVisible);
@@ -595,7 +580,7 @@ export function Home() {
       timers.forEach(clearTimeout);
       doc.removeEventListener("visibilitychange", onVisible);
     };
-  }, [shelf, addonsRound]);
+  }, [shelf]);
   // The cover a shelf opens on: the one it was left on. Worked out when the shelf is read, not on
   // every move, so moving doesn't hand the "start here" mark from cover to cover.
   const startAt = useMemo(
@@ -818,7 +803,7 @@ export function Home() {
         ))}
         {games.length === 0 && (
           <div className="vh-empty">
-            {shelf === "retro" ? t.noRetroGames : shelf === "installed" ? t.noInstalledGames : t.emptyShelf}
+            {shelf === "installed" ? t.noInstalledGames : t.emptyShelf}
           </div>
         )}
         <Focusable

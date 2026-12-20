@@ -1,6 +1,5 @@
 import { safe } from "../safe";
 import { locale, t } from "../i18n";
-import { allAddons } from "../addons";
 declare const collectionStore: any;
 declare const appStore: any;
 declare const friendStore: any;
@@ -10,14 +9,13 @@ declare const LocalizationManager: any;
 export interface Game {
   appid: number;
   name: string;
-  steam: boolean; // false: RomM game handled by Tender
-  own?: boolean; // a RomM game Vistazo looks after itself (its own entry in Steam)
+  steam: boolean; // false: a non-Steam shortcut
   platform: string | null;
   minutes: number;
   lastPlayed: number; // unix seconds, 0 = never
 }
 
-// A shelf is "installed", "retro" (Tender's RomM collections together) or one of the user's Steam
+// A shelf is "installed" or one of the user's Steam
 // collections, by its id. The settings say which ones show, in this order.
 export type ShelfId = string;
 export interface Shelf {
@@ -25,38 +23,14 @@ export interface Shelf {
   label: string;
 }
 
-// The games add-ons keep as their own entries in Steam (RomM games, say).
-const ownGames = (): number[] =>
-  allAddons().flatMap((a) => {
-    try {
-      return a.shelf?.() ?? [];
-    } catch {
-      return [];
-    }
-  });
-
-// Add-ons' own shelves, each under an id that cannot be taken for a Steam collection's.
-const addonShelves = (): { id: string; label: string; apps: number[] }[] =>
-  allAddons().flatMap((a) => {
-    try {
-      return (a.shelves?.() ?? [])
-        .filter((s) => s && /^[a-z0-9-]{2,32}$/.test(String(s.id)) && typeof s.label === "string" && Array.isArray(s.apps))
-        .map((s) => ({ id: `addon:${a.id}:${s.id}`, label: s.label.slice(0, 30), apps: s.apps.map(Number).filter((n) => n > 0) }));
-    } catch {
-      return [];
-    }
-  });
-
 const isRomm = (c: any) => /^RomM:/.test(String(c?.displayName ?? ""));
 
 // Read from this Deck's own Steam collections every time, so each person sees theirs.
 export function availableShelves(): Shelf[] {
   const collections: any[] = safe(() => collectionStore.userCollections, []);
   const out: Shelf[] = [{ id: "installed", label: t.installed }];
-  // "Retro" only where there are RomM games: Tender's, or the ones an add-on looks after.
   // Favourites and collections the user made (or a tool such as Steam ROM Manager made for them);
   // Steam's built-in ones (installed, soundtracks, uncategorised…) and Tender's RomM ones are left out.
-  // Shelves add-ons bring (cloud games, say), while they have something on them.
   for (const c of collections) {
     const id = String(c?.id ?? "");
     if ((id === "favorite" || /^(uc|srm)-/.test(id)) && !isRomm(c))
@@ -107,37 +81,8 @@ function readShelf(id: ShelfId): Game[] {
         .map((o: any) => toGame(o, true))
         .sort(byRecent);
     }
-    if (id.startsWith("addon:")) {
-      const shelf = addonShelves().find((s) => s.id === id);
-      return (shelf?.apps ?? [])
-        .map((appid) => overview(appid))
-        .filter(Boolean)
-        .map((o: any) => toGame(o, false))
-        .sort(byRecent);
-    }
-    if (id !== "retro") {
-      const c = (collectionStore.userCollections ?? []).find((x: any) => x.id === id);
-      return (c?.allApps ?? []).map((o: any) => toGame(o, isSteamApp(o))).sort(byRecent);
-    }
-    // Tender keeps one collection per console, named "RomM: <console> (<device>)".
-    const seen = new Set<number>();
-    const games: Game[] = [];
-    for (const c of collectionStore.userCollections ?? []) {
-      const m = /^RomM:\s*(.+?)(?:\s*\([^)]*\))?$/.exec(
-        String(c.displayName ?? ""),
-      );
-      if (!m) continue;
-      for (const o of c.allApps ?? []) {
-        if (seen.has(o.appid)) continue;
-        seen.add(o.appid);
-        games.push(toGame(o, false, m[1]));
-      }
-    }
-    for (const appid of ownGames()) {
-      const o = overview(appid);
-      if (o && !seen.has(appid)) games.push({ ...toGame(o, false), own: true });
-    }
-    return games.sort(byRecent);
+    const c = (collectionStore.userCollections ?? []).find((x: any) => x.id === id);
+    return (c?.allApps ?? []).map((o: any) => toGame(o, isSteamApp(o))).sort(byRecent);
   } catch {
     return [];
   }

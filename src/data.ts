@@ -1,8 +1,6 @@
 import { safe } from "./safe";
 import { t } from "./i18n";
-import { fetchNoCors } from "@decky/api";
 import { isUnloaded } from "./lifecycle";
-import { ownerOf } from "./addons";
 
 declare const appStore: any;
 declare const appDetailsStore: any;
@@ -120,48 +118,10 @@ export function medal(achieved: number, total: number): Medal | null {
   return share < 1 / 3 ? "bronze" : share < 2 / 3 ? "silver" : "gold";
 }
 
-// Non-Steam shortcuts (Tender's RomM games among them) have the high bit of their app id set.
-export const isShortcut = (appid: number) => appid >= 0x80000000;
-
-// RetroAchievements of a RomM game, through Tender: it knows which RomM game a shortcut is, and RomM
-// keeps the player's progress once their RetroAchievements username is in their RomM profile.
-declare const DeckyBackend: any;
-const tender = (method: string, ...args: unknown[]): Promise<any> =>
-  DeckyBackend.call("loader/call_plugin_method", "Tender", method, ...args);
-let retroPauseUntil = 0;
-const RETRO_PAUSE = 2 * 60 * 1000;
-const TENDER_PAUSE = 10 * 60 * 1000;
-async function loadRetroCount(appid: number, refresh = false): Promise<void> {
-  // An add-on's own entry: the add-on knows its game (Tender may not even be installed).
-  const owner = ownerOf(appid);
-  if (owner?.count) {
-    const c = await Promise.resolve(owner.count(appid, refresh)).catch(() => null);
-    if (c) saveCount(appid, Number(c.achieved) || 0, Number(c.total) || 0);
-    return;
-  }
-  if (Date.now() < retroPauseUntil) return;
-  try {
-    const game = await tender("get_cached_game_detail", appid);
-    if (!game?.rom_id) return;
-    const p = await tender("get_achievement_progress", game.rom_id);
-    if (p?.success) saveCount(appid, Number(p.earned) || 0, Number(p.total) || 0);
-    // RomM didn't answer. An on-demand RomM still waking up answers 503, which Tender also reports
-    // as "no RetroAchievements username", so no failure is final: pause, then ask again.
-    else retroPauseUntil = Date.now() + RETRO_PAUSE;
-  } catch {
-    // Tender isn't installed, or hasn't loaded yet (after boot it may start after Vistazo): ask
-    // again later instead of giving up for the session.
-    retroPauseUntil = Date.now() + TENDER_PAUSE;
-  }
-}
-
-// Refreshes the saved count of any game: Steam's own achievements, or RetroAchievements for RomM.
+// Refreshes the saved count of a game's Steam achievements.
 export function loadCount(appid: number, refresh = false): Promise<unknown> {
-  return isShortcut(appid) ? loadRetroCount(appid, refresh) : loadAchievements(appid);
-}
-// A count a game page has just read: the home shows the same figure.
-export function noteCount(appid: number, achieved: number, total: number) {
-  saveCount(appid, achieved, total);
+  void refresh;
+  return loadAchievements(appid);
 }
 
 export function cachedAchievements(appid: number) {
@@ -253,35 +213,6 @@ async function readAchievements(appid: number): Promise<AchievementSummary | nul
   }
 }
 
-const TIERS = ["platinum", "gold", "silver", "bronze", "borked", "pending", "native"] as const;
-export type ProtonTier = (typeof TIERS)[number];
-const protonCache = new Map<number, ProtonTier | null>();
-
-export function cachedProton(appid: number) {
-  return protonCache.get(appid);
-}
-
-export async function loadProton(appid: number): Promise<ProtonTier | null> {
-  try {
-    const r = await fetchNoCors(
-      `https://www.protondb.com/api/v1/reports/summaries/${appid}.json`,
-      { method: "GET" },
-    );
-    if (!r.ok) {
-      // 404: ProtonDB has no reports for this game. Anything else (busy, down) is worth asking
-      // again the next time the page opens.
-      if (r.status === 404) protonCache.set(appid, null);
-      return null;
-    }
-    const j = await r.json();
-    const tier = (TIERS as readonly unknown[]).includes(j?.tier) ? (j.tier as ProtonTier) : null;
-    protonCache.set(appid, tier);
-    return tier;
-  } catch {
-    return null;
-  }
-}
-
 // A game just started. Steam's own Play button moves Steam's window to its empty "game running"
 // page; a game started by a plugin (Tender's Play button, Vistazo's home) relies on Steam making that
 // move by itself, and sometimes it never does. Steam's window then stays on the game's page, hidden
@@ -318,8 +249,7 @@ export function watchGames(): () => void {
           return;
         }
         achCache.delete(n.unAppID);
-        // RomM reads RetroAchievements again after the session, which takes a little longer.
-        setTimeout(() => loadCount(n.unAppID, true), isShortcut(n.unAppID) ? 20000 : 5000);
+        setTimeout(() => loadCount(n.unAppID, true), 5000);
       }),
     null as any,
   );
