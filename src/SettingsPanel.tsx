@@ -320,6 +320,14 @@ function ThemeSection() {
           </PanelSectionRow>
           <PanelSectionRow>
             <ToggleField
+              label={t.whiteTextLabel}
+              description={t.whiteTextDesc}
+              checked={s.whiteText}
+              onChange={(v) => setSetting("whiteText", v)}
+            />
+          </PanelSectionRow>
+          <PanelSectionRow>
+            <ToggleField
               label={t.textLargeLabel}
               description={t.textLargeDesc}
               checked={s.textLarge}

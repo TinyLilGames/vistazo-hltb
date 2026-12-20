@@ -36,6 +36,15 @@ export function extrasCss(s: Settings): string {
     .trim();
 }
 
+// White text by default in the menus and settings. Steam's own text there is a pale blue that
+// disappears on the black theme. At the lowest priority, so Obsidiana's deliberate greys and its dark
+// text on the accent-filled buttons (`.Primary`) still win.
+export const WHITE_TEXT = `
+:where([class*="quickaccessmenu_"] *, [class*="mainmenu_"] *, [class*="gamepadcontextmenu_"] *, [class*="gamepaddialog_"] *, [class*="gamepadtabbedpage_"] *, [class*="gamepadpagedsettings_"] *):not(.Primary):not(.Primary *):not(a) {
+  color: var(--obs-text, #ffffff) !important;
+}
+`;
+
 // A safety net for the focus highlight in the menus. Obsidiana paints the focused row dark and its
 // text white; some of its rules name Steam classes that are only a hash, and after a Steam update
 // those stop matching while the text rules still do, which leaves white text on Steam's white

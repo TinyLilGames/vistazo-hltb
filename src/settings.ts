@@ -15,6 +15,7 @@ export interface Settings {
   hideVolume: boolean; // hide the volume label
   keyboardRound: boolean; // rounded on-screen keyboard keys
   keyboardRadius: number; // px, one of KEYBOARD_RADII
+  whiteText: boolean; // white text in menus and settings
   textLarge: boolean; // bigger text in the theme
   theme: boolean; // the black + accent colour theme
   color: string; // the accent: one of COLORS
@@ -52,7 +53,7 @@ export const AVATARS = ["round", "rounded", "steam"] as const;
 export type Avatar = (typeof AVATARS)[number];
 
 const KEY = "vistazo:settings";
-const DEFAULTS: Settings = { aOpensPage: false, shelves: ["installed", "retro"], avatar: "round", capsule: "large", menuRound: true, menuRadius: 27, textLarge: false, cleanLaunch: true, hideVolume: true, keyboardRound: true, keyboardRadius: 10, theme: true, color: "Lima", motion: true,
+const DEFAULTS: Settings = { aOpensPage: false, shelves: ["installed", "retro"], avatar: "round", capsule: "large", menuRound: true, menuRadius: 27, whiteText: true, textLarge: false, cleanLaunch: true, hideVolume: true, keyboardRound: true, keyboardRadius: 10, theme: true, color: "Lima", motion: true,
   hltbMain: true, hltbMainPlus: true, hltbComplete: true, hltbAllStyles: true, hltbDetails: true,
   hltbCustom: false, hltbTextShadow: false, hltbTextScale: 100, hltbOffset: 0,
   players: true, playersIcon: "dot", playersAnimate: true, playersSize: 1, playersHideOnline: false, playersOffset: 50,

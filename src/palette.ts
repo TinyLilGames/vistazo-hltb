@@ -2,7 +2,7 @@ import { callable } from "@decky/api";
 import { quickAccessMenuClasses } from "@decky/ui";
 import { safe } from "./safe";
 import { OBSIDIANA_CSS } from "./obsidiana";
-import { FOCUS_FALLBACK, extrasCss } from "./extras";
+import { FOCUS_FALLBACK, WHITE_TEXT, extrasCss } from "./extras";
 import { COLORS, Settings, onSettings, settings } from "./settings";
 
 // The colour theme: true black and one vivid colour, with no stylesheet and no class names.
@@ -47,7 +47,7 @@ function roundCss(px: number): string {
 export function themeVars(s: Settings = settings()): Record<string, string> {
   const vars = colourVars(s);
   const css = [
-    s.theme ? OBSIDIANA_CSS + FOCUS_FALLBACK : "",
+    s.theme ? OBSIDIANA_CSS + (s.whiteText ? WHITE_TEXT : "") + FOCUS_FALLBACK : "",
     s.menuRound && s.menuRadius > 0 ? roundCss(s.menuRadius) : "",
     extrasCss(s),
   ]

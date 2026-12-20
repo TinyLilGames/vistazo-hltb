@@ -210,6 +210,8 @@ const es = {
     keyboardRoundLabel: "Teclado con esquinas redondeadas",
     keyboardRoundDesc: "Redondea las teclas del teclado en pantalla.",
     keyboardRadiusLabel: "Radio de las teclas",
+    whiteTextLabel: "Texto blanco",
+    whiteTextDesc: "Texto blanco en los menús y ajustes, en lugar del azul pálido de Steam.",
     textLargeLabel: "Texto grande",
     textLargeDesc: "Un paso más grande para leer con la consola lejos.",
     menuRoundLabel: "Esquinas redondeadas en los menús",
@@ -435,6 +437,8 @@ const en = {
     keyboardRoundLabel: "Rounded keyboard",
     keyboardRoundDesc: "Rounds the keys of the on-screen keyboard.",
     keyboardRadiusLabel: "Key corner radius",
+    whiteTextLabel: "White text",
+    whiteTextDesc: "White text in menus and settings, in place of Steam's pale blue.",
     textLargeLabel: "Large text",
     textLargeDesc: "One step bigger, for reading with the console at a distance.",
     menuRoundLabel: "Rounded menu corners",
@@ -1528,7 +1532,7 @@ const CAPSULES = ["normal", "large", "xl"];
 const CAPSULE_H = { normal: 150, large: 210, xl: 260 };
 const AVATARS = ["round", "rounded", "steam"];
 const KEY$2 = "vistazo:settings";
-const DEFAULTS = { aOpensPage: false, shelves: ["installed", "retro"], avatar: "round", capsule: "large", menuRound: true, menuRadius: 27, textLarge: false, cleanLaunch: true, hideVolume: true, keyboardRound: true, keyboardRadius: 10, theme: true, color: "Lima", motion: true,
+const DEFAULTS = { aOpensPage: false, shelves: ["installed", "retro"], avatar: "round", capsule: "large", menuRound: true, menuRadius: 27, whiteText: true, textLarge: false, cleanLaunch: true, hideVolume: true, keyboardRound: true, keyboardRadius: 10, theme: true, color: "Lima", motion: true,
     hltbMain: true, hltbMainPlus: true, hltbComplete: true, hltbAllStyles: true, hltbDetails: true,
     hltbCustom: false, hltbTextShadow: false, hltbTextScale: 100, hltbOffset: 0,
     players: true, playersIcon: "dot", playersAnimate: true, playersSize: 1, playersHideOnline: false, playersOffset: 50,
@@ -4359,6 +4363,14 @@ function extrasCss(s) {
         .join("")
         .trim();
 }
+// White text by default in the menus and settings. Steam's own text there is a pale blue that
+// disappears on the black theme. At the lowest priority, so Obsidiana's deliberate greys and its dark
+// text on the accent-filled buttons (`.Primary`) still win.
+const WHITE_TEXT = `
+:where([class*="quickaccessmenu_"] *, [class*="mainmenu_"] *, [class*="gamepadcontextmenu_"] *, [class*="gamepaddialog_"] *, [class*="gamepadtabbedpage_"] *, [class*="gamepadpagedsettings_"] *):not(.Primary):not(.Primary *):not(a) {
+  color: var(--obs-text, #ffffff) !important;
+}
+`;
 // A safety net for the focus highlight in the menus. Obsidiana paints the focused row dark and its
 // text white; some of its rules name Steam classes that are only a hash, and after a Steam update
 // those stop matching while the text rules still do, which leaves white text on Steam's white
@@ -4402,7 +4414,7 @@ function roundCss(px) {
 function themeVars(s = settings()) {
     const vars = colourVars(s);
     const css = [
-        s.theme ? OBSIDIANA_CSS + FOCUS_FALLBACK : "",
+        s.theme ? OBSIDIANA_CSS + (s.whiteText ? WHITE_TEXT : "") + FOCUS_FALLBACK : "",
         s.menuRound && s.menuRadius > 0 ? roundCss(s.menuRadius) : "",
         extrasCss(s),
     ]
@@ -4652,7 +4664,7 @@ function ThemeSection() {
             window.clearTimeout(again);
         };
     }, [s.theme, s.color, s.motion]);
-    return (SP_JSX.jsxs(DFL.PanelSection, { title: t.themeSection, children: [SP_JSX.jsxs(DFL.PanelSectionRow, { children: [SP_JSX.jsx("span", { ref: probe, style: { display: "none" } }), SP_JSX.jsx(DFL.ToggleField, { label: t.themeLabel, description: t.themeDesc, checked: s.theme, onChange: (v) => setSetting("theme", v) })] }), s.theme && (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.DropdownItem, { label: t.colorLabel, description: t.colorDesc, rgOptions: COLORS.map((c) => ({ data: c, label: t.colorNames[c] })), selectedOption: s.color, onChange: (o) => setSetting("color", o.data) }) }), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ToggleField, { label: t.motionLabel, description: t.motionDesc, checked: s.motion, onChange: (v) => setSetting("motion", v) }) }), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ToggleField, { label: t.textLargeLabel, description: t.textLargeDesc, checked: s.textLarge, onChange: (v) => setSetting("textLarge", v) }) }), reached && (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.Field, { label: t.themeReached, description: reached, bottomSeparator: "none" }) }))] }))] }));
+    return (SP_JSX.jsxs(DFL.PanelSection, { title: t.themeSection, children: [SP_JSX.jsxs(DFL.PanelSectionRow, { children: [SP_JSX.jsx("span", { ref: probe, style: { display: "none" } }), SP_JSX.jsx(DFL.ToggleField, { label: t.themeLabel, description: t.themeDesc, checked: s.theme, onChange: (v) => setSetting("theme", v) })] }), s.theme && (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.DropdownItem, { label: t.colorLabel, description: t.colorDesc, rgOptions: COLORS.map((c) => ({ data: c, label: t.colorNames[c] })), selectedOption: s.color, onChange: (o) => setSetting("color", o.data) }) }), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ToggleField, { label: t.motionLabel, description: t.motionDesc, checked: s.motion, onChange: (v) => setSetting("motion", v) }) }), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ToggleField, { label: t.whiteTextLabel, description: t.whiteTextDesc, checked: s.whiteText, onChange: (v) => setSetting("whiteText", v) }) }), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ToggleField, { label: t.textLargeLabel, description: t.textLargeDesc, checked: s.textLarge, onChange: (v) => setSetting("textLarge", v) }) }), reached && (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.Field, { label: t.themeReached, description: reached, bottomSeparator: "none" }) }))] }))] }));
 }
 
 const tender = (method, ...args) => DeckyBackend.call("loader/call_plugin_method", "Tender", method, ...args);
