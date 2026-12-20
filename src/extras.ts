@@ -36,26 +36,13 @@ export function extrasCss(s: Settings): string {
     .trim();
 }
 
-// White text by default in the menus and settings. Steam's own text there is a pale blue that
-// disappears on the black theme. At the lowest priority, so Obsidiana's deliberate greys and its dark
-// text on the accent-filled buttons (`.Primary`) still win.
-export const WHITE_TEXT = `
-:where([class*="quickaccessmenu_"] *, [class*="mainmenu_"] *, [class*="gamepadcontextmenu_"] *, [class*="gamepaddialog_"] *, [class*="gamepadtabbedpage_"] *, [class*="gamepadpagedsettings_"] *):not(.Primary):not(.Primary *):not(a) {
-  color: var(--obs-text, #ffffff) !important;
-}
-`;
-
-// A safety net for the focus highlight in the menus. Obsidiana paints the focused row dark and its
-// text white; some of its rules name Steam classes that are only a hash, and after a Steam update
-// those stop matching while the text rules still do, which leaves white text on Steam's white
-// highlight. `:where` keeps these at the lowest priority, so any real Obsidiana rule that still
-// matches wins over them.
-export const FOCUS_FALLBACK = `
-:where([class*="mainmenu_"] .gpfocus:not(.Primary), [class*="gamepadcontextmenu_"] .gpfocus:not(.Primary), [class*="quickaccessmenu_"] .gpfocus:not([class*="quickaccessmenu_Tab_"]):not(.Primary)) {
-  background: var(--obs-focus-bg, #1a1a1a) !important;
-  border-radius: 10px;
-}
-:where([class*="mainmenu_"] .gpfocus:not(.Primary), [class*="mainmenu_"] .gpfocus:not(.Primary) *, [class*="gamepadcontextmenu_"] .gpfocus:not(.Primary), [class*="gamepadcontextmenu_"] .gpfocus:not(.Primary) *, [class*="quickaccessmenu_"] .gpfocus:not([class*="quickaccessmenu_Tab_"]):not(.Primary), [class*="quickaccessmenu_"] .gpfocus:not([class*="quickaccessmenu_Tab_"]):not(.Primary) *) {
-  color: var(--obs-focus-fg, #fff) !important;
-}
+// Larger text in Steam's settings screens (Obsidiana's "large text" step): the title 28 px, labels
+// 19, section titles and descriptions 15, buttons 17.
+const COLUMN = '[class*="gamepadpagedsettings_PagedSettingDialog_ContentColumn_"]';
+export const LARGE_TEXT = `
+[class*="3A_c3YHYd4YIjA8Y-olnPl"], .DialogControlsSectionHeader, .DialogSubHeader, ${COLUMN} .SettingsDialogSubHeader { font-size: 15px !important; }
+${COLUMN} .DialogHeader { font-size: 28px !important; }
+${COLUMN} [class*="gamepaddialog_FieldLabel_"] { font-size: 19px !important; }
+${COLUMN} [class*="gamepaddialog_FieldDescription_"] { font-size: 15px !important; }
+${COLUMN} button.DialogButton { font-size: 17px !important; }
 `;

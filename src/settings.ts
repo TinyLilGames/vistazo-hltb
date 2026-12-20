@@ -15,10 +15,7 @@ export interface Settings {
   hideVolume: boolean; // hide the volume label
   keyboardRound: boolean; // rounded on-screen keyboard keys
   keyboardRadius: number; // px, one of KEYBOARD_RADII
-  whiteText: boolean; // white text in menus and settings
   textLarge: boolean; // bigger text in the theme
-  theme: boolean; // the black + accent colour theme
-  color: string; // the accent: one of COLORS
   motion: boolean; // covers grow when chosen, changes ease in
   // The game page's box: how long to beat (HLTB for Deck's options)...
   hltbMain: boolean;
@@ -44,7 +41,6 @@ export interface Settings {
   playersIconColor: string;
 }
 export const PLAYER_ICONS = ["dot", "signal", "wifi", "globe", "users", "gamepad", "power"];
-export const COLORS = ["Lima", "Fucsia", "Azul", "Sobrio"];
 export const CAPSULES = ["normal", "large", "xl"] as const;
 export type Capsule = (typeof CAPSULES)[number];
 // Cover height in px (the width follows: 2:3). Stock Vistazo is 150.
@@ -53,7 +49,7 @@ export const AVATARS = ["round", "rounded", "steam"] as const;
 export type Avatar = (typeof AVATARS)[number];
 
 const KEY = "vistazo:settings";
-const DEFAULTS: Settings = { aOpensPage: false, shelves: ["installed", "retro"], avatar: "round", capsule: "large", menuRound: true, menuRadius: 27, whiteText: true, textLarge: false, cleanLaunch: true, hideVolume: true, keyboardRound: true, keyboardRadius: 10, theme: true, color: "Lima", motion: true,
+const DEFAULTS: Settings = { aOpensPage: false, shelves: ["installed", "retro"], avatar: "round", capsule: "large", menuRound: true, menuRadius: 27, textLarge: false, cleanLaunch: true, hideVolume: true, keyboardRound: true, keyboardRadius: 10, motion: true,
   hltbMain: true, hltbMainPlus: true, hltbComplete: true, hltbAllStyles: true, hltbDetails: true,
   hltbCustom: false, hltbTextShadow: false, hltbTextScale: 100, hltbOffset: 0,
   players: true, playersIcon: "dot", playersAnimate: true, playersSize: 1, playersHideOnline: false, playersOffset: 50,
@@ -70,7 +66,6 @@ function read(): Settings {
   }
   if (!AVATARS.includes(out.avatar)) out.avatar = DEFAULTS.avatar;
   if (!CAPSULES.includes(out.capsule)) out.capsule = DEFAULTS.capsule;
-  if (!COLORS.includes(out.color)) out.color = DEFAULTS.color;
   if (!PLAYER_ICONS.includes(out.playersIcon)) out.playersIcon = DEFAULTS.playersIcon;
   out.menuRadius = Math.min(40, Math.max(0, Math.round(Number(out.menuRadius ?? 27)) || 0));
   if (![1, 2.5, 5, 7.5, 10, 12.5, 15, 17.5, 20].includes(out.keyboardRadius)) out.keyboardRadius = 10;
