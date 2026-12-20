@@ -46,3 +46,5 @@ This project stands on the work of others:
 
 Full license texts are in `LICENSE` (BSD 3-Clause, as in Vistazo) and `THIRD_PARTY_NOTICES.md`.
 This is an unofficial fork and is not affiliated with or endorsed by any of them.
+
+Built with help from Claude (Anthropic)
