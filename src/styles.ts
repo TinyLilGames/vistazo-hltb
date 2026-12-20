@@ -125,21 +125,10 @@ ${page} ${c(ps.ControllerConfigButton)}.gpfocus {
   outline-offset: 3px !important;
 }
 
-/* "From your family library" note: one small quiet line instead of a tall row, with room
-   between it and the play bar so it doesn't read as part of the Play button. */
-${page} ${c(ps.SharedLibrary)},
-${page} ${c(ps.SharedLibrary)} * {
-  height: auto !important;
-  min-height: 0 !important;
-  margin-top: 0 !important;
-  font-size: 15px !important;
-  line-height: 1.3 !important;
-  color: rgba(255, 255, 255, 0.62) !important; /* --vz-muted isn't defined on Steam's page */
-}
+/* The "From your Steam / family library" line and the preferred copy option: hidden, so the achievements get the room. */
 ${page} ${c(ps.SharedLibrary)} {
-  margin-top: 12px !important;
+  display: none !important;
 }
-
 
 /* Cloud status only when something needs attention. */
 ${page} ${c(ps.CloudStatusRow)}${busyCloud ? `:not(:has(${busyCloud}))` : ""} {

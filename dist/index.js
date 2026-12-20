@@ -1909,21 +1909,10 @@ ${page} ${c(ps.ControllerConfigButton)}.gpfocus {
   outline-offset: 3px !important;
 }
 
-/* "From your family library" note: one small quiet line instead of a tall row, with room
-   between it and the play bar so it doesn't read as part of the Play button. */
-${page} ${c(ps.SharedLibrary)},
-${page} ${c(ps.SharedLibrary)} * {
-  height: auto !important;
-  min-height: 0 !important;
-  margin-top: 0 !important;
-  font-size: 15px !important;
-  line-height: 1.3 !important;
-  color: rgba(255, 255, 255, 0.62) !important; /* --vz-muted isn't defined on Steam's page */
-}
+/* The "From your Steam / family library" line and the preferred copy option: hidden, so the achievements get the room. */
 ${page} ${c(ps.SharedLibrary)} {
-  margin-top: 12px !important;
+  display: none !important;
 }
-
 
 /* Cloud status only when something needs attention. */
 ${page} ${c(ps.CloudStatusRow)}${busyCloud ? `:not(:has(${busyCloud}))` : ""} {
@@ -2287,10 +2276,10 @@ const pageOf = (el) => el.closest(`.${ad.ScrollContainer}`);
 // the page is that one screen, with nothing below it to scroll to.
 // Returns whether the description doesn't fit (so it can be opened to read it whole).
 // `reserve`: room kept at the bottom of the screen for something under the columns.
-// Family sharing adds a "preferred copy" option to the game page. It takes a row of room the achievements need,
+// The game page can carry a "From your Steam library" line, and with family sharing a "preferred copy" option. It takes a row of room the achievements need,
 // so it is hidden: found by its words (Steam's class for it is not known), and only a short element that holds
 // them is hidden, never a big container.
-const PREFERRED_COPY = /preferred copy|copia preferida|prefer.*copy/i;
+const PREFERRED_COPY = /preferred copy|copia preferida|from your (steam|family) library|(de|desde) tu biblioteca|biblioteca familiar|family library/i;
 function hidePreferredCopy(page) {
     for (const node of Array.from(page.querySelectorAll("div, span, a, button"))) {
         if (node.children.length || !PREFERRED_COPY.test(node.textContent ?? ""))
