@@ -24,20 +24,6 @@ export function HltbSettings() {
         {toggle("hltbComplete", t.hltbComplete, t.hltbCompleteDesc)}
         {toggle("hltbAllStyles", t.hltbAllStyles, t.hltbAllStylesDesc)}
         {toggle("hltbDetails", t.hltbDetailsLabel, t.hltbDetailsDesc)}
-        <PanelSectionRow>
-          <SliderField
-            label={t.hltbOffsetLabel}
-            description={t.hltbOffsetDesc}
-            value={s.hltbOffset}
-            min={-20}
-            max={40}
-            step={2}
-            showValue
-            valueSuffix="px"
-            resetValue={0}
-            onChange={(v: number) => setSetting("hltbOffset", Math.round(v))}
-          />
-        </PanelSectionRow>
         {toggle("hltbCustom", t.hltbCustomLabel, t.hltbCustomDesc)}
         {s.hltbCustom && (
           <>
@@ -117,7 +103,7 @@ export function PlayersSettings() {
     const d = DEFAULT_SETTINGS();
     setSettings({
       players: d.players, playersIcon: d.playersIcon, playersAnimate: d.playersAnimate, playersSize: d.playersSize,
-      playersHideOnline: d.playersHideOnline, playersOffset: d.playersOffset, playersRounded: d.playersRounded, playersCustomColors: d.playersCustomColors,
+      playersHideOnline: d.playersHideOnline, playersRounded: d.playersRounded, playersCustomColors: d.playersCustomColors,
       playersBadgeColor: d.playersBadgeColor, playersTextColor: d.playersTextColor, playersIconColor: d.playersIconColor,
     });
   };
@@ -148,18 +134,6 @@ export function PlayersSettings() {
                 showValue
                 notchLabels={SIZE_NOTCHES()}
                 onChange={(v: number) => setSetting("playersSize", Math.round(v * 10) / 10)}
-              />
-            </PanelSectionRow>
-            <PanelSectionRow>
-              <SliderField
-                label={t.playersOffsetLabel}
-                description={t.playersOffsetDesc}
-                value={s.playersOffset}
-                min={0}
-                max={100}
-                step={5}
-                showValue
-                onChange={(v: number) => setSetting("playersOffset", Math.round(v))}
               />
             </PanelSectionRow>
             {toggle("playersHideOnline", t.playersHideOnlineLabel, t.playersHideOnlineDesc)}
@@ -194,6 +168,52 @@ export function PlayersSettings() {
         <PanelSectionRow>
           <ButtonItem layout="below" onClick={reset}>
             {t.playersResetSettings}
+          </ButtonItem>
+        </PanelSectionRow>
+      </PanelSection>
+    </>
+  );
+}
+
+// Where each block sits in the box: across (0 left, 100 right) and down (0 top, 100 bottom). They stay inside.
+export function LayoutSettings() {
+  const s = useSettings();
+  const slider = (key: "playersX" | "playersY" | "hltbX" | "hltbY", label: string, desc: string) => (
+    <PanelSectionRow>
+      <SliderField
+        label={label}
+        description={desc}
+        value={s[key]}
+        min={0}
+        max={100}
+        step={2}
+        showValue
+        valueSuffix="%"
+        resetValue={DEFAULT_SETTINGS()[key]}
+        onChange={(v: number) => setSetting(key, Math.round(v))}
+      />
+    </PanelSectionRow>
+  );
+  return (
+    <>
+      <PanelSection title={t.playersSection}>
+        {slider("playersX", t.layoutAcross, t.layoutAcrossDesc)}
+        {slider("playersY", t.layoutDown, t.layoutDownDesc)}
+      </PanelSection>
+      <PanelSection title={t.hltbSection}>
+        {slider("hltbX", t.layoutAcross, t.layoutAcrossDesc)}
+        {slider("hltbY", t.layoutDown, t.layoutDownDesc)}
+      </PanelSection>
+      <PanelSection>
+        <PanelSectionRow>
+          <ButtonItem
+            layout="below"
+            onClick={() => {
+              const d = DEFAULT_SETTINGS();
+              setSettings({ playersX: d.playersX, playersY: d.playersY, hltbX: d.hltbX, hltbY: d.hltbY });
+            }}
+          >
+            {t.layoutReset}
           </ButtonItem>
         </PanelSectionRow>
       </PanelSection>

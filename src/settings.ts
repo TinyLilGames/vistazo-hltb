@@ -15,6 +15,9 @@ export interface Settings {
   hideVolume: boolean; // hide the volume label
   keyboardRound: boolean; // rounded on-screen keyboard keys
   keyboardRadius: number; // px, one of KEYBOARD_RADII
+  whiteText: boolean; // white text in menus and settings (part of the theme)
+  theme: boolean; // the Obsidiana black + accent colour theme
+  color: string; // the accent: one of COLORS
   textLarge: boolean; // bigger text in the theme
   motion: boolean; // covers grow when chosen, changes ease in
   // The game page's box: how long to beat (HLTB for Deck's options)...
@@ -25,7 +28,8 @@ export interface Settings {
   hltbDetails: boolean; // the "View details" button
   hltbCustom: boolean; // customise the appearance
   hltbTextShadow: boolean;
-  hltbOffset: number; // px, -20 (up) to 40 (down)
+  hltbX: number; // 0-100: how long to beat across the box (50 = centred)
+  hltbY: number; // 0-100: how long to beat down the box
   hltbTextScale: number; // percent, 75-150
   // ...and the player count (PlayCount's options)
   players: boolean;
@@ -33,7 +37,8 @@ export interface Settings {
   playersAnimate: boolean;
   playersSize: number; // 0.7-1.5
   playersHideOnline: boolean;
-  playersOffset: number; // 0-100: position of the badge across the box, 0 left edge, 100 right edge
+  playersX: number; // 0-100: player count across the box
+  playersY: number; // 0-100: player count down the box
   playersRounded: boolean;
   playersCustomColors: boolean;
   playersBadgeColor: string; // hex
@@ -49,10 +54,11 @@ export const AVATARS = ["round", "rounded", "steam"] as const;
 export type Avatar = (typeof AVATARS)[number];
 
 const KEY = "vistazo:settings";
-const DEFAULTS: Settings = { aOpensPage: false, shelves: ["installed", "retro"], avatar: "round", capsule: "large", menuRound: true, menuRadius: 27, textLarge: false, cleanLaunch: true, hideVolume: true, keyboardRound: true, keyboardRadius: 10, motion: true,
+export const COLORS = ["Lima", "Fucsia", "Azul", "Sobrio"];
+const DEFAULTS: Settings = { aOpensPage: false, shelves: ["installed", "retro"], avatar: "round", capsule: "large", menuRound: true, menuRadius: 27, whiteText: true, theme: true, color: "Lima", textLarge: false, cleanLaunch: true, hideVolume: true, keyboardRound: true, keyboardRadius: 10, motion: true,
   hltbMain: true, hltbMainPlus: true, hltbComplete: true, hltbAllStyles: true, hltbDetails: true,
-  hltbCustom: false, hltbTextShadow: false, hltbTextScale: 100, hltbOffset: 0,
-  players: true, playersIcon: "dot", playersAnimate: true, playersSize: 1, playersHideOnline: false, playersOffset: 50,
+  hltbCustom: false, hltbTextShadow: false, hltbTextScale: 100, hltbX: 50, hltbY: 90,
+  players: true, playersIcon: "dot", playersAnimate: true, playersSize: 1, playersHideOnline: false, playersX: 50, playersY: 10,
   playersRounded: true, playersCustomColors: false, playersBadgeColor: "#4B9EEA", playersTextColor: "#FFFFFF", playersIconColor: "#4CAF50",
 };
 
@@ -68,10 +74,11 @@ function read(): Settings {
   if (!CAPSULES.includes(out.capsule)) out.capsule = DEFAULTS.capsule;
   if (!PLAYER_ICONS.includes(out.playersIcon)) out.playersIcon = DEFAULTS.playersIcon;
   out.menuRadius = Math.min(40, Math.max(0, Math.round(Number(out.menuRadius ?? 27)) || 0));
+  if (!COLORS.includes(out.color)) out.color = DEFAULTS.color;
   if (![1, 2.5, 5, 7.5, 10, 12.5, 15, 17.5, 20].includes(out.keyboardRadius)) out.keyboardRadius = 10;
-  out.hltbOffset = Math.min(40, Math.max(-20, Math.round(Number(out.hltbOffset) || 0)));
+  for (const k of ["hltbX", "hltbY", "playersX", "playersY"] as const)
+    out[k] = Math.min(100, Math.max(0, Math.round(Number(out[k] ?? DEFAULTS[k]))));
   out.hltbTextScale = Math.min(150, Math.max(75, Number(out.hltbTextScale) || 100));
-  out.playersOffset = Math.min(100, Math.max(0, Number(out.playersOffset ?? 50) || 0));
   out.playersSize = Math.min(1.5, Math.max(0.7, Number(out.playersSize) || 1));
   for (const k of ["playersBadgeColor", "playersTextColor", "playersIconColor"] as const)
     if (!/^#[0-9a-fA-F]{6}$/.test(out[k])) out[k] = DEFAULTS[k];

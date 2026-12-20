@@ -8,6 +8,15 @@ import { useSettings } from "./settings";
 
 // The box on a game's page: how long to beat (HLTB for Deck) and the live player count (PlayCount),
 // with the options each of those plugins has, set in Vistazo's settings.
+// A block is placed by its position in percent: left X% and top Y%, shifted back by the same X% and Y% of
+// its own size, so 0 is the edge, 50 the middle and 100 the opposite edge: it never leaves the box.
+const place = (x: number, y: number): CSSProperties => ({
+  position: "absolute",
+  left: `${x}%`,
+  top: `${y}%`,
+  transform: `translate(-${x}%, -${y}%)`,
+  maxWidth: "100%",
+});
 const isSteamId = (appid: number) => appid > 0 && appid < 2_000_000_000;
 
 export function GameBox({ appid, name }: { appid: number; name: string }) {
@@ -32,7 +41,7 @@ function HltbBlock({ appid, name }: { appid: number; name: string }) {
   const details = s.hltbDetails && !!stats.gameId;
   if (!cells.length && !details) return null;
   // The appearance options (text size, shadow) only apply once "customise" is on, as in HLTB for Deck.
-  const style: CSSProperties = { position: "relative", top: `${s.hltbOffset}px` };
+  const style: CSSProperties = place(s.hltbX, s.hltbY);
   if (s.hltbCustom) {
     (style as any)["--hltb-text-scale"] = String(s.hltbTextScale / 100);
     if (s.hltbTextShadow) (style as any)["--hltb-text-shadow"] = "0 1px 3px rgba(0, 0, 0, 0.9)";
@@ -103,12 +112,7 @@ function PlayersBlock({ appid }: { appid: number }) {
   const loading = count === undefined;
   const color = s.playersCustomColors ? s.playersBadgeColor : loading ? "#686868" : badgeColor(count);
   return (
-    <div className="vz-players">
-      <div className="vz-players-pill">
-      <div
-        className="vz-players-slide"
-        style={{ marginLeft: `${s.playersOffset}%`, transform: `translateX(-${s.playersOffset}%)` }}
-      >
+    <div className="vz-players" style={place(s.playersX, s.playersY)}>
       <Button
         className="vz-players-badge"
         onClick={() => Navigation.NavigateToExternalWeb(chartsUrl(appid))}
@@ -136,8 +140,6 @@ function PlayersBlock({ appid }: { appid: number }) {
           {!s.playersHideOnline && !loading && <span>{t.playersOnline}</span>}
         </span>
       </Button>
-      </div>
-      </div>
     </div>
   );
 }

@@ -429,8 +429,8 @@ ${page} ${c(ps.CloudStatusRow)}${busyCloud ? `:not(:has(${busyCloud}))` : ""} {
 }
 
 /* The box: how long to beat, then the player count. */
-.vz-box { display: flex; flex-direction: column; gap: 8px; }
-.vz-hltb { display: flex; flex-direction: column; gap: 6px; text-shadow: var(--hltb-text-shadow, none); }
+.vz-box { position: relative; height: 170px; width: 100%; }
+.vz-hltb { display: flex; flex-direction: column; gap: 6px; width: max-content; text-shadow: var(--hltb-text-shadow, none); }
 .vz-hltb-row { display: flex; justify-content: space-evenly; gap: 14px; list-style: none; margin: 0; padding: 0; }
 .vz-hltb-row li { text-align: center; }
 .vz-hltb p { margin: 0; }
@@ -454,9 +454,7 @@ ${page} ${c(ps.CloudStatusRow)}${busyCloud ? `:not(:has(${busyCloud}))` : ""} {
   background: #3d4450;
 }
 .vz-hltb-details.gpfocus { color: #000; background: #fff; }
-.vz-players { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
-.vz-players-pill { display: block; }
-.vz-players-slide { display: block; width: max-content; max-width: 100%; }
+.vz-players { display: block; width: max-content; }
 .vz-trend { display: flex; flex-direction: column; gap: 3px; }
 .vz-trend svg { width: 100%; height: 56px; display: block; overflow: visible; }
 .vz-trend-cap {

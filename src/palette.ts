@@ -1,16 +1,25 @@
 import { callable } from "@decky/api";
 import { quickAccessMenuClasses } from "@decky/ui";
 import { safe } from "./safe";
-import { LARGE_TEXT, extrasCss } from "./extras";
-import { Settings, onSettings, settings } from "./settings";
+import { OBSIDIANA_CSS } from "./obsidiana";
+import { LARGE_TEXT, WHITE_TEXT, extrasCss } from "./extras";
+import { COLORS, Settings, onSettings, settings } from "./settings";
 
-// What Vistazo puts into Steam's windows: rounded menus, the optional extras, larger settings text,
-// and the motion switch Vistazo's own screens read (--obs-motion). No colour theme. They go in two
+// What Vistazo puts into Steam's windows: the Obsidiana theme (optional), rounded menus, the optional extras, larger settings text,
+// and the motion switch Vistazo's own screens read (--obs-motion). They go in two
 // ways:
 //  - from here, into the main window and any window Steam lists (and into the quick access menu's
 //    document, which it hands over, see registerDoc);
 //  - from the backend (main.py), through Steam's debugger, into the main, quick access and main
 //    menu windows, which are separate browser views (the main menu is made when it opens).
+
+type Palette = { accent: string; rgb: [number, number, number]; accent2: string; on: string; ring?: string };
+const PALETTES: Record<string, Palette> = {
+  Lima: { accent: "#b8f35a", rgb: [184, 243, 90], accent2: "#8fd63f", on: "#0b0f05" },
+  Fucsia: { accent: "#ff5fae", rgb: [255, 95, 174], accent2: "#e8449a", on: "#1a0510" },
+  Azul: { accent: "#5c9bff", rgb: [92, 155, 255], accent2: "#3f7fef", on: "#050a1a" },
+  Sobrio: { accent: "#f2f2f2", rgb: [242, 242, 242], accent2: "#cfcfcf", on: "#0a0a0a", ring: "#ffffff" },
+};
 
 // Rounded menus, as in "Round Main Menu and QAM": the quick access menu rounds its left corners (it
 // slides in from the right edge), the main menu its right corners. The class names are matched by
@@ -40,12 +49,37 @@ function roundCss(px: number): string {
 
 // Every variable and the extra stylesheet (under the key __css), by name.
 export function themeVars(s: Settings = settings()): Record<string, string> {
-  const vars: Record<string, string> = { "--obs-motion": s.motion ? "1" : "0" };
-  const css = [s.textLarge ? LARGE_TEXT : "", s.menuRound && s.menuRadius > 0 ? roundCss(s.menuRadius) : "", extrasCss(s)]
+  const vars: Record<string, string> = s.theme ? colourVars(s) : { "--obs-motion": s.motion ? "1" : "0" };
+  const css = [
+    s.theme ? OBSIDIANA_CSS + (s.whiteText ? WHITE_TEXT : "") : s.textLarge ? LARGE_TEXT : "",
+    s.menuRound && s.menuRadius > 0 ? roundCss(s.menuRadius) : "",
+    extrasCss(s),
+  ]
     .filter(Boolean)
     .join("\n");
   if (css) vars.__css = css;
   return vars;
+}
+
+function colourVars(s: Settings): Record<string, string> {
+  if (!s.theme) return {};
+  const p = PALETTES[COLORS.includes(s.color) ? s.color : "Lima"];
+  const [r, g, b] = p.rgb;
+  return {
+    // Vistazo's own screens.
+    "--obs-bg": "#000000",
+    "--obs-surface": "#121212",
+    "--obs-surface-2": "#1c1c1c",
+    "--obs-accent": p.accent,
+    "--obs-accent-rgb": `${r}, ${g}, ${b}`,
+    "--obs-accent-2": p.accent2,
+    "--obs-on-accent": p.on,
+    "--obs-ring": p.ring ?? p.accent,
+    "--obs-motion": s.motion ? "1" : "0",
+    ...(s.textLarge
+      ? { "--obs-fs-title": "28px", "--obs-fs-label": "19px", "--obs-fs-section": "15px", "--obs-fs-desc": "15px", "--obs-fs-button": "17px" }
+      : {}),
+  };
 }
 
 const sendVars = callable<[Record<string, string>], boolean>("set_theme_vars");

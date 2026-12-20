@@ -9,7 +9,8 @@ import { AVATARS, CAPSULES, Settings, setSetting, useSettings } from "./settings
 import { availableShelves } from "./home/data";
 import { checkForUpdate, installUpdate, useUpdate } from "./update";
 import { registerDoc, themeStatus } from "./palette";
-import { HltbSettings, PlayersSettings } from "./BoxSettings";
+import { HltbSettings, LayoutSettings, PlayersSettings } from "./BoxSettings";
+import { COLORS } from "./settings";
 
 // Vistazo's settings, in the quick access menu. Following the Apple, Android and Windows guidelines:
 // short labels that name what you get, never repeating the section title; one line that says what
@@ -62,44 +63,6 @@ export function SettingsPanel() {
           );
         })}
       </PanelSection>
-    </>
-  );
-  const look = (
-    <>
-      <ThemeSection />
-      <PanelSection title={t.menuRoundLabel}>
-        {toggle("menuRound", t.menuRoundLabel, t.menuRoundDesc)}
-        {s.menuRound && (
-          <PanelSectionRow>
-            <SliderField
-              label={t.menuRadiusLabel}
-              value={s.menuRadius}
-              min={0}
-              max={40}
-              step={1}
-              showValue
-              valueSuffix="px"
-              resetValue={27}
-              onChange={(v: number) => setSetting("menuRadius", Math.round(v))}
-            />
-          </PanelSectionRow>
-        )}
-      </PanelSection>
-      <PanelSection title={t.extrasSection}>
-        {toggle("cleanLaunch", t.cleanLaunchLabel, t.cleanLaunchDesc)}
-        {toggle("hideVolume", t.hideVolumeLabel, t.hideVolumeDesc)}
-        {toggle("keyboardRound", t.keyboardRoundLabel, t.keyboardRoundDesc)}
-        {s.keyboardRound && (
-          <PanelSectionRow>
-            <DropdownItem
-              label={t.keyboardRadiusLabel}
-              rgOptions={KEYBOARD_RADII.map((n) => ({ data: n, label: `${n}px` }))}
-              selectedOption={s.keyboardRadius}
-              onChange={(o) => setSetting("keyboardRadius", o.data)}
-            />
-          </PanelSectionRow>
-        )}
-      </PanelSection>
       <PanelSection title={t.capsuleLabel}>
         <PanelSectionRow>
           <DropdownItem
@@ -124,6 +87,44 @@ export function SettingsPanel() {
       </PanelSection>
     </>
   );
+  const look = (
+    <>
+      <ThemeSection />
+      <PanelSection title={t.menusSection}>
+        {toggle("menuRound", t.menuRoundLabel, t.menuRoundDesc)}
+        {s.menuRound && (
+          <PanelSectionRow>
+            <SliderField
+              label={t.menuRadiusLabel}
+              value={s.menuRadius}
+              min={0}
+              max={40}
+              step={1}
+              showValue
+              valueSuffix="px"
+              resetValue={27}
+              onChange={(v: number) => setSetting("menuRadius", Math.round(v))}
+            />
+          </PanelSectionRow>
+        )}
+      </PanelSection>
+      <PanelSection title={t.moreSection}>
+        {toggle("cleanLaunch", t.cleanLaunchLabel, t.cleanLaunchDesc)}
+        {toggle("hideVolume", t.hideVolumeLabel, t.hideVolumeDesc)}
+        {toggle("keyboardRound", t.keyboardRoundLabel, t.keyboardRoundDesc)}
+        {s.keyboardRound && (
+          <PanelSectionRow>
+            <DropdownItem
+              label={t.keyboardRadiusLabel}
+              rgOptions={KEYBOARD_RADII.map((n) => ({ data: n, label: `${n}px` }))}
+              selectedOption={s.keyboardRadius}
+              onChange={(o) => setSetting("keyboardRadius", o.data)}
+            />
+          </PanelSectionRow>
+        )}
+      </PanelSection>
+    </>
+  );
 
   // The settings are a short menu of groups, each opening its own few settings: nothing to scroll
   // through to find one. Each row says in a few words how that group stands now.
@@ -135,25 +136,7 @@ export function SettingsPanel() {
   const addons = allAddons().filter((a) => a.Settings);
   const addon = group?.startsWith("addon:") ? addons.find((a) => `addon:${a.id}` === group) : undefined;
   const AddonRows = addon?.Settings;
-  const body =
-    group === "home" ? home : group === "look" ? look : group === "hltb" ? <HltbSettings /> : group === "players" ? <PlayersSettings /> : group === "addons" ? <AddonList /> : addon && AddonRows ? (
-      <Guard name={`add-on ${addon.id}`}>
-        <AddonRows />
-      </Guard>
-    ) : null;
-  if (body)
-    return (
-      <Focusable onCancelButton={() => open(null)}>
-        <PanelSection>
-          <PanelSectionRow>
-            <Field focusable highlightOnFocus onActivate={() => open(null)} onClick={() => open(null)} label={`‹  ${t.settingsBack}`} bottomSeparator="none" />
-          </PanelSectionRow>
-        </PanelSection>
-        {body}
-      </Focusable>
-    );
   const shelvesOn = availableShelves().filter((x) => s.shelves.includes(x.id)).length;
-  const lookBits = t.avatarNames[s.avatar];
   const row = (g: string, label: string, summary: string) => (
     <PanelSectionRow key={g}>
       <Field
@@ -169,16 +152,44 @@ export function SettingsPanel() {
       </Field>
     </PanelSectionRow>
   );
-  // Most used first: the home and its look, the one choice on game pages, the add-ons, the version.
+  const hltbSummary = [s.hltbMain, s.hltbMainPlus, s.hltbComplete, s.hltbAllStyles].some(Boolean)
+    ? [t.hltbMain, t.hltbMainPlus, t.hltbComplete, t.hltbAllStyles]
+        .filter((_, i) => [s.hltbMain, s.hltbMainPlus, s.hltbComplete, s.hltbAllStyles][i])
+        .join(" · ")
+    : "";
+  const PARENT: Record<string, string | null> = { hltb: "page", players: "page", layout: "page" };
+  const back = () => open(group ? PARENT[group] ?? null : null);
+  const pageMenu = (
+    <PanelSection title={t.groupBoxTitle}>
+      {row("hltb", t.hltbSection, hltbSummary)}
+      {row("players", t.playersSection, s.players ? t.playersIconNames[s.playersIcon] : "")}
+      {row("layout", t.layoutSection, "")}
+    </PanelSection>
+  );
+  const body =
+    group === "home" ? home : group === "look" ? look : group === "page" ? pageMenu : group === "layout" ? <LayoutSettings /> : group === "hltb" ? <HltbSettings /> : group === "players" ? <PlayersSettings /> : group === "addons" ? <AddonList /> : addon && AddonRows ? (
+      <Guard name={`add-on ${addon.id}`}>
+        <AddonRows />
+      </Guard>
+    ) : null;
+  if (body)
+    return (
+      <Focusable onCancelButton={back}>
+        <PanelSection>
+          <PanelSectionRow>
+            <Field focusable highlightOnFocus onActivate={back} onClick={back} label={`‹  ${group && PARENT[group] ? t.groupPage : t.settingsBack}`} bottomSeparator="none" />
+          </PanelSectionRow>
+        </PanelSection>
+        {body}
+      </Focusable>
+    );
+  // Three groups and the version: nothing to scroll through, each row says how its group stands.
   return (
     <>
       <PanelSection>
-        {row("home", t.homeSection, t.shelvesCount(shelvesOn))}
-        {row("look", t.lookSection, lookBits)}
-      </PanelSection>
-      <PanelSection title={t.pageSection}>
-        {row("hltb", t.hltbSection, [s.hltbMain, s.hltbMainPlus, s.hltbComplete, s.hltbAllStyles].filter(Boolean).length ? [t.hltbMain, t.hltbMainPlus, t.hltbComplete, t.hltbAllStyles].filter((_, i) => [s.hltbMain, s.hltbMainPlus, s.hltbComplete, s.hltbAllStyles][i]).join(" · ") : "")}
-        {row("players", t.playersSection, s.players ? t.playersIconNames[s.playersIcon] : "")}
+        {row("home", t.groupHome, `${t.shelvesCount(shelvesOn)} · ${t.capsuleNames[s.capsule]}`)}
+        {row("page", t.groupPage, [s.players ? t.playersSection : "", hltbSummary ? t.hltbSection : ""].filter(Boolean).join(" · "))}
+        {row("look", t.groupLook, s.theme ? `Obsidiana · ${t.colorNames[s.color]}` : t.lookOff)}
       </PanelSection>
       <PanelSection title={t.updateSection}>
         <UpdateRows />
@@ -265,8 +276,8 @@ function UpdateRows() {
   );
 }
 
-// The colour theme (black and one vivid colour), applied by Vistazo itself. Its options only show while it is on, and the
-// last line says which Steam windows it reached (the quick access menu is one of them).
+// The Obsidiana theme (black and one vivid colour) with its options, then motion and text size. Its options
+// only show while it is on. The last line says which Steam windows it reached (the quick access menu is one).
 function ThemeSection() {
   const s = useSettings();
   const probe = useRef<HTMLSpanElement>(null);
@@ -285,31 +296,44 @@ function ThemeSection() {
       alive = false;
       window.clearTimeout(again);
     };
-  }, [s.menuRound, s.menuRadius, s.motion]);
+  }, [s.theme, s.color, s.whiteText, s.menuRound, s.menuRadius, s.motion, s.textLarge]);
   return (
-    <PanelSection title={t.themeSection}>
-      <PanelSectionRow>
-        <span ref={probe} style={{ display: "none" }} />
-        <ToggleField
-          label={t.motionLabel}
-          description={t.motionDesc}
-          checked={s.motion}
-          onChange={(v) => setSetting("motion", v)}
-        />
-      </PanelSectionRow>
-      <PanelSectionRow>
-        <ToggleField
-          label={t.textLargeLabel}
-          description={t.textLargeDesc}
-          checked={s.textLarge}
-          onChange={(v) => setSetting("textLarge", v)}
-        />
-      </PanelSectionRow>
-      {reached && (
+    <>
+      <PanelSection title={t.themeSection}>
         <PanelSectionRow>
-          <Field label={t.themeReached} description={reached} bottomSeparator="none" />
+          <span ref={probe} style={{ display: "none" }} />
+          <ToggleField label={t.themeOnLabel} description={t.themeOnDesc} checked={s.theme} onChange={(v) => setSetting("theme", v)} />
         </PanelSectionRow>
-      )}
-    </PanelSection>
+        {s.theme && (
+          <>
+            <PanelSectionRow>
+              <DropdownItem
+                label={t.colorLabel}
+                description={t.colorDesc}
+                rgOptions={COLORS.map((c) => ({ data: c, label: t.colorNames[c] }))}
+                selectedOption={s.color}
+                onChange={(o) => setSetting("color", o.data)}
+              />
+            </PanelSectionRow>
+            <PanelSectionRow>
+              <ToggleField label={t.whiteTextLabel} description={t.whiteTextDesc} checked={s.whiteText} onChange={(v) => setSetting("whiteText", v)} />
+            </PanelSectionRow>
+          </>
+        )}
+        {reached && (
+          <PanelSectionRow>
+            <Field label={t.themeReached} description={reached} bottomSeparator="none" />
+          </PanelSectionRow>
+        )}
+      </PanelSection>
+      <PanelSection title={t.textSection}>
+        <PanelSectionRow>
+          <ToggleField label={t.motionLabel} description={t.motionDesc} checked={s.motion} onChange={(v) => setSetting("motion", v)} />
+        </PanelSectionRow>
+        <PanelSectionRow>
+          <ToggleField label={t.textLargeLabel} description={t.textLargeDesc} checked={s.textLarge} onChange={(v) => setSetting("textLarge", v)} />
+        </PanelSectionRow>
+      </PanelSection>
+    </>
   );
 }

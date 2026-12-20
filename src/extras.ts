@@ -36,6 +36,15 @@ export function extrasCss(s: Settings): string {
     .trim();
 }
 
+// White text by default in the menus and settings. Steam's own text there is a pale blue that
+// disappears on the black theme. At the lowest priority, so Obsidiana's deliberate greys and its dark
+// text on the accent-filled buttons (`.Primary`) still win.
+export const WHITE_TEXT = `
+:where([class*="quickaccessmenu_"] *, [class*="mainmenu_"] *, [class*="gamepadcontextmenu_"] *, [class*="gamepaddialog_"] *, [class*="gamepadtabbedpage_"] *, [class*="gamepadpagedsettings_"] *):not(.Primary):not(.Primary *):not(a) {
+  color: var(--obs-text, #ffffff) !important;
+}
+`;
+
 // Larger text in Steam's settings screens (Obsidiana's "large text" step): the title 28 px, labels
 // 19, section titles and descriptions 15, buttons 17.
 const COLUMN = '[class*="gamepadpagedsettings_PagedSettingDialog_ContentColumn_"]';
