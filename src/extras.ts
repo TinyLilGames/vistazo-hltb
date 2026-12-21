@@ -4,6 +4,15 @@ import { Settings } from "./settings";
 // only (the hash after it changes with Steam updates); the volume label has no readable part, so
 // that one can stop working after a Steam update.
 
+// "Clean Game Launch" (Niko): a plainer, quicker "launching" screen.
+const CLEAN_LAUNCH = `
+[class*="applaunchingdetails_ControlOverviewContainer_"], [class*="applaunchingdetails_Divider_"] { display: none; }
+[class*="applaunchingdetails_LogoOrTitleContainer_"] { animation-name: vz-slide; animation-duration: 800ms; min-height: 100%; height: 90vh; }
+[class*="applaunchingdetails_LaunchStatus_"] { text-transform: uppercase; animation: vz-slide2 1.35s; }
+@keyframes vz-slide { 0% { transform: translateY(-100vh) scaleY(2.5) scaleX(.2); transform-origin: 50% 0; filter: blur(40vh); opacity: 0; } 100% { transform: translateY(0) scaleY(1) scaleX(1); transform-origin: 50% 50%; filter: blur(0); opacity: 1; } }
+@keyframes vz-slide2 { 0% { transform: translateY(100vh) scaleY(2.5) scaleX(.2); transform-origin: 50% 100%; filter: blur(40vh); opacity: 0; } 100% { transform: translateY(0) scaleY(1) scaleX(1); transform-origin: 50% 50%; filter: blur(0); opacity: 1; } }
+`;
+
 // "Hide Volume Label" (Meembles + Star).
 const HIDE_VOLUME = `._262HYOO7NeVYCDvFcy8-BF { display: none !important; }`;
 
@@ -19,6 +28,7 @@ const keyboard = (px: number) => `
 
 export function extrasCss(s: Settings): string {
   return [
+    s.cleanLaunch ? CLEAN_LAUNCH : "",
     s.hideVolume ? HIDE_VOLUME : "",
     s.keyboardRound ? keyboard(s.keyboardRadius) : "",
   ]

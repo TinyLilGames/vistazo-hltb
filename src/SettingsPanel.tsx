@@ -8,6 +8,7 @@ import { checkForUpdate, installUpdate, useUpdate } from "./update";
 import { registerDoc, themeStatus } from "./palette";
 import { HltbSettings, LayoutSettings, PlayersSettings } from "./BoxSettings";
 import { COLORS } from "./settings";
+import { launchStatus } from "./launch";
 
 // Vistazo's settings, in the quick access menu. Following the Apple, Android and Windows guidelines:
 // short labels that name what you get, never repeating the section title; one line that says what
@@ -104,7 +105,9 @@ export function SettingsPanel() {
         )}
       </PanelSection>
       <PanelSection title={t.moreSection}>
-        {toggle("launchScreen", t.launchLabel, t.launchDesc)}
+        {toggle("cleanLaunch", t.cleanLaunchLabel, t.cleanLaunchDesc)}
+        {toggle("launchInfo", t.launchLabel, t.launchDesc)}
+        {s.launchInfo && <LaunchStatusRow />}
         {toggle("hideVolume", t.hideVolumeLabel, t.hideVolumeDesc)}
         {toggle("keyboardRound", t.keyboardRoundLabel, t.keyboardRoundDesc)}
         {s.keyboardRound && (
@@ -282,5 +285,22 @@ function ThemeSection() {
         </PanelSectionRow>
       </PanelSection>
     </>
+  );
+}
+
+// What the launch screen has seen: which of its three triggers registered and the last launches it was told
+// about. If a launch shows nothing here, Steam did not announce it; if it shows lines, the page was asked for.
+function LaunchStatusRow() {
+  const [st, setSt] = useState(launchStatus());
+  useEffect(() => {
+    const id = window.setInterval(() => setSt(launchStatus()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+  const regs = ["start", "process", "page"].map((n, i) => `${n}${st.reg[i] ? " ✓" : " ✗"}`).join("  ");
+  const last = st.events.length ? st.events.join(" | ") : t.launchNone;
+  return (
+    <PanelSectionRow>
+      <Field label={t.launchStatusLabel} description={`${regs}${st.error ? `  ${st.error}` : ""}  —  ${last}`} bottomSeparator="none" />
+    </PanelSectionRow>
   );
 }

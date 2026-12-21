@@ -11,7 +11,8 @@ export interface Settings {
   capsule: Capsule; // size of the covers on the home shelves
   menuRound: boolean; // round the corners of Steam's menus
   menuRadius: number; // px, 0-40 (27 = the "Round Main Menu and QAM" theme at 0.8)
-  launchScreen: boolean; // Vistazo's own game-launch screen (off: Steam's own)
+  cleanLaunch: boolean; // plainer game-launch screen (Clean Game Launch)
+  launchInfo: boolean; // a spinner and a progress bar over the launch screen
   hideVolume: boolean; // hide the volume label
   keyboardRound: boolean; // rounded on-screen keyboard keys
   keyboardRadius: number; // px, one of KEYBOARD_RADII
@@ -60,7 +61,7 @@ export type Avatar = (typeof AVATARS)[number];
 
 const KEY = "vistazo:settings";
 export const COLORS = ["Lima", "Fucsia", "Azul", "Sobrio"];
-const DEFAULTS: Settings = { aOpensPage: false, shelves: ["installed"], avatar: "round", capsule: "large", menuRound: true, menuRadius: 27, whiteText: true, theme: true, color: "Lima", textLarge: false, launchScreen: true, hideVolume: true, keyboardRound: true, keyboardRadius: 10, motion: true,
+const DEFAULTS: Settings = { aOpensPage: false, shelves: ["installed"], avatar: "round", capsule: "large", menuRound: true, menuRadius: 27, whiteText: true, theme: true, color: "Lima", textLarge: false, cleanLaunch: true, launchInfo: true, hideVolume: true, keyboardRound: true, keyboardRadius: 10, motion: true,
   hltbShow: true, progressShow: true, statsX: 50, statsY: 100,
   hltbMain: true, hltbMainPlus: true, hltbComplete: true, hltbAllStyles: true, hltbDetails: true,
   hltbCustom: false, hltbTextShadow: false, hltbTextScale: 100, hltbX: 50, hltbY: 45,

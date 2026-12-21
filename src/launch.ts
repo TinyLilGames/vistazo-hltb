@@ -4,43 +4,39 @@ import { isUnloaded } from "./lifecycle";
 import { safe } from "./safe";
 import { settings } from "./settings";
 
-// The game launch screen. While a game loads, Steam shows its own page with the controller layout. When
-// this is on, a full-screen page of Vistazo's covers it: the game's hero art with darkened edges, the
-// name, how long it takes to beat and how far along you are at the bottom left, and a spinner at the
-// bottom right. It fades in quickly, and out when the game's window takes over or the launch ends. When
-// it is off, or anything goes wrong, Steam's own page is all there is.
+// A spinner (bottom right) and a progress bar with milestone dots (bottom left) laid over Steam's launching
+// page, which the Clean Game Launch option has already made plain. It is see-through everywhere else, fades
+// in quickly, and out when the game's window takes over or the launch ends. Off, or if anything goes wrong,
+// Steam's own page is all there is.
 declare const appStore: any;
 declare const SteamClient: any;
+declare const Router: any;
+
+// What has been seen, for the line in settings: so a launch screen that does not appear can be told apart
+// from one that is never asked to.
+const debug = { reg: [false, false, false] as boolean[], events: [] as string[], error: "" };
+const note = (s: string) => {
+  debug.events = [`${new Date().toLocaleTimeString()} ${s}`, ...debug.events].slice(0, 4);
+  console.log("[Vistazo] launch:", s);
+};
+export const launchStatus = () => ({ ...debug, shown: !!el });
 
 const ID = "vz-launch";
 const TIMEOUT = 90_000; // a launch that never ends must not leave the page up
 const MIN_SHOWN = 2500; // opening a menu in the first moments should not drop the page
 
 const CSS = `
-#${ID} { position: fixed; inset: 0; z-index: 2147483000; background: #000; color: #fff; overflow: hidden;
+#${ID} { position: fixed; inset: 0; z-index: 2147483000; background: transparent; color: #fff; overflow: hidden;
   pointer-events: none; opacity: 0; transition: opacity 320ms ease-out; font-family: inherit; }
 #${ID}.on { opacity: 1; }
-#${ID} .vzl-art { position: absolute; inset: 0; background-size: cover; background-position: 50% 20%; opacity: 0;
-  transition: opacity 600ms ease-out; transform: scale(1.06); }
-#${ID}.on .vzl-art { opacity: 1; }
-#${ID}.mo.on .vzl-art { animation: vzl-zoom 14s ease-out forwards; }
-@keyframes vzl-zoom { from { transform: scale(1.06); } to { transform: scale(1); } }
-#${ID} .vzl-shade { position: absolute; inset: 0;
-  background:
-    radial-gradient(ellipse at 50% 40%, rgba(0,0,0,0) 38%, rgba(0,0,0,0.78) 100%),
-    linear-gradient(to top, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.7) 22%, rgba(0,0,0,0) 55%); }
+#${ID} .vzl-shade { position: absolute; left: 0; right: 0; bottom: 0; height: 30%;
+  background: linear-gradient(to top, rgba(0,0,0,0.7), rgba(0,0,0,0)); }
 #${ID} .vzl-info { position: absolute; left: 48px; bottom: 44px; width: min(46vw, 460px); display: flex; flex-direction: column; gap: 10px;
   opacity: 0; transform: translateY(14px); transition: opacity 500ms ease-out 120ms, transform 500ms ease-out 120ms; }
 #${ID}.on .vzl-info { opacity: 1; transform: none; }
-#${ID} .vzl-logo { max-width: 100%; max-height: 110px; object-fit: contain; object-position: left bottom; align-self: flex-start;
-  filter: drop-shadow(0 2px 8px rgba(0,0,0,0.7)); }
-#${ID} .vzl-title { font-size: 30px; font-weight: 700; line-height: 1.1; text-shadow: 0 2px 8px rgba(0,0,0,0.7); }
-#${ID} .vzl-times { display: flex; gap: 22px; opacity: 0; transition: opacity 400ms ease-out; }
-#${ID} .vzl-times.in, #${ID} .vzl-prog.in { opacity: 1; }
-#${ID} .vzl-time { display: flex; flex-direction: column; gap: 2px; }
-#${ID} .vzl-time b { font-size: 22px; }
-#${ID} .vzl-time span, #${ID} .vzl-text { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: rgba(255,255,255,0.7); }
+#${ID} .vzl-text { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: rgba(255,255,255,0.75); }
 #${ID} .vzl-prog { display: flex; flex-direction: column; gap: 6px; opacity: 0; transition: opacity 400ms ease-out; }
+#${ID} .vzl-prog.in { opacity: 1; }
 #${ID} .vzl-track { position: relative; height: 12px; display: flex; align-items: center; }
 #${ID} .vzl-bar { width: 100%; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.2); overflow: hidden; }
 #${ID} .vzl-bar > i { display: block; height: 100%; border-radius: 3px; background: var(--obs-accent, #b8f35a); }
@@ -59,23 +55,11 @@ let shownFor = 0;
 let shownAt = 0;
 let killer: number | undefined;
 let removeTimer: number | undefined;
+let ender: number | undefined;
+let running = 0; // an app whose process has started: its window is about to take the screen
 
 const overview = (appid: number): any => safe(() => appStore.GetAppOverviewByAppID(appid), null);
-const cdn = (appid: number, file: string) => `https://cdn.cloudflare.steamstatic.com/steam/apps/${appid}/${file}`;
 
-// The first address in the list that loads becomes the image.
-function firstImage(urls: string[], done: (url: string | null) => void) {
-  const next = (i: number) => {
-    if (i >= urls.length) return done(null);
-    const img = new Image();
-    img.onload = () => done(urls[i]);
-    img.onerror = () => next(i + 1);
-    img.src = urls[i];
-  };
-  next(0);
-}
-
-const custom = (kind: string, o: any): string[] => safe(() => appStore[kind](o), []);
 const hours = (h: number) => (h >= 10 ? String(Math.round(h)) : (Math.round(h * 10) / 10).toString());
 const node = <K extends keyof HTMLElementTagNameMap>(doc: Document, tag: K, cls = "", text = "") => {
   const n = doc.createElement(tag);
@@ -89,14 +73,17 @@ export function hideLaunch(appid = 0) {
   const gone = el;
   el = null;
   shownFor = 0;
+  running = 0;
   clearTimeout(killer);
+  clearTimeout(ender);
   gone.classList.remove("on");
   removeTimer = window.setTimeout(() => gone.remove(), 400);
 }
 
-export function showLaunch(appid: number) {
+export function showLaunch(appid: number, why = "") {
   const s = settings();
-  if (!s.launchScreen || isUnloaded() || !appid) return;
+  note(`${why || "launch"} app ${appid}${s.launchInfo ? "" : " (off)"}`);
+  if (!s.launchInfo || isUnloaded() || !appid) return;
   if (el && shownFor === appid) return;
   if (el) {
     el.remove();
@@ -110,19 +97,15 @@ export function showLaunch(appid: number) {
 
   const root = node(doc, "div");
   root.id = ID;
-  if (s.motion) root.classList.add("mo");
   const style = node(doc, "style");
   style.textContent = CSS;
-  const art = node(doc, "div", "vzl-art");
   const shade = node(doc, "div", "vzl-shade");
   const info = node(doc, "div", "vzl-info");
-  const title = node(doc, "div", "vzl-title", name);
-  const times = node(doc, "div", "vzl-times");
   const prog = node(doc, "div", "vzl-prog");
-  info.append(title, times, prog);
+  info.append(prog);
   const spin = node(doc, "div", "vzl-spin");
   spin.append(node(doc, "div", "vzl-ring"), node(doc, "div", "vzl-text", t.launching));
-  root.append(style, art, shade, info, spin);
+  root.append(style, shade, info, spin);
   doc.body.appendChild(root);
   el = root;
   shownFor = appid;
@@ -131,29 +114,9 @@ export function showLaunch(appid: number) {
   requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add("on")));
   killer = window.setTimeout(() => hideLaunch(appid), TIMEOUT);
 
-  // The hero first, then (if it has one) the logo in place of the written name.
-  const heroList = [
-    ...custom("GetCustomHeroImageURLs", o),
-    ...(steam ? [`/assets/${appid}/library_hero.jpg`, `/assets/${appid}_library_hero.jpg`, cdn(appid, "library_hero.jpg")] : []),
-  ];
-  firstImage(heroList, (u) => {
-    if (u && el === root) art.style.backgroundImage = `url("${u}")`;
-  });
-  const logoList = [
-    ...custom("GetCustomLogoImageURLs", o),
-    ...(steam ? [`/assets/${appid}/logo.png`, `/assets/${appid}_logo.png`, cdn(appid, "logo.png")] : []),
-  ];
-  firstImage(logoList, (u) => {
-    if (!u || el !== root) return;
-    const img = node(doc, "img", "vzl-logo");
-    img.src = u;
-    title.replaceWith(img);
-  });
-
   // How long it takes, and how far along you are: the same times the game page shows.
   const played = (Number(safe(() => overview(appid)?.minutes_playtime_forever, 0)) || 0) / 60;
-  const wantTimes = s.hltbShow || s.progressShow;
-  if (wantTimes && steam && name) {
+  if (s.progressShow && steam && name) {
     getHltbStats(appid, name, true)
       .then((st) => {
         if (!st || el !== root) return;
@@ -163,15 +126,8 @@ export function showLaunch(appid: number) {
           { on: s.hltbComplete, h: parseFloat(st.completeStat), label: t.hltbComplete },
           { on: s.hltbAllStyles, h: parseFloat(st.allStylesStat), label: t.hltbAllStyles },
         ].filter((m) => m.on && m.h > 0);
-        if (s.hltbShow)
-          for (const m of all) {
-            const c = node(doc, "div", "vzl-time");
-            c.append(node(doc, "b", "", `${hours(m.h)} h`), node(doc, "span", "", m.label));
-            times.appendChild(c);
-          }
-        if (s.hltbShow && all.length) requestAnimationFrame(() => times.classList.add("in"));
         const end = Math.max(0, ...all.map((m) => m.h));
-        if (s.progressShow && (end > 0 || played > 0)) {
+        if (end > 0 || played > 0) {
           if (end > 0) {
             const track = node(doc, "div", "vzl-track");
             const bar = node(doc, "div", "vzl-bar");
@@ -196,48 +152,93 @@ export function showLaunch(appid: number) {
   }
 }
 
-// Registers for the moment a launch starts (earliest, so the page is up as Steam's own appears) and for
-// the game's process starting and ending. Returns what undoes it.
+// Registers for the moment a launch starts (earliest, so the page is up as Steam's own appears), for the
+// game's process starting and ending, and for Steam's own launching page appearing in the document (which
+// catches a launch the two events do not announce). Returns what undoes it.
 export function watchLaunch(): () => void {
   const regs: any[] = [];
+  let lastStart = 0;
+  let viaPage = false;
   const idOf = (gameId: string): number => {
     const n = Number(gameId);
     if (!Number.isFinite(n)) return 0;
     // A shortcut's id is 64-bit; its app id is the top half.
     return n > 0xffffffff ? Number(BigInt(gameId) >> 32n) : n;
   };
-  regs.push(
-    safe(
-      () =>
-        SteamClient.Apps.RegisterForGameActionStart((_: number, gameId: string, action: string) => {
-          if (action === "LaunchApp") showLaunch(idOf(String(gameId)));
-        }),
-      null as any,
-    ),
+  const reg = (i: number, fn: () => any) => {
+    try {
+      const r = fn();
+      debug.reg[i] = !!r;
+      regs.push(r);
+    } catch (e) {
+      debug.error = String(e);
+    }
+  };
+  reg(0, () =>
+    SteamClient.Apps.RegisterForGameActionStart((_: number, gameId: string, action: string) => {
+      note(`action ${action}`);
+      if (action === "LaunchApp") {
+        lastStart = idOf(String(gameId));
+        showLaunch(lastStart, "start");
+      }
+    }),
   );
-  regs.push(
-    safe(
-      () =>
-        SteamClient.GameSessions.RegisterForAppLifetimeNotifications((n: any) => {
-          if (!n?.unAppID) return;
-          if (n.bRunning) showLaunch(n.unAppID);
-          else hideLaunch(n.unAppID);
-        }),
-      null as any,
-    ),
+  reg(1, () =>
+    SteamClient.GameSessions.RegisterForAppLifetimeNotifications((n: any) => {
+      if (!n?.unAppID) return;
+      if (n.bRunning) {
+        running = n.unAppID;
+        showLaunch(n.unAppID, "process");
+        // Its window is about to take the screen; if blur is never seen, this still ends the page.
+        clearTimeout(ender);
+        ender = window.setTimeout(() => hideLaunch(n.unAppID), 20_000);
+      } else if (Date.now() - shownAt > MIN_SHOWN) hideLaunch(n.unAppID);
+    }),
   );
+  // Steam's own launching page: its class names start with "applaunching" where they are readable.
+  const page = () => !!document.querySelector('[class*="applaunching"]');
+  let queued = false;
+  const look = () => {
+    queued = false;
+    if (isUnloaded()) return;
+    if (page()) {
+      if (!el) {
+        const id = Number(safe(() => Router.MainRunningApp?.appid, 0)) || lastStart || running;
+        if (id) {
+          viaPage = true;
+          showLaunch(id, "page");
+        }
+      }
+    } else if (el && viaPage && Date.now() - shownAt > MIN_SHOWN) hideLaunch();
+  };
+  const observer = new MutationObserver(() => {
+    if (!queued) {
+      queued = true;
+      requestAnimationFrame(look);
+    }
+  });
+  try {
+    observer.observe(document.body, { childList: true, subtree: true });
+    debug.reg[2] = true;
+  } catch (e) {
+    debug.error = String(e);
+  }
   // The game's window takes the screen: Steam's window goes to the back. Fade out then, but not in the
   // first moments, when a menu opened over the launch would also take focus.
   const out = () => {
-    if (el && Date.now() - shownAt > MIN_SHOWN) hideLaunch();
+    if (el && running && Date.now() - shownAt > MIN_SHOWN) hideLaunch();
   };
   window.addEventListener("blur", out);
-  document.addEventListener("visibilitychange", () => document.hidden && out());
+  const vis = () => document.hidden && out();
+  document.addEventListener("visibilitychange", vis);
   return () => {
     for (const r of regs) safe(() => r?.unregister(), undefined);
+    observer.disconnect();
     window.removeEventListener("blur", out);
+    document.removeEventListener("visibilitychange", vis);
     hideLaunch();
     clearTimeout(removeTimer);
+    clearTimeout(ender);
     document.getElementById(ID)?.remove();
   };
 }

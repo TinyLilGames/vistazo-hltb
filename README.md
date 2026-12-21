@@ -22,7 +22,7 @@ built for a handheld running Armada OS but usable anywhere Decky runs.
 - **Start (or Y) on a capsule** opens a short menu: Play, Add to…, Change artwork… (only with the SteamGridDB plugin), Uninstall, Properties.
 - The add-ons section and the retro / add-on shelves are removed.
 
-**Game launch screen**: while a game loads, hero art with darkened edges, how long to beat and your progress at the bottom left, and a spinner at the bottom right. Optional; off shows Steam's own.
+**Game launch**: the plain "Clean Game Launch" screen (after the CSS Loader theme by Niko) with a spinner at the bottom right and your progress bar at the bottom left while a game loads. Both are optional.
 
 **Look and menus**
 - **Obsidiana** black theme with Lima, Fucsia, Azul and Sobrio colors and a white text option, on a switch.
