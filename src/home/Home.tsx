@@ -1,4 +1,5 @@
-import { ACCENTS, pickedAccent, setAccent, useAccent } from "../accent";
+import { ACCENTS, MORE_ACCENTS, pickedAccent, setAccent, useAccent } from "../accent";
+import { pickCustomColor } from "../ColorPicker";
 import { safe } from "../safe";
 import { focusedByMouse, followMouse, navFocus, wakeNavigation } from "../focus";
 import { locale, num, t } from "../i18n";
@@ -464,18 +465,33 @@ function openGameMenu(game: Game, running: boolean, e: any) {
       ),
     );
   };
-  // The colour of this game's page: from its cover, or one of a few to pick.
+  // The colour of this game's page: from its cover, one of a few, one of a wider palette, or the player's own.
   const accentMenu = () => {
-    const now = pickedAccent(appid);
+    const now = pickedAccent(appid)?.toLowerCase() ?? null;
+    const swatch = (c: string, name: string) => (
+      <MenuItem key={c} onSelected={() => setAccent(appid, c)}>
+        <span style={{ color: c }}>●</span> {(now === c.toLowerCase() ? "✓ " : "") + name}
+      </MenuItem>
+    );
+    const known = [...ACCENTS, ...MORE_ACCENTS].some((c) => c.toLowerCase() === now);
+    const more = () =>
+      tryDo(() =>
+        showContextMenu(
+          <Menu label={t.accentMore}>
+            {MORE_ACCENTS.map((c, i) => swatch(c, i < 12 ? t.accentHues[i] : t.accentDeep(t.accentHues[i - 12])))}
+          </Menu>,
+          target,
+        ),
+      );
     tryDo(() =>
       showContextMenu(
         <Menu label={t.accentLabel}>
           <MenuItem onSelected={() => setAccent(appid, null)}>{(now ? "" : "✓ ") + t.accentAuto}</MenuItem>
-          {ACCENTS.map((c, i) => (
-            <MenuItem key={c} onSelected={() => setAccent(appid, c)}>
-              <span style={{ color: c }}>●</span> {(now === c ? "✓ " : "") + t.accentNames[i]}
-            </MenuItem>
-          ))}
+          {ACCENTS.map((c, i) => swatch(c, t.accentNames[i]))}
+          <MenuItem onSelected={more}>{t.accentMore}</MenuItem>
+          <MenuItem onSelected={() => pickCustomColor(appid, pickedAccent(appid), target)}>
+            {(now && !known ? "✓ " : "") + t.accentCustom}
+          </MenuItem>
         </Menu>,
         target,
       ),

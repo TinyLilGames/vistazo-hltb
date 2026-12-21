@@ -12,7 +12,7 @@ built for a handheld running Armada OS but usable anywhere Decky runs.
 - **How long to beat**, ported from *HLTB for Deck*: main, main + extras, completionist and all styles, a details button, optional text size and shadow.
 - **Live player count**, ported from *PlayCount*: icon, size, colors, rounded corners and animation.
 - **Progress bar** with a white dot for each how long to beat time you show.
-- **Accent color from the cover**: each game page takes the main color of its cover (progress bar, achievements ring, Play button, player-count dot and focus highlight). The chosen capsule on the home screen gets a border in the same color. Press Y on a game to pick another color for it, or turn it off in settings.
+- **Accent color from the cover**: each game page takes the main color of its cover (progress bar, achievements ring, Play button, player-count dot and focus highlight). The chosen capsule on the home screen gets a border in the same color. Press Y on a game to pick another color for it (32 colors, or any color with the custom sliders), or turn it off in settings.
 - **Movable box**: every item can be turned on or off and placed horizontally and vertically, always inside the box.
 - **Achievements**: your most recent one, then the next one to earn, with badge and player percentage.
 - The "From your Steam library" line and the family sharing "preferred copy" option are hidden.

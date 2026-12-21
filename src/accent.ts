@@ -59,19 +59,10 @@ function dominant(img: HTMLImageElement): string | null {
   const sum = Array.from({ length: 12 }, () => [0, 0, 0]);
   for (let i = 0; i < px.length; i += 4) {
     const [r, g, b] = [px[i], px[i + 1], px[i + 2]];
-    const max = Math.max(r, g, b);
-    const min = Math.min(r, g, b);
-    const v = max / 255;
-    const s = max ? (max - min) / max : 0;
-    if (s < 0.3 || v < 0.3 || px[i + 3] < 200) continue;
-    let h = 0;
-    if (max !== min) {
-      const d = max - min;
-      h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-      h = (h * 60 + 360) % 360;
-    }
+    const [h, sat, v] = rgbToHsv(r, g, b);
+    if (sat < 0.3 || v < 0.3 || px[i + 3] < 200) continue;
     const bin = Math.floor(h / 30) % 12;
-    const w = s * v;
+    const w = sat * v;
     weight[bin] += w;
     sum[bin][0] += r * w;
     sum[bin][1] += g * w;
@@ -85,22 +76,38 @@ function dominant(img: HTMLImageElement): string | null {
 
 // The same hue, brightened and made vivid enough to show on a dark page.
 function lift(r: number, g: number, b: number): [number, number, number] {
+  const [h, s, v] = rgbToHsv(r, g, b);
+  return fromHsv(h, Math.min(0.9, Math.max(0.55, s)), Math.min(0.95, Math.max(0.8, v)));
+}
+
+// Colour as hue (0-360), saturation and value (0-1), and back.
+export function rgbToHsv(r: number, g: number, b: number): [number, number, number] {
   const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  const d = max - min;
+  const d = max - Math.min(r, g, b);
   let h = 0;
   if (d) h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  h = (h * 60 + 360) % 360;
-  const s = Math.min(0.9, Math.max(0.55, max ? d / max : 0));
-  const v = Math.min(0.95, Math.max(0.8, max / 255));
+  return [(h * 60 + 360) % 360, max ? d / max : 0, max / 255];
+}
+
+export function fromHsv(h: number, s: number, v: number): [number, number, number] {
   const c = v * s;
   const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
   const m = v - c;
-  const [r1, g1, b1] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
-  return [(r1 + m) * 255, (g1 + m) * 255, (b1 + m) * 255];
+  const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+  return [(r + m) * 255, (g + m) * 255, (b + m) * 255];
 }
 
+export const hsvOf = (color: string) => rgbToHsv(...(rgb(color).split(", ").map(Number) as [number, number, number]));
+export const hsvHex = (h: number, s: number, v: number) => hex(...fromHsv(h, s, v));
+
 const hex = (...c: number[]) => "#" + c.map((x) => Math.round(Math.min(255, Math.max(0, x))).toString(16).padStart(2, "0")).join("");
+
+// The wider palette of the Y menu: twelve hues around the wheel, each bright and then deep.
+export const HUES = [0, 28, 42, 55, 85, 140, 170, 190, 212, 245, 275, 330];
+export const MORE_ACCENTS: string[] = [
+  ...HUES.map((h) => hsvHex(h, 0.7, 0.95)),
+  ...HUES.map((h) => hsvHex(h, 0.85, 0.7)),
+];
 
 const sources = (appid: number) => [
   `/assets/${appid}/library_600x900.jpg`,
