@@ -1,0 +1,5 @@
+/* Obsidiana · Sobrio: el anillo del foco en blanco; el lima queda solo para la acción principal y
+   lo activado. Para quien quiera la pantalla más tranquila. */
+:root:root {
+  --obs-ring: rgba(255, 255, 255, 0.9);
+}

@@ -1,14 +1,11 @@
 import { t } from "./i18n";
-import { ButtonItem, DropdownItem, Field, Focusable, PanelSection, PanelSectionRow, SliderField, ToggleField } from "@decky/ui";
-import { useEffect, useRef, useState } from "react";
-import { KEYBOARD_RADII } from "./extras";
+import { ButtonItem, DropdownItem, Field, Focusable, PanelSection, PanelSectionRow, ToggleField } from "@decky/ui";
+import { useState } from "react";
 import { AVATARS, CAPSULES, Settings, setSetting, useSettings } from "./settings";
 import { availableShelves } from "./home/data";
 import { checkForUpdate, installUpdate, useUpdate } from "./update";
-import { registerDoc, themeStatus } from "./palette";
+import { COLOR, COLORS, MOTION, TEXT, setThemeEnabled, setThemeOption, useTheme } from "./theme";
 import { HltbSettings, LayoutSettings, PlayersSettings } from "./BoxSettings";
-import { COLORS } from "./settings";
-import { launchStatus } from "./launch";
 
 // Vistazo's settings, in the quick access menu. Following the Apple, Android and Windows guidelines:
 // short labels that name what you get, never repeating the section title; one line that says what
@@ -83,46 +80,7 @@ export function SettingsPanel() {
       </PanelSection>
     </>
   );
-  const look = (
-    <>
-      <ThemeSection />
-      <PanelSection title={t.menusSection}>
-        {toggle("menuRound", t.menuRoundLabel, t.menuRoundDesc)}
-        {s.menuRound && (
-          <PanelSectionRow>
-            <SliderField
-              label={t.menuRadiusLabel}
-              value={s.menuRadius}
-              min={0}
-              max={40}
-              step={1}
-              showValue
-              valueSuffix="px"
-              resetValue={27}
-              onChange={(v: number) => setSetting("menuRadius", Math.round(v))}
-            />
-          </PanelSectionRow>
-        )}
-      </PanelSection>
-      <PanelSection title={t.moreSection}>
-        {toggle("cleanLaunch", t.cleanLaunchLabel, t.cleanLaunchDesc)}
-        {toggle("launchInfo", t.launchLabel, t.launchDesc)}
-        {s.launchInfo && <LaunchStatusRow />}
-        {toggle("hideVolume", t.hideVolumeLabel, t.hideVolumeDesc)}
-        {toggle("keyboardRound", t.keyboardRoundLabel, t.keyboardRoundDesc)}
-        {s.keyboardRound && (
-          <PanelSectionRow>
-            <DropdownItem
-              label={t.keyboardRadiusLabel}
-              rgOptions={KEYBOARD_RADII.map((n) => ({ data: n, label: `${n}px` }))}
-              selectedOption={s.keyboardRadius}
-              onChange={(o) => setSetting("keyboardRadius", o.data)}
-            />
-          </PanelSectionRow>
-        )}
-      </PanelSection>
-    </>
-  );
+  const look = <ThemeSection status={useTheme()} />;
 
   // The settings are a short menu of groups, each opening its own few settings: nothing to scroll
   // through to find one. Each row says in a few words how that group stands now.
@@ -181,13 +139,15 @@ export function SettingsPanel() {
         {body}
       </Focusable>
     );
+  const themeNow = useTheme();
+  const obsidiana = themeNow?.loader && themeNow.theme?.enabled ? `Obsidiana · ${t.colorNames[themeNow.theme.color] ?? ""}` : t.lookOff;
   // Three groups and the version: nothing to scroll through, each row says how its group stands.
   return (
     <>
       <PanelSection>
         {row("home", t.groupHome, `${t.shelvesCount(shelvesOn)} · ${t.capsuleNames[s.capsule]}`)}
         {row("page", t.groupPage, [s.players ? t.playersSection : "", s.hltbShow && hltbSummary ? t.hltbSection : "", s.progressShow ? t.progressLabel : ""].filter(Boolean).join(" · "))}
-        {row("look", t.groupLook, s.theme ? `Obsidiana · ${t.colorNames[s.color]}` : t.lookOff)}
+        {row("look", t.groupLook, obsidiana)}
       </PanelSection>
       <PanelSection title={t.updateSection}>
         <UpdateRows />
@@ -226,81 +186,52 @@ function UpdateRows() {
   );
 }
 
-// The Obsidiana theme (black and one vivid colour) with its options, then motion and text size. Its options
-// only show while it is on. The last line says which Steam windows it reached (the quick access menu is one).
-function ThemeSection() {
-  const s = useSettings();
-  const probe = useRef<HTMLSpanElement>(null);
-  const [reached, setReached] = useState<string>("");
-  // The quick access menu is its own window: hand its document over so the theme reaches it.
-  useEffect(() => registerDoc(probe.current?.ownerDocument), []);
-  useEffect(() => {
-    let alive = true;
-    const ask = () =>
-      Promise.resolve(themeStatus())
-        .then((r) => alive && setReached(r.error ? `${t.themeError}: ${r.error}` : r.tabs.length ? r.tabs.join(", ") : `${t.themeNone} (${r.seen.join(", ")})`))
-        .catch(() => alive && setReached(t.themeNone));
-    ask();
-    const again = window.setTimeout(ask, 3000);
-    return () => {
-      alive = false;
-      window.clearTimeout(again);
-    };
-  }, [s.theme, s.color, s.whiteText, s.menuRound, s.menuRadius, s.motion, s.textLarge]);
+// The Obsidiana theme, applied by CSS Loader. Its three options only show while it is on.
+function ThemeSection({ status }: { status: ReturnType<typeof useTheme> }) {
+  if (!status) return null;
+  const theme = status.loader ? status.theme : null;
+  const blockedBy = !status.loader ? t.needsLoader : !theme ? t.themeMissing : undefined;
+  const on = !!theme?.enabled;
   return (
-    <>
-      <PanelSection title={t.themeSection}>
-        <PanelSectionRow>
-          <span ref={probe} style={{ display: "none" }} />
-          <ToggleField label={t.themeOnLabel} description={t.themeOnDesc} checked={s.theme} onChange={(v) => setSetting("theme", v)} />
-        </PanelSectionRow>
-        {s.theme && (
-          <>
-            <PanelSectionRow>
-              <DropdownItem
-                label={t.colorLabel}
-                description={t.colorDesc}
-                rgOptions={COLORS.map((c) => ({ data: c, label: t.colorNames[c] }))}
-                selectedOption={s.color}
-                onChange={(o) => setSetting("color", o.data)}
-              />
-            </PanelSectionRow>
-            <PanelSectionRow>
-              <ToggleField label={t.whiteTextLabel} description={t.whiteTextDesc} checked={s.whiteText} onChange={(v) => setSetting("whiteText", v)} />
-            </PanelSectionRow>
-          </>
-        )}
-        {reached && (
+    <PanelSection title={t.themeSection}>
+      <PanelSectionRow>
+        <ToggleField
+          label={t.themeLabel}
+          description={blockedBy ?? t.themeDesc}
+          checked={on}
+          disabled={!!blockedBy}
+          onChange={setThemeEnabled}
+        />
+      </PanelSectionRow>
+      {theme && on && (
+        <>
           <PanelSectionRow>
-            <Field label={t.themeReached} description={reached} bottomSeparator="none" />
+            <DropdownItem
+              label={t.colorLabel}
+              description={t.colorDesc}
+              rgOptions={COLORS.map((c) => ({ data: c, label: t.colorNames[c] }))}
+              selectedOption={theme.color}
+              onChange={(o) => setThemeOption(COLOR, o.data)}
+            />
           </PanelSectionRow>
-        )}
-      </PanelSection>
-      <PanelSection title={t.textSection}>
-        <PanelSectionRow>
-          <ToggleField label={t.motionLabel} description={t.motionDesc} checked={s.motion} onChange={(v) => setSetting("motion", v)} />
-        </PanelSectionRow>
-        <PanelSectionRow>
-          <ToggleField label={t.textLargeLabel} description={t.textLargeDesc} checked={s.textLarge} onChange={(v) => setSetting("textLarge", v)} />
-        </PanelSectionRow>
-      </PanelSection>
-    </>
-  );
-}
-
-// What the launch screen has seen: which of its three triggers registered and the last launches it was told
-// about. If a launch shows nothing here, Steam did not announce it; if it shows lines, the page was asked for.
-function LaunchStatusRow() {
-  const [st, setSt] = useState(launchStatus());
-  useEffect(() => {
-    const id = window.setInterval(() => setSt(launchStatus()), 1000);
-    return () => window.clearInterval(id);
-  }, []);
-  const regs = ["start", "process", "page"].map((n, i) => `${n}${st.reg[i] ? " ✓" : " ✗"}`).join("  ");
-  const last = st.events.length ? st.events.join(" | ") : t.launchNone;
-  return (
-    <PanelSectionRow>
-      <Field label={t.launchStatusLabel} description={`${regs}${st.error ? `  ${st.error}` : ""}  —  ${last}`} bottomSeparator="none" />
-    </PanelSectionRow>
+          <PanelSectionRow>
+            <ToggleField
+              label={t.largeTextLabel}
+              description={t.largeTextDesc}
+              checked={theme.largeText}
+              onChange={(v) => setThemeOption(TEXT, v ? "Grande" : "Normal")}
+            />
+          </PanelSectionRow>
+          <PanelSectionRow>
+            <ToggleField
+              label={t.motionLabel}
+              description={t.motionDesc}
+              checked={theme.motion}
+              onChange={(v) => setThemeOption(MOTION, v ? "Yes" : "No")}
+            />
+          </PanelSectionRow>
+        </>
+      )}
+    </PanelSection>
   );
 }

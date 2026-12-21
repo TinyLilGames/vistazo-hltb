@@ -58,18 +58,10 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
-## Obsidiana (color theme styles)
-By m4rz3r0 (the Vistazo author), the CSS Loader theme Obsidiana, updated to the version shipped with Vistazo 0.21.5 (Obsidiana 1.31). Its stylesheet is included in `tools/obsidiana-shared.css`;
-`tools/gen-obsidiana.py` rewrites its class names so they survive Steam updates and produces `src/obsidiana.ts`. It can be turned off in settings.
-
-## Round Main Menu and QAM (rounded menus)
-By Theos and Metagawa, a CSS Loader theme. The idea and the corner layout (quick access menu rounds its left corners, main menu its
-right corners) follow it; no code is copied.
-
-## Clean Game Launch, Hide Volume Label, Rounded Keyboard (optional extras)
-CSS Loader themes by Niko (Clean Game Launch), Meembles + Star (Hide Volume Label) and CootMoon (Rounded Keyboard), rewritten as
-plugin options in `src/extras.ts`.
+## Obsidiana (color theme)
+By m4rz3r0 (the Vistazo author): the CSS Loader theme Obsidiana, version 1.31 as shipped with Vistazo 0.21.5. It is copied unchanged into `theme/Obsidiana`
+and installed into CSS Loader by `main.py`, as Vistazo does. CSS Loader (from the Decky store) applies it.
 
 ## Vistazo 0.21.4 fixes
-The top bar class lookups (`src/topBar.ts`), the safer game-page panel guard and the header avatar change in the quick access window were
-merged from Vistazo 0.21.4 by m4rz3r0.
+The top bar class lookups (`src/topBar.ts`), the safer game-page panel guard, the header avatar change in the quick access window and the
+theme installer (`main.py`, `src/theme.ts`) were taken from Vistazo 0.21.4 by m4rz3r0.

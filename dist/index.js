@@ -171,23 +171,19 @@ const es = {
     layoutDown: "Vertical",
     layoutDownDesc: "De arriba (0) a abajo (100).",
     layoutReset: "Restablecer posiciones",
-    themeOnLabel: "Tema Obsidiana (negro y un color)",
-    themeOnDesc: "Negro puro y un color vivo en todos los menús. Apágalo si algo se ve mal.",
     colorLabel: "Color",
     colorDesc: "De la selección y los botones principales.",
-    whiteTextLabel: "Texto blanco",
-    whiteTextDesc: "Texto blanco en los menús y ajustes, en lugar del azul pálido de Steam.",
     groupHome: "Pantalla de inicio",
     groupPage: "Ficha del juego",
     groupLook: "Aspecto y menús",
     groupBoxTitle: "Caja de la ficha",
-    menusSection: "Menús",
-    textSection: "Texto y movimiento",
-    moreSection: "Extras",
     themeSection: "Menús y texto",
-    themeReached: "Aplicado en",
-    themeNone: "No llegó a ninguna ventana",
-    themeError: "Error",
+    themeMissing: "No se pudo instalar. Reinicia Decky para reintentarlo.",
+    needsLoader: "Necesita CSS Loader, de la tienda de Decky.",
+    largeTextDesc: "Ajustes y menús más fáciles de leer.",
+    largeTextLabel: "Texto grande",
+    themeDesc: "Negro puro y un tono vivo en lo que se puede pulsar.",
+    themeLabel: "Obsidiana en toda la consola",
     colorNames: { Lima: "Lima", Fucsia: "Fucsia", Azul: "Azul", Sobrio: "Blanco" },
     motionLabel: "Movimiento",
     motionDesc: "Las portadas crecen al elegirlas y los cambios se suavizan.",
@@ -195,23 +191,6 @@ const es = {
     avatarLabel: "Tu foto",
     avatarDesc: "La forma de tu foto de perfil, arriba a la derecha.",
     avatarNames: { steam: "Como en Steam", rounded: "Esquinas redondeadas", round: "Redonda" },
-    cleanLaunchLabel: "Pantalla de inicio de juego limpia",
-    cleanLaunchDesc: "Una pantalla de «iniciando» más sencilla y rápida, sin los controles.",
-    launchLabel: "Rueda y progreso al iniciar",
-    launchDesc: "Una rueda abajo a la derecha y tu barra de progreso abajo a la izquierda mientras carga.",
-    launching: "Iniciando",
-    launchStatusLabel: "Estado de la pantalla de inicio",
-    launchNone: "aún no ha visto ningún inicio",
-    hideVolumeLabel: "Ocultar el texto del volumen",
-    hideVolumeDesc: "Quita la etiqueta del volumen. Puede dejar de funcionar tras una actualización de Steam.",
-    keyboardRoundLabel: "Teclado con esquinas redondeadas",
-    keyboardRoundDesc: "Redondea las teclas del teclado en pantalla.",
-    keyboardRadiusLabel: "Radio de las teclas",
-    textLargeLabel: "Texto grande",
-    textLargeDesc: "Texto más grande en las pantallas de ajustes de Steam.",
-    menuRoundLabel: "Esquinas redondeadas en los menús",
-    menuRoundDesc: "Redondea el menú rápido y el menú principal.",
-    menuRadiusLabel: "Radio de las esquinas",
     capsuleLabel: "Tamaño de las portadas",
     capsuleDesc: "El tamaño de las portadas en el inicio.",
     capsuleNames: { normal: "Normal", large: "Grande", xl: "Muy grande" },
@@ -353,23 +332,19 @@ const en = {
     layoutDown: "Vertical",
     layoutDownDesc: "From top (0) to bottom (100).",
     layoutReset: "Reset positions",
-    themeOnLabel: "Obsidiana theme (black and one color)",
-    themeOnDesc: "True black and one vivid color across the menus. Turn it off if something looks wrong.",
     colorLabel: "Color",
     colorDesc: "For the selection and main buttons.",
-    whiteTextLabel: "White text",
-    whiteTextDesc: "White text in menus and settings, in place of Steam's pale blue.",
     groupHome: "Home screen",
     groupPage: "Game page",
     groupLook: "Look and menus",
     groupBoxTitle: "Game page box",
-    menusSection: "Menus",
-    textSection: "Text and motion",
-    moreSection: "Extras",
     themeSection: "Menus and text",
-    themeReached: "Applied to",
-    themeNone: "Reached no window",
-    themeError: "Error",
+    themeMissing: "Couldn't install it. Restart Decky to try again.",
+    needsLoader: "Needs CSS Loader, from the Decky store.",
+    largeTextDesc: "Settings and menus easier to read.",
+    largeTextLabel: "Larger text",
+    themeDesc: "True black, and one vivid color for what you can press.",
+    themeLabel: "Obsidiana everywhere",
     colorNames: { Lima: "Lime", Fucsia: "Fuchsia", Azul: "Blue", Sobrio: "White" },
     motionLabel: "Motion",
     motionDesc: "Covers grow when chosen and changes ease in.",
@@ -377,23 +352,6 @@ const en = {
     avatarLabel: "Your picture",
     avatarDesc: "The shape of your profile picture, at the top right.",
     avatarNames: { steam: "As Steam shows it", rounded: "Rounded corners", round: "Round" },
-    cleanLaunchLabel: "Clean game launch screen",
-    cleanLaunchDesc: "A simpler, quicker \"launching\" screen, without the controller layout.",
-    launchLabel: "Spinner and progress on launch",
-    launchDesc: "A spinner at the bottom right and your progress bar at the bottom left while it loads.",
-    launching: "Launching",
-    launchStatusLabel: "Launch screen status",
-    launchNone: "no launch seen yet",
-    hideVolumeLabel: "Hide volume label",
-    hideVolumeDesc: "Removes the volume text. May stop working after a Steam update.",
-    keyboardRoundLabel: "Rounded keyboard",
-    keyboardRoundDesc: "Rounds the keys of the on-screen keyboard.",
-    keyboardRadiusLabel: "Key corner radius",
-    textLargeLabel: "Large text",
-    textLargeDesc: "Bigger text in Steam's settings screens.",
-    menuRoundLabel: "Rounded menu corners",
-    menuRoundDesc: "Rounds the quick access menu and the main menu.",
-    menuRadiusLabel: "Corner radius",
     capsuleLabel: "Capsule size",
     capsuleDesc: "How big the covers are on the home screen.",
     capsuleNames: { normal: "Normal", large: "Large", xl: "Extra large" },
@@ -1197,7 +1155,7 @@ async function mostCompatible(appName, appId, hltbGameId) {
     const fb = await fetchGameData(fallbackId);
     return fb && (fb.profile_steam === appId || fb.profile_steam_alt === appId) ? fb : null;
 }
-const hours$2 = (seconds) => (seconds > 0 ? (seconds / 60 / 60).toFixed(1) : EMPTY_STAT);
+const hours$1 = (seconds) => (seconds > 0 ? (seconds / 60 / 60).toFixed(1) : EMPTY_STAT);
 // ----------------------------------------------------------------------------- stats + caching
 const HOUR = 60 * 60 * 1000;
 const WEEK_H = 7 * 24;
@@ -1230,10 +1188,10 @@ async function load$1(appId, appName, isSteamGame) {
         if (!g)
             return null;
         const stats = {
-            mainStat: hours$2(g.comp_main),
-            mainPlusStat: hours$2(g.comp_plus),
-            completeStat: hours$2(g.comp_100),
-            allStylesStat: hours$2(g.comp_all),
+            mainStat: hours$1(g.comp_main),
+            mainPlusStat: hours$1(g.comp_plus),
+            completeStat: hours$1(g.comp_100),
+            allStylesStat: hours$1(g.comp_all),
             gameId: g.game_id,
             lastUpdatedAt: Date.now(),
             version: STATS_VERSION,
@@ -1334,9 +1292,7 @@ const CAPSULES = ["normal", "large", "xl"];
 const CAPSULE_H = { normal: 150, large: 210, xl: 260 };
 const AVATARS = ["round", "rounded", "steam"];
 const KEY$1 = "vistazo:settings";
-const COLORS = ["Lima", "Fucsia", "Azul", "Sobrio"];
-const DEFAULTS = { aOpensPage: false, shelves: ["installed"], avatar: "round", capsule: "large", menuRound: true, menuRadius: 27, whiteText: true, theme: true, color: "Lima", textLarge: false, cleanLaunch: true, launchInfo: true, hideVolume: true, keyboardRound: true, keyboardRadius: 10, motion: true,
-    hltbShow: true, progressShow: true, statsX: 50, statsY: 100,
+const DEFAULTS = { aOpensPage: false, shelves: ["installed"], avatar: "round", capsule: "large", hltbShow: true, progressShow: true, statsX: 50, statsY: 100,
     hltbMain: true, hltbMainPlus: true, hltbComplete: true, hltbAllStyles: true, hltbDetails: true,
     hltbCustom: false, hltbTextShadow: false, hltbTextScale: 100, hltbX: 50, hltbY: 45,
     players: true, playersIcon: "dot", playersAnimate: true, playersSize: 1, playersHideOnline: false, playersX: 50, playersY: 0,
@@ -1363,11 +1319,6 @@ function read() {
         out.capsule = DEFAULTS.capsule;
     if (!PLAYER_ICONS.includes(out.playersIcon))
         out.playersIcon = DEFAULTS.playersIcon;
-    out.menuRadius = Math.min(40, Math.max(0, Math.round(Number(out.menuRadius ?? 27)) || 0));
-    if (!COLORS.includes(out.color))
-        out.color = DEFAULTS.color;
-    if (![1, 2.5, 5, 7.5, 10, 12.5, 15, 17.5, 20].includes(out.keyboardRadius))
-        out.keyboardRadius = 10;
     for (const k of ["hltbX", "hltbY", "playersX", "playersY", "statsX", "statsY"])
         out[k] = Math.min(100, Math.max(0, Math.round(Number(out[k] ?? DEFAULTS[k]))));
     out.hltbTextScale = Math.min(150, Math.max(75, Number(out.hltbTextScale) || 100));
@@ -1378,7 +1329,7 @@ function read() {
     return out;
 }
 let current = read();
-const listeners$1 = new Set();
+const listeners$2 = new Set();
 const settings = () => current;
 function setSetting(key, value) {
     if (current[key] === value)
@@ -1390,22 +1341,22 @@ function setSetting(key, value) {
     catch {
         /* storage unavailable: the choice lasts until Steam restarts */
     }
-    for (const fn of listeners$1)
+    for (const fn of listeners$2)
         fn(current);
 }
 // For what is not a component: called with the settings every time one changes.
 function onSettings(fn) {
-    listeners$1.add(fn);
+    listeners$2.add(fn);
     return () => {
-        listeners$1.delete(fn);
+        listeners$2.delete(fn);
     };
 }
 function useSettings() {
     const [s, set] = SP_REACT.useState(current);
     SP_REACT.useEffect(() => {
-        listeners$1.add(set);
+        listeners$2.add(set);
         return () => {
-            listeners$1.delete(set);
+            listeners$2.delete(set);
         };
     }, []);
     return s;
@@ -2318,7 +2269,7 @@ function readShelf(id) {
     }
 }
 // Images: the user's own custom art first, then Steam's cache, then the CDN.
-const overview$1 = (appid) => safe(() => appStore.GetAppOverviewByAppID(appid), null);
+const overview = (appid) => safe(() => appStore.GetAppOverviewByAppID(appid), null);
 const custom = (kind, o) => safe(() => appStore[kind](o), []);
 const cdn = (id, file) => `https://shared.steamstatic.com/store_item_assets/steam/apps/${id}/${file}`;
 // Kept per game until the shelf is read again: the same list (same identity) on every render, so a
@@ -2327,7 +2278,7 @@ const portraits = new Map();
 function portraitUrls(g) {
     let list = portraits.get(g.appid);
     if (!list) {
-        const o = overview$1(g.appid);
+        const o = overview(g.appid);
         list = [...custom("GetCustomVerticalCapsuleURLs", o)];
         if (g.steam) {
             list.push(...safe(() => appStore.GetCachedVerticalCapsuleURL(o), []));
@@ -2338,7 +2289,7 @@ function portraitUrls(g) {
     return list;
 }
 function steamArt(g, kind, file) {
-    const list = [...custom(kind, overview$1(g.appid))];
+    const list = [...custom(kind, overview(g.appid))];
     if (g.steam)
         list.push(`/assets/${g.appid}/${file}`, `/assets/${g.appid}_${file}`, cdn(g.appid, file));
     return list;
@@ -2883,7 +2834,7 @@ function Img({ srcs, className, fallback, lazy, onGiveUp, }) {
             setI(i + 1);
         }, onLoad: (e) => (e.currentTarget.dataset.ready = "") }));
 }
-function hours$1(min) {
+function hours(min) {
     if (min <= 0)
         return t.notPlayedYet;
     if (min < 60)
@@ -3323,7 +3274,7 @@ function Home() {
         ? [
             playing ? { text: t.playingNow, tone: "playing" } : null,
             focused.platform ? { text: focused.platform } : null,
-            { text: hours$1(focused.minutes) },
+            { text: hours(focused.minutes) },
             achievements?.total
                 ? {
                     text: won === "platinum"
@@ -3349,55 +3300,6 @@ function Home() {
                             centerInRow(e);
                         }, onActivate: openLibrary, onOKActionDescription: t.openLibrary, children: [SP_JSX.jsx(LibraryIcon, {}), SP_JSX.jsx("span", { children: t.wholeLibrary })] })] }, shelf)] }));
 }
-
-// Small CSS Loader themes brought in as options. Their class names are matched by the readable part
-// only (the hash after it changes with Steam updates); the volume label has no readable part, so
-// that one can stop working after a Steam update.
-// "Clean Game Launch" (Niko): a plainer, quicker "launching" screen.
-const CLEAN_LAUNCH = `
-[class*="applaunchingdetails_ControlOverviewContainer_"], [class*="applaunchingdetails_Divider_"] { display: none; }
-[class*="applaunchingdetails_LogoOrTitleContainer_"] { animation-name: vz-slide; animation-duration: 800ms; min-height: 100%; height: 90vh; }
-[class*="applaunchingdetails_LaunchStatus_"] { text-transform: uppercase; animation: vz-slide2 1.35s; }
-@keyframes vz-slide { 0% { transform: translateY(-100vh) scaleY(2.5) scaleX(.2); transform-origin: 50% 0; filter: blur(40vh); opacity: 0; } 100% { transform: translateY(0) scaleY(1) scaleX(1); transform-origin: 50% 50%; filter: blur(0); opacity: 1; } }
-@keyframes vz-slide2 { 0% { transform: translateY(100vh) scaleY(2.5) scaleX(.2); transform-origin: 50% 100%; filter: blur(40vh); opacity: 0; } 100% { transform: translateY(0) scaleY(1) scaleX(1); transform-origin: 50% 50%; filter: blur(0); opacity: 1; } }
-`;
-// "Hide Volume Label" (Meembles + Star).
-const HIDE_VOLUME = `._262HYOO7NeVYCDvFcy8-BF { display: none !important; }`;
-const KEYBOARD_RADII = [1, 2.5, 5, 7.5, 10, 12.5, 15, 17.5, 20];
-// "Rounded Keyboard" (CootMoon).
-const keyboard = (px) => `
-:root { --keyboard-rounding-amount: ${px}px !important; }
-.DefaultTheme [class*="virtualkeyboard_KeyboardKey_"] { border-radius: var(--keyboard-rounding-amount); box-shadow: 0 0 2.5px #1d1d1dcf; transform: scale(0.98); }
-.DefaultTheme [class*="virtualkeyboard_Touched_"] { z-index: 999; }
-.DefaultTheme [class*="virtualkeyboard_KeyboardExtendedRow_"] [class*="virtualkeyboard_KeyboardExtendedKey_"] { border-radius: var(--keyboard-rounding-amount); }
-`;
-function extrasCss(s) {
-    return [
-        s.cleanLaunch ? CLEAN_LAUNCH : "",
-        s.hideVolume ? HIDE_VOLUME : "",
-        s.keyboardRound ? keyboard(s.keyboardRadius) : "",
-    ]
-        .join("")
-        .trim();
-}
-// White text by default in the menus and settings. Steam's own text there is a pale blue that
-// disappears on the black theme. At the lowest priority, so Obsidiana's deliberate greys and its dark
-// text on the accent-filled buttons (`.Primary`) still win.
-const WHITE_TEXT = `
-:where([class*="quickaccessmenu_"] *, [class*="mainmenu_"] *, [class*="gamepadcontextmenu_"] *, [class*="gamepaddialog_"] *, [class*="gamepadtabbedpage_"] *, [class*="gamepadpagedsettings_"] *):not(.Primary):not(.Primary *):not(a) {
-  color: var(--obs-text, #ffffff) !important;
-}
-`;
-// Larger text in Steam's settings screens (Obsidiana's "large text" step): the title 28 px, labels
-// 19, section titles and descriptions 15, buttons 17.
-const COLUMN = '[class*="gamepadpagedsettings_PagedSettingDialog_ContentColumn_"]';
-const LARGE_TEXT = `
-[class*="3A_c3YHYd4YIjA8Y-olnPl"], .DialogControlsSectionHeader, .DialogSubHeader, ${COLUMN} .SettingsDialogSubHeader { font-size: 15px !important; }
-${COLUMN} .DialogHeader { font-size: 28px !important; }
-${COLUMN} [class*="gamepaddialog_FieldLabel_"] { font-size: 19px !important; }
-${COLUMN} [class*="gamepaddialog_FieldDescription_"] { font-size: 15px !important; }
-${COLUMN} button.DialogButton { font-size: 17px !important; }
-`;
 
 const NAME = "Vistazo +HLTB";
 const LATEST = "https://api.github.com/repos/TinyLilGames/vistazo-hltb/releases/latest";
@@ -3443,7 +3345,7 @@ const readSaved = (r) => readRelease({
 let saved = load();
 let checking = false;
 let failed = false;
-const listeners = new Set();
+const listeners$1 = new Set();
 function save(next) {
     saved = { ...saved, ...next };
     try {
@@ -3458,9 +3360,9 @@ function state() {
     const available = !!saved.latest && !!current && isNewer(saved.latest.version, current);
     return { current, latest: saved.latest, available, checking, failed };
 }
-const publish = () => {
+const publish$1 = () => {
     const s = state();
-    for (const fn of listeners)
+    for (const fn of listeners$1)
         fn(s);
 };
 // Asks GitHub. Without `force` it keeps to once a day.
@@ -3470,7 +3372,7 @@ async function checkForUpdate(force = false) {
         return;
     checking = true;
     failed = false;
-    publish();
+    publish$1();
     try {
         const reply = await fetch(LATEST, { headers: { Accept: "application/vnd.github+json" } });
         if (!reply.ok)
@@ -3482,7 +3384,7 @@ async function checkForUpdate(force = false) {
         console.warn("[Vistazo] update check", e);
     }
     checking = false;
-    publish();
+    publish$1();
 }
 let asked = 0;
 // Opens Decky's own "update plugin" dialog for the newest release.
@@ -3517,173 +3419,138 @@ function watchUpdates() {
 function useUpdate() {
     const [s, set] = SP_REACT.useState(state);
     SP_REACT.useEffect(() => {
-        listeners.add(set);
+        listeners$1.add(set);
         set(state());
         return () => {
-            listeners.delete(set);
+            listeners$1.delete(set);
         };
     }, []);
     return s;
 }
 
-// Generated by tools/gen-obsidiana.py from tools/obsidiana-shared.css. Do not edit by hand.
-const OBSIDIANA_CSS = ":root {\n  --obs-bg: #000000;\n  --obs-surface: #121212;\n  --obs-surface-2: #1c1c1c;\n  --obs-accent: #b8f35a;\n  --obs-accent-rgb: 184, 243, 90;\n  --obs-accent-2: #8fd63f;\n  --obs-on-accent: #0b0f05;\n  --obs-radius: 12px;\n  --obs-ring: var(--obs-accent);\n  --obs-danger: #ff6b6b;\n  --obs-warn: #ffbe5c;\n  --obs-mode: #b9a6ff;\n  --obs-ingame: #5fd8a0;\n  --obs-reward: #f5cf5a;\n}\n[class*=\"gamepadui_BasicHome_\"][class*=\"gamepadui_OpaqueBackground_\"],\n:is([class*=\"gamepadlibrary_GamepadLibrary_\"], .g6lu19dQygE-),\n:is([class*=\"appdetails_ScrollContainer_\"][class*=\"appdetails_Glassy_\"], [data-vz-page]) {\n  background: var(--obs-bg) !important;\n}\n[class*=\"gamepadtabbedpage_Tab_\"] {\n  border-radius: 999px !important;\n  transition: background-color 120ms ease, color 120ms ease;\n}\n[class*=\"libraryassetimage_Container_\"],\n[class*=\"libraryassetimage_GreyBackground_\"],\n:is([class*=\"allcollections_Collection_\"], [class*=\"appportrait_InCollection_\"]) {\n  border-radius: var(--obs-radius) !important;\n}\n[class*=\"libraryassetimage_GreyBackground_\"],\n:is([class*=\"allcollections_Collection_\"], [class*=\"appportrait_InCollection_\"]) {\n  background-color: var(--obs-surface) !important;\n}\n[class*=\"appportrait_LibraryItemBoxShine_\"] {\n  display: none !important;\n}\n[class*=\"basicappdetailssectionstyler_PlaySection_\"] {\n  background-color: rgba(0, 0, 0, 0.72) !important;\n}\n:is([class*=\"appactionbutton_PlayButton_\"], .KdVXoRuMVqo-),\n.romm-btn-play {\n  color: var(--obs-on-accent) !important;\n  border-radius: 12px !important;\n  font-weight: 700 !important;\n}\n:is([class*=\"appactionbutton_PlayButton_\"], .KdVXoRuMVqo-) *,\n.romm-btn-play * {\n  color: var(--obs-on-accent) !important;\n}\nbutton[class*=\"gamepaddialog_Button_\"].DialogButton {\n  border-radius: 10px !important;\n}\nbutton[class*=\"gamepaddialog_Button_\"].DialogButton.gpfocus,\nbutton[class*=\"gamepaddialog_Button_\"].DialogButton.Primary {\n  background: var(--obs-accent) !important;\n  color: var(--obs-on-accent) !important;\n}\n.ModalPosition_Content > div:not(.ModalPosition_TopBar):not(.ModalPosition_Dismiss) {\n  border-radius: var(--obs-radius);\n}\n[class*=\"gamepaddialog_ToggleSwitch_\"][class*=\"gamepaddialog_On_\"] [class*=\"gamepaddialog_ToggleRail_\"] {\n  background: var(--obs-accent) !important;\n}\n[class*=\"gamepadslider_SliderTrack_\"] {\n  --left-track-color: var(--obs-accent) !important;\n}\n[class*=\"quickaccessmenu_QuickAccessMenu_\"],\n:is([class*=\"mainmenu_Menu_\"], .cTzdmBsj0u8-) {\n  background: var(--obs-bg) !important;\n}\n:is([class*=\"mainmenu_Item_\"], .K8qCeOKfwRI-).gpfocus {\n  background: var(--obs-focus-bg) !important;\n  border-radius: 10px !important;\n}\n:is([class*=\"mainmenu_ActiveDot_\"], .qoFVlqx8dbI-) {\n  background: #ececec !important;\n}\n.romm-play-section-row {\n  align-items: center;\n}\n.romm-btn-play {\n  border-radius: 12px !important;\n  font-size: 18px !important;\n  letter-spacing: 0.02em;\n}\n.romm-btn-dropdown {\n  background: var(--obs-accent-2) !important;\n  color: var(--obs-on-accent) !important;\n  border-radius: 12px !important;\n  margin-left: 8px !important;\n  width: 44px !important;\n}\n.romm-btn-dropdown svg { fill: var(--obs-on-accent) !important; color: var(--obs-on-accent) !important; }\n.romm-info-header {\n  font-size: 12px !important;\n  font-weight: 700 !important;\n  letter-spacing: 0.06em !important;\n}\n.romm-info-value {\n  font-size: 16px !important;\n  font-weight: 500 !important;\n  width: auto !important;\n}\n.romm-gear-btn {\n  width: 48px !important;\n  height: 48px !important;\n  border-radius: 10px !important;\n  background: var(--obs-surface-2) !important;\n}\n.romm-tab-bar {\n  justify-content: center !important;\n  gap: 6px;\n  height: auto !important;\n  padding: 14px 24px !important;\n  background: var(--obs-bg) !important;\n}\n.romm-tab {\n  font-size: 14px !important;\n  font-weight: 700 !important;\n  letter-spacing: 0.06em !important;\n  padding: 8px 20px !important;\n  height: auto !important;\n  width: auto !important;\n  border-bottom: none !important;\n  border-radius: 999px !important;\n  color: #c9cdd2 !important;\n}\n.romm-tab-content {\n  background: var(--obs-bg) !important;\n}\n.romm-panel-section-title {\n  font-size: 12px !important;\n  font-weight: 700 !important;\n  letter-spacing: 0.06em !important;\n  color: var(--obs-accent) !important;\n}\n.romm-panel-label { font-size: 13px !important; }\n.romm-panel-tag {\n  border-radius: 999px !important;\n}\n[class*=\"focusring_FocusRing_\"] {\n  border-color: var(--obs-ring) !important;\n}\n.BasicUI [class*=\"sharedappdetailsheader_TopCapsule_\"]:not([class*=\"sharedappdetailsheader_FullscreenEnterStart_\"]):not([class*=\"sharedappdetailsheader_FullscreenEnterDone_\"]) {\n  height: 35vh !important;\n}\n[class*=\"sharedappdetailsheader_HeaderBackgroundImage_\"] {\n  object-position: center 30% !important;\n}\n:is([class*=\"appactionbutton_PlayButtonContainer_\"], .-hiWGIFEsJs-) {\n  background: transparent !important;\n  border-radius: 12px !important;\n  overflow: hidden;\n}\n:is([class*=\"appdetailsplaysection_MenuButton_\"], ._9bDYflwE-1c-) {\n  border-radius: 12px !important;\n}\n.romm-play-section-row :is([class*=\"appactionbutton_PlayButtonContainer_\"], .-hiWGIFEsJs-) {\n  overflow: visible !important;\n  width: auto !important;\n}\n.romm-play-section-row .romm-btn-play.DialogButton {\n  background: linear-gradient(to right, var(--obs-accent), var(--obs-accent-2)) !important;\n  border-radius: 12px !important;\n}\n.romm-play-section-row .romm-btn-dropdown { margin-left: 12px !important; box-shadow: none !important; }\n.romm-gear-btn { box-shadow: none !important; }\n.romm-play-section-row .romm-btn-dropdown {\n  background: var(--obs-surface-2) !important;\n  color: var(--obs-accent) !important;\n}\n.romm-play-section-row .romm-btn-dropdown svg { fill: var(--obs-accent) !important; color: var(--obs-accent) !important; }\n[class*=\"gamepadhomerecentgames_RecentGamesBackgroundImages_\"] {\n  filter: saturate(0.9) brightness(0.55);\n}\n[class*=\"gamepadhomerecentgames_RecentGamesBackgroundContainer_\"]::after {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  background: linear-gradient(to bottom, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.55) 60%, #000 100%);\n  pointer-events: none;\n}\n[class*=\"gamepadhomerecentgames_RecentGamesHeaderLabel_\"] {\n  font-size: 14px !important;\n  font-weight: 600 !important;\n  letter-spacing: normal !important;\n  text-transform: none !important;\n  color: rgba(255, 255, 255, 0.55) !important;\n}\n[class*=\"basicgamecarousel_Featured_\"] [class*=\"appportrait_LibraryItemBox_\"] {\n  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);\n}\n[class*=\"basicgamecarousel_BasicGameCarouselItem_\"]:not(:has([class*=\"basicgamecarousel_Featured_\"])) [class*=\"appportrait_LibraryItemBox_\"]:not(.gpfocus) {\n  opacity: 0.85;\n}\n[class*=\"basicgamecarousel_CarouselGameLabel_\"] [class*=\"appportrait_Message_\"] {\n  font-size: 22px !important;\n  font-weight: 700 !important;\n}\n[class*=\"basicgamecarousel_CarouselGameLabel_\"] [class*=\"appportrait_SubMessage_\"],\n[class*=\"basicgamecarousel_Play_\"] {\n  color: var(--obs-accent) !important;\n  font-size: 13px !important;\n  letter-spacing: 0.04em;\n}\n:is([class*=\"recentlycompleted_Header_\"], .fWRX0yh9hj0-),\n:is([class*=\"homestorecarousel_Header_\"], .fWRX0yh9hj0-),\n:is([class*=\"recentlycompleted_Header_\"], .fWRX0yh9hj0-) *,\n:is([class*=\"homestorecarousel_Header_\"], .fWRX0yh9hj0-) * {\n  font-size: 14px !important;\n  font-weight: 600 !important;\n  letter-spacing: normal !important;\n  text-transform: none !important;\n  color: rgba(255, 255, 255, 0.55) !important;\n}\n[class*=\"gamepadhomewhatsnew_LibraryHomeWhatsNew_\"] .ReactVirtualized__Grid__innerScrollContainer > div > div > div:nth-child(2) {\n  border-radius: var(--obs-radius);\n  overflow: hidden;\n  background: var(--obs-surface) !important;\n}\n[class*=\"gamepadhomewhatsnew_LibraryHomeWhatsNew_\"] .ReactVirtualized__Grid__innerScrollContainer > div > div > div:nth-child(2) > div:last-child {\n  background: var(--obs-surface) !important;\n}\n[class*=\"gamepadhomewhatsnew_LibraryHomeWhatsNew_\"] .gpfocus,\n[class*=\"recentlycompleted_RecentlyCompletedItem_\"].gpfocus,\n[class*=\"gamecapsule_GameCapsule_\"].gpfocus {\n  box-shadow: var(--obs-glow) !important;\n  border-radius: var(--obs-radius);\n}\n[class*=\"recentlycompleted_RecentlyCompletedItem_\"] {\n  background: var(--obs-surface) !important;\n  border-radius: var(--obs-radius) !important;\n  overflow: hidden;\n}\n[class*=\"recentlycompleted_BottomSection_\"] { background: var(--obs-surface-2) !important; }\n[class*=\"appportrait_LibraryItemBox_\"],\n[class*=\"appportrait_LibraryItemBox_\"] [class*=\"libraryassetimage_Container_\"],\n[class*=\"basicgamecarousel_BasicGameCarouselItemMediaContainer_\"] [class*=\"libraryassetimage_Container_\"] {\n  border-radius: var(--obs-radius) !important;\n  overflow: hidden !important;\n}\n[class*=\"appportrait_LibraryItemBox_\"] [class*=\"libraryassetimage_Image_\"],\n[class*=\"basicgamecarousel_BasicGameCarouselItemMediaContainer_\"] [class*=\"libraryassetimage_Image_\"] {\n  border-radius: var(--obs-radius) !important;\n}\n:root { --obs-glow: 0 0 0 1.5px var(--obs-ring); --obs-motion: 0; }\n[class*=\"backgroundglass_DrawBackground_\"] {\n  background-color: rgba(0, 0, 0, 0.9) !important;\n  backdrop-filter: none !important;\n}\n[class*=\"quickaccessmenu_Title_\"] { background: #000 !important;}\n[class*=\"quickaccessmenu_Tabs_\"]::after { display: none !important; }\n[class*=\"quickaccessmenu_Tab_\"][class*=\"quickaccessmenu_Selected_\"] {\n  background: transparent !important;\n  border-radius: 12px !important;\n}\n[class*=\"quickaccesscontrols_PanelSection_\"] {\n  margin: 2px 8px 12px !important;\n}\n[class*=\"quickaccesscontrols_PanelSectionTitle_\"] {\n  color: rgba(255, 255, 255, 0.5) !important;\n  text-transform: none !important;\n  letter-spacing: 0 !important;\n}\n:is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-)::after { display: none !important; }\n[class*=\"gamepaddialog_StandaloneFieldSeparator_\"] { background: transparent !important; }\n[class*=\"quickaccesscontrols_EmptyNotifications_\"]::before { border: none !important; }\n[class*=\"gamepaddialog_ToggleRail_\"] { background: rgba(255, 255, 255, 0.14) !important; }\n[class*=\"gamepaddialog_ToggleRail_\"]::before { background: var(--obs-accent) !important; }\n[class*=\"gamepaddialog_ToggleSwitch_\"] { background: #d6d6d6 !important; box-shadow: none !important; }\n[class*=\"gamepadslider_SliderHandle_\"] {\n  background: var(--obs-accent) !important;\n  box-shadow: none !important;\n  transform: scale(0.7);\n}\nbutton[class*=\"gamepaddialog_Button_\"].DialogButton:not(.Primary) {\n  background: rgba(255, 255, 255, 0.06) !important;\n  color: #dcdcdc !important;\n  border: none !important;\n}\nbutton[class*=\"gamepaddialog_Button_\"].DialogButton.gpfocus:not(.Primary) {\n  background: var(--obs-focus-bg) !important;\n  color: var(--obs-focus-fg) !important;\n}\n:is([class*=\"header_Header_\"], .fWRX0yh9hj0-)::before,\n[class*=\"gamepadtabbedpage_TabHeaderRowWrapper_\"]::before {\n  background: #000 !important;\n}\n[class*=\"footer_BasicFooter_\"] {\n  background: #000 !important;\n  border-top: none !important;\n}\n[class*=\"gamepadtabbedpage_Tab_\"][class*=\"gamepadtabbedpage_Selected_\"] {\n  background: transparent !important;\n  box-shadow: none !important;\n}\n[class*=\"gamepadtabbedpage_Tab_\"][class*=\"gamepadtabbedpage_Selected_\"] * {\n  color: #ffffff !important;\n}\n[class*=\"gamepadtabbedpage_Glyphs_\"] img { opacity: 0.35; }\n[class*=\"appgrid_AppGridSectionHeader_\"]::after { display: none !important; }\n[class*=\"appgrid_AppGridSectionHeader_\"] { box-shadow: none !important; }\n[class*=\"appportrait_LibraryItemBox_\"],\n:is([class*=\"allcollections_Collection_\"], [class*=\"appportrait_InCollection_\"]) { box-shadow: none !important; }\n[class*=\"appportrait_LibraryItemBox_\"].gpfocus { outline: 1.5px solid var(--obs-ring) !important; outline-offset: var(--obs-ring-gap) !important; }\n[class*=\"gamepadsearch_GamepadSearch_\"] { background: #000 !important; }\n[class*=\"searchbar_SearchFieldBackground_\"],\n[class*=\"searchbar_SearchFieldBackground_\"]:is([class*=\"searchbar_WhiteBackground_\"], ._5Q30t2I8sJU-) {\n  background: rgba(255, 255, 255, 0.08) !important;\n}\n[class*=\"searchbar_SearchBox_\"] { color: #ececec !important; caret-color: var(--obs-accent); }\n[class*=\"gamepadpagedsettings_PagedSettingsDialog_\"],\n.gamepadpagedsettings_PagedSettingsDialog_PageListColumn_2EZ3o,\n.gamepadpagedsettings_PagedSettingDialog_ContentColumn_3JPle {\n  background: #000 !important;\n}\n[class*=\"gamepadpage_GamepadPage_\"] { background: #000 !important; }\n.gamepadpagedsettings_PagedSettingsDialog_PageListColumn_2EZ3o .gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r {\n  background: transparent !important;\n  color: rgba(255, 255, 255, 0.55) !important;\n}\n.gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r[class*=\"gamepadpagedsettings_Active_\"]::before,\n.gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r[class*=\"gamepadpagedsettings_Active_\"]::after {\n  display: none !important;\n}\n.gamepadpagedsettings_PagedSettingsDialog_PageListColumn_2EZ3o .gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r.gpfocus {\n  border-radius: 12px !important;\n}\n.PageListColumn > .gamepadpagedsettings_PagedSettingsDialog_PageList_3c_Jp { padding-top: 46px !important; }\n[class*=\"controllerconfigurator_ControllerConfiguratorMain_\"],\n[class*=\"controllerconfigurator_TopSection_\"],\n[class*=\"controllerconfigurator_BottomSection_\"] { background: var(--obs-bg) !important; }\n[class*=\"controllerconfigurator_BottomSection_\"] :is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-):not(.gpfocus):not(.gpfocuswithin) { background: var(--obs-surface) !important; }\n[class*=\"controllerconfigurator_BottomSection_\"] :is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-) { border-radius: var(--obs-radius) !important; }\n._RiDEAdV4_Reset {\n  text-transform: none !important;\n  letter-spacing: 0 !important;\n  font-size: var(--obs-fs-section) !important;\n  font-weight: 600 !important;\n  color: rgba(255, 255, 255, 0.55) !important;\n}\n.DialogControlsSectionHeader {\n  text-transform: none !important;\n  letter-spacing: 0 !important;\n  border-bottom: none !important;\n  font-size: var(--obs-fs-section) !important;\n  font-weight: 600 !important;\n  color: rgba(255, 255, 255, 0.55) !important;\n  padding-left: 16px !important;\n}\n.DialogLabel { text-transform: none !important; letter-spacing: 0 !important; }\na[href]:not([class]) { color: var(--obs-accent) !important; }\n.gamepadpagedsettings_PagedSettingDialog_ContentColumn_3JPle :is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-) {\n  background: transparent !important;\n}\n[class*=\"appgrid_Rule_\"] { display: none !important; }\n[class*=\"searchbar_SearchIconLeft_\"] { color: rgba(255, 255, 255, 0.6) !important; }\n.gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r { border-left: none !important; }\n:is([class*=\"virtualkeyboard_Keyboard_\"], .Panel[class*=\"Layout_\"]:has([class*=\"virtualkeyboard_KeyboardKey_\"]),\n    .Panel:has(> [class*=\"Row_\"] [class~='KeyTheme_SwitchKeys_ABC'])) {\n  background: #000 !important;\n  --key-shift-label-color: #aaa !important;\n  --key-focused-shift-label-color: #ddd !important;\n  --key-deadkeyinactive-color: #aaa !important;\n  --key-deadkeyactive-color: var(--obs-accent) !important;\n  --key-focused-action-button-left-color: #fff !important;\n  --key-focused-action-button-right-color: #fff !important;\n}\n[class*=\"virtualkeyboard_KeyboardKey_\"] {\n  background: var(--obs-surface) !important;\n  border-radius: 8px !important;\n  box-shadow: none !important;\n  animation: none !important;\n  color: #ececec !important;\n}\n[class*=\"virtualkeyboard_KeyboardKey_\"]:is([class~='KeyTheme_Tab'], [class~='KeyTheme_CapsLock'], [class~='KeyTheme_Shift'],\n  [class~='KeyTheme_Backspace'], [class~='KeyTheme_Enter'], [class~='KeyTheme_AltGr'], [class~='KeyTheme_SwitchKeys_Steam'], [class~='KeyTheme_SwitchKeys_ABC'],\n  [class~='KeyTheme_ArrowLeft'], [class~='KeyTheme_ArrowRight'], [class~='KeyTheme_VKClose'], [class~='KeyTheme_VKPaste'],\n  [class*=\"virtualkeyboard_KeyboardKeyDeadKey_\"], .YmWBElpK1PI-) {\n  background: transparent !important;\n  color: #bbb !important;\n}\n[class*=\"virtualkeyboard_KeyboardKey_\"]:is([class*=\"virtualkeyboard_Focused_\"], .gpfocus, ._pLfQJE2o_Touched) {\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: -1.5px !important;\n  color: var(--obs-focus-fg) !important;\n}\n[class*=\"virtualkeyboard_KeyboardKey_\"]:is(:active, [class*=\"virtualkeyboard_PressedDown_\"]) {\n  background: rgba(var(--obs-accent-rgb), 0.24) !important;\n}\n[class*=\"virtualkeyboard_KeyboardKey_\"]:is([class*=\"virtualkeyboard_ToggleOn_\"], [class*=\"virtualkeyboard_ShiftActive_\"],\n  .ASUFrmVCLl8-, [class*=\"virtualkeyboard_KeyboardKeyDeadKeyActive_\"]) { color: var(--obs-accent) !important; }\n.friendlist.GamepadMode { background: #000 !important; }\n.friendGroup { border-top: none !important; }\n.friendListButton.AddFriendButton { background: transparent !important; }\n.friendListButton.AddFriendButton.gpfocus { color: var(--obs-focus-fg) !important; }\n.FriendsListSteamDeckTabs img { opacity: 0.35; }\n.FriendsListTab svg { opacity: 0.4; }\n.FriendsListTab.Active svg { opacity: 1; color: #ffffff !important;}\n.groupCount { color: rgba(255, 255, 255, 0.4) !important; }\n.avatarStatus { display: none !important; }\n.ChatRoomGroupAvatar, .ChatRoomMultiFriendAvatar { border: none !important; box-shadow: none !important; }\n.friend.ingame, .friend.ingame .labelHolder > :first-child * { color: #ececec !important; }\n.friend.ingame .labelHolder > :last-child * { color: var(--obs-ingame) !important; }\n.friend.online, .friend.online .labelHolder > :first-child * { color: #ececec !important; }\n.friend.online .labelHolder > :last-child * { color: rgba(255, 255, 255, 0.6) !important; }\n.friend.online.awayOrSnooze .labelHolder > :first-child * { color: rgba(255, 255, 255, 0.6) !important; }\n.friend.online.awayOrSnooze .labelHolder > :last-child * { color: rgba(242, 201, 76, 0.75) !important; }\n.friend.offline, .friend.offline * { color: rgba(255, 255, 255, 0.35) !important; }\n.friend.offline img { opacity: 0.5; }\n.friend.gpfocus {\n  box-shadow: none !important;\n}\n.friend .labelHolder svg, .friend .labelHolder svg * { fill: rgba(255, 255, 255, 0.5) !important; }\n[class*=\"chattabs_ChatTab_\"] { background: #000 !important; }\n:is([class*=\"insetshadow_FriendListInsetShadowTop_\"], ._sMvY9Kag_FriendsListInsetShadowCtn > div:empty) {\n  display: none !important;\n}\n.ChatHistorySelector, .FriendChatTypingNotification { background: transparent !important; }\n.preHorizDivider, .horizDivider { background: transparent !important; }\n[class*=\"chatentry_chatEntryControls_\"] {\n  background: rgba(255, 255, 255, 0.07) !important;\n  box-shadow: none !important;\n  border-radius: 12px !important;\n}\n.oneOnOneVoiceChatButton, .inviteAnotherFriendButton {\n  color: rgba(255, 255, 255, 0.5) !important;\n}\n.oneOnOneVoiceChatButton.gpfocus, .inviteAnotherFriendButton.gpfocus {\n  background: var(--obs-focus-bg) !important;\n  color: var(--obs-focus-fg) !important;\n}\n[class*=\"basicappdetailssectionstyler_PlaySection_\"],\n.romm-tab-bar,\n.romm-tab-content {\n  backdrop-filter: none !important;\n}\n:is([class*=\"appactionbutton_PlayButton_\"], .KdVXoRuMVqo-),\n.romm-btn-play {\n  box-shadow: none !important;\n}\n.romm-tab-bar { border-bottom: none !important; }\n.romm-tab.romm-tab-active {\n  background: transparent !important;\n  color: var(--obs-accent) !important;\n}\n.romm-tab.gpfocus:not(.romm-tab-active) {\n  background: rgba(255, 255, 255, 0.06) !important;\n  color: #ececec !important;\n}\n.romm-panel-tag {\n  background: transparent !important;\n  padding: 0 !important;\n  color: rgba(255, 255, 255, 0.6) !important;\n}\n#quickaccess_content_999 [class*=\"quickaccessmenu_Title_\"] [class*=\"gamepaddialog_Button_\"] {\n  background: transparent !important;\n  color: rgba(255, 255, 255, 0.55) !important;\n}\n#quickaccess_content_999 [class*=\"quickaccessmenu_Title_\"] [class*=\"gamepaddialog_Button_\"].gpfocus {\n  background: var(--obs-focus-bg) !important;\n  color: var(--obs-focus-fg) !important;\n}\n#quickaccess_content_999 [class*=\"gamepaddialog_Button_\"]:has(> div[style*=\"space-between\"] > svg:first-child) {\n  background: transparent !important;\n  padding-left: 12px !important;\n  color: #ececec !important;\n}\n#quickaccess_content_999 [class*=\"gamepaddialog_Button_\"] > div[style*=\"space-between\"]:has(> svg:first-child) {\n  justify-content: flex-start !important;\n  gap: 16px;\n}\n#quickaccess_content_999 [class*=\"gamepaddialog_Button_\"] > div[style*=\"space-between\"] > svg:first-child {\n  width: 20px; height: 20px; flex: none;\n  opacity: 0.5;\n}\n#quickaccess_content_999 [class*=\"gamepaddialog_Button_\"].gpfocus:has(> div[style*=\"space-between\"] > svg:first-child) {\n  box-shadow: none !important;\n  border-radius: 12px !important;\n  color: var(--obs-focus-fg) !important;\n}\n#quickaccess_content_999 [class*=\"gamepaddialog_Button_\"].gpfocus > div[style*=\"space-between\"] > svg:first-child { opacity: 1; }\n[class*=\"gamepaddialog_FieldLabel_\"] span[style*=\"color: inherit\"] {\n  color: rgba(255, 255, 255, 0.45) !important;\n  font-weight: 400;\n}\nbutton.DialogButton[class*=\"gamepaddialog_Button_\"]:has(> div[style*=\"min-width: 180px\"]),\nbutton.DialogButton[class*=\"gamepaddialog_Button_\"][style*=\"width: 40px\"][style*=\"flex-direction: column\"] {\n  background: transparent !important;\n  box-shadow: none !important;\n  color: rgba(255, 255, 255, 0.45) !important;\n}\n[class*=\"gamepaddialog_Button_\"] > div[style*=\"min-width: 180px\"] {\n  min-width: 0 !important;\n  gap: 10px;\n}\nbutton.DialogButton[class*=\"gamepaddialog_Button_\"].gpfocus:has(> div[style*=\"min-width: 180px\"]),\nbutton.DialogButton[class*=\"gamepaddialog_Button_\"].gpfocus[style*=\"width: 40px\"][style*=\"flex-direction: column\"] {\n  background: var(--obs-focus-bg) !important;\n  color: var(--obs-focus-fg) !important;\n}\nbutton.DialogButton[class*=\"gamepaddialog_Button_\"] > div[style*=\"min-width: 180px\"] > svg { display: none; }\n#quickaccess_content_999 [class*=\"quickaccessmenu_Title_\"] { z-index: 2; padding-bottom: 14px !important; }\n[class*=\"quickaccessmenu_Tab_\"] svg { color: rgba(255, 255, 255, 0.45); }\n[class*=\"quickaccessmenu_Tab_\"][class*=\"quickaccessmenu_Selected_\"] svg { color: #ffffff !important; }\n[class*=\"quickaccessmenu_Tab_\"].gpfocus {\n  background: var(--obs-focus-bg) !important;\n  border-radius: 12px;\n}\n[class*=\"quickaccessmenu_Tab_\"].gpfocus svg { color: var(--obs-focus-fg) !important; }\n[class*=\"quickaccesscontrols_PanelSectionTitle_\"] { font-size: 15px !important; }\n#quickaccess_content_999 [class*=\"gamepaddialog_Button_\"]:has(> div[style*=\"space-between\"] > svg:first-child) {\n  font-size: 17px !important;\n  padding-top: 12px !important;\n  padding-bottom: 12px !important;\n}\n[class*=\"focusring_FocusRing_\"] {\n  outline: 1.5px solid var(--obs-ring) !important;\n}\n:is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocuswithin,\n:is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocus {\n  background: var(--obs-focus-bg) !important;\n}\n:is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocus [class*=\"gamepaddialog_FieldLabel_\"],\n:is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocus [class*=\"gamepaddialog_FieldLabel_\"] * { color: var(--obs-focus-fg) !important; }\n.friend.gpfocus .labelHolder > :first-child * { color: var(--obs-focus-fg) !important; }\n.friend.gpfocus { background: var(--obs-focus-bg) !important; border-radius: 10px !important; }\n[class*=\"gamepadcontextmenu_contextMenuContents_\"] {\n  padding: 6px !important;\n  border-radius: 16px !important;\n  background: #141414 !important;\n}\n[class*=\"gamepadcontextmenu_contextMenuItem_\"] {\n  background: transparent !important;\n  border-radius: 10px !important;\n  padding: 10px 14px !important;\n  margin: 2px 0 !important;\n}\n[class*=\"gamepadcontextmenu_contextMenuItem_\"][class*=\"gamepadcontextmenu_active_\"],\n[class*=\"gamepadcontextmenu_contextMenuItem_\"]:hover:where(:not(.disabled, [aria-disabled=\"true\"])) {\n  background: rgba(var(--obs-accent-rgb), 0.12) !important;\n  color: var(--obs-focus-fg) !important;\n}\n[class*=\"gamepadcontextmenu_contextMenuItem_\"].gpfocus,\n[class*=\"gamepadcontextmenu_contextMenuItem_\"][class*=\"gamepadcontextmenu_Focused_\"] {\n  color: var(--obs-focus-fg) !important;\n}\n[class*=\"gamepadcontextmenu_BasicContextMenuHeader_\"] {\n  margin-bottom: 10px !important;\n  font-size: 15px !important;\n  font-weight: 500 !important;\n  color: rgba(255, 255, 255, 0.6) !important;\n}\n[tone=\"destructive\"].gpfocus {\n  color: var(--obs-warn) !important;\n}\n[role=\"menu\"] > :not([tone]):not([role=\"separator\"]) + [tone=\"destructive\"].gpfocus {\n  color: var(--obs-danger) !important;\n}\n[class*=\"gamepadcontextmenu_ContextMenuSeparator_\"] {\n  margin: 4px 14px !important;\n  background: rgba(255, 255, 255, 0.08) !important;\n}\n#quickaccess_content_999 [class*=\"gamepaddialog_Button_\"]::before { box-shadow: none !important; }\n:is([class*=\"appactionbutton_PlayButton_\"], .KdVXoRuMVqo-),\n.romm-btn-play { background: var(--obs-accent) !important; }\n:is([class*=\"appactionbutton_PlayButton_\"], .KdVXoRuMVqo-).gpfocus,\n.romm-btn-play.gpfocus { box-shadow: none !important; }\n._3Fjw7Sm_QUgOr8r3khWTSm { backdrop-filter: none !important; background: none !important; }\n._294HV0se7vdDLPe-RvRZbb {\n  height: 210px !important;\n  background: transparent !important;\n  -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent 100%);\n}\n._294HV0se7vdDLPe-RvRZbb img { filter: brightness(0.5); object-position: center 30%; }\n._3FQHgRosfNJYE44Fsd_U6z { background: #000 !important; }\n._1UXC2lGcmNTGepRJTwtuH0 { background: transparent !important; }\n._36Dp_CLuZbFCm7KDc9tbCv { min-height: 0 !important; }\n._36Dp_CLuZbFCm7KDc9tbCv ._2iGYYePQN5QQzHWNLybmd4 { padding: 4px 0 0 !important; }\n._36Dp_CLuZbFCm7KDc9tbCv ._2SjmZt7H8ly6xW3pCbiuwG { display: none !important; }\n._36Dp_CLuZbFCm7KDc9tbCv .Pr0VCo6YB9GN5VnGd_wvF {\n  flex-direction: row !important;\n  align-items: center !important;\n  gap: 28px;\n}\n._36Dp_CLuZbFCm7KDc9tbCv ._3wNylaCAUJ8XtRM6mu2C0k { flex: none;font-size: 26px !important; font-weight: 700;}\n._36Dp_CLuZbFCm7KDc9tbCv .Pr0VCo6YB9GN5VnGd_wvF > :last-child { flex: 1; min-width: 0; }\n._gDkIgrqhJq-FtbuR9wJi { background: transparent !important; padding: 8px 16px !important; }\n._1-nHjRywUoX7Mpyc6JOPaQ { background: rgba(255, 255, 255, 0.14) !important; }\n._2Kmn7fJOkLT4KyWl467a9M { background: transparent !important; }\n._2Kmn7fJOkLT4KyWl467a9M ._2V2sHETNfa62yMoDwSF3_t { box-shadow: none !important; border-radius: 10px; }\n._2Kmn7fJOkLT4KyWl467a9M ._17dhGq-FsL8xZBes7dOOlN { font-size: 18px !important; color: #ececec !important; }\n._2Kmn7fJOkLT4KyWl467a9M.gpfocus ._17dhGq-FsL8xZBes7dOOlN { color: var(--obs-focus-fg) !important; }\n#quickaccess_content_999 { scroll-padding-top: 72px; }\n[role=\"menu\"]:has(> [role=\"separator\"] ~ [role=\"separator\"] ~ [role=\"separator\"])\n  > [tone=\"destructive\"]:not(:has(~ [tone=\"destructive\"])).gpfocus {\n  color: var(--obs-mode) !important;\n}\n[class*=\"searchbar_SearchFieldBackground_\"] {\n  clip-path: inset(5px 6px 5px 8px round 12px);\n}\n[class*=\"allcollections_CollectionLabel_\"] {\n  text-transform: none !important;\n  letter-spacing: 0 !important;\n  font-weight: 600 !important;\n  font-size: 17px !important;\n  line-height: 1.25 !important;\n  overflow-wrap: anywhere;\n  padding: 0 12px;\n}\n[class*=\"gamepadtabbedpage_TabRowTabs_\"] {\n  overflow: hidden;\n  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 56px, #000 calc(100% - 56px), transparent 100%);\n}\n.gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r {\n  margin: 0 10px !important;\n  padding-left: 14px !important;\n  padding-right: 14px !important;\n  border-radius: 10px !important;\n}\n.gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r[class*=\"gamepadpagedsettings_Active_\"]:not(.gpfocus) {\n  color: #ffffff !important;\n  font-weight: 700 !important;\n}\n.gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r.gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r.gpfocus.gpfocuswithin {\n  background: var(--obs-focus-bg) !important;\n  color: var(--obs-focus-fg) !important;\n}\n:is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocuswithin,\n:is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocus { border-radius: 14px !important; }\n:is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocuswithin [class*=\"gamepaddialog_FieldLabel_\"],\n:is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocuswithin [class*=\"gamepaddialog_FieldLabel_\"] * { color: var(--obs-focus-fg) !important; }\n.gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r ._4hESt2MY_ScaledChildren { transform: none !important; }\n._ZSDYGBEE_FakeContainer,\n._L9JpLJcP_RecordingModeOption,\n[class*=\"familysharedcomponents_FamilyMemberRow_\"] {\n  background: var(--obs-surface) !important;\n  border-color: transparent !important;\n  border-radius: 14px !important;\n}\n._L9JpLJcP_RecordingModeOption.gpfocus,\n[class*=\"familysharedcomponents_FamilyMemberRow_\"].gpfocus { background: var(--obs-focus-bg) !important; }\n._L9JpLJcP_Pip {\n  background: transparent !important;\n  border: 2px solid rgba(255, 255, 255, 0.45) !important;\n}\n._L9JpLJcP_Pip._L9JpLJcP_ActivePip {\n  background: var(--obs-accent) !important;\n  border-color: var(--obs-accent) !important;\n  box-shadow: inset 0 0 0 4px var(--obs-surface);\n}\n[class*=\"familysharedcomponents_MeBadge_\"] {\n  background: #ececec !important;\n  color: var(--obs-on-accent) !important;\n  border-radius: 6px !important;\n  padding: 0 6px !important;\n}\n:is(._o3QomEE0_TopSection, .-XITyBpX2sc-):has(> [class*=\"downloads_Section_\"]:empty) { height: 56px !important; min-height: 0 !important; }\n[class*=\"downloads_Section_\"] { background: #000 !important; }\n:is([class*=\"downloads_SectionItem_\"], .JrWOCrOivs0-) {\n  background: var(--obs-surface) !important;\n  border-radius: 14px !important;\n}\n:is([class*=\"downloads_SectionItem_\"], .JrWOCrOivs0-).gpfocus,\n:is([class*=\"downloads_SectionItem_\"], .JrWOCrOivs0-).gpfocuswithin { background: var(--obs-focus-bg) !important; }\n[class*=\"downloads_PatchNotes_\"],\n[class*=\"downloads_PatchNotes_\"] * { color: rgba(255, 255, 255, 0.7) !important; }\n:is([class*=\"downloads_DownloadsPage_\"], .kBw3oxuz7a0-) { background: #000 !important; }\n:is(._o3QomEE0_TopSection, .-XITyBpX2sc-) { box-shadow: none !important; }\n[class*=\"downloads_TopBar_\"] { display: none !important; }\n.DialogInput,\n.DialogInput:focus,\n.DialogInput.gpfocus {\n  background: rgba(255, 255, 255, 0.08) !important;\n  color: #ececec !important;\n  border: none !important;\n  border-radius: 10px !important;\n  padding-left: 14px !important;\n}\n.DialogInput:focus,\n.DialogInput.gpfocus,\n.DialogInput_Wrapper.gpfocuswithin .DialogInput {\n  background: var(--obs-focus-bg) !important;\n  box-shadow: inset 0 0 0 1.5px var(--obs-ring) !important;\n}\n[class*=\"friendinvites_InvitesList_\"] { background: #000 !important; }\n[class*=\"friendinvites_FriendCode_\"] {\n  background: var(--obs-surface) !important;\n  border-radius: 14px !important;\n}\n[class*=\"friendinvites_Code_\"] {\n  color: #ffffff !important;\n  letter-spacing: 1px;\n  font-variant-numeric: tabular-nums;\n}\n[class*=\"gamepadpage_GamepadPage_\"]:has(._mP9RJOCZ_TopList:empty) [class*=\"focusring_FocusRing_\"] { outline: none !important; }\n[class*=\"accountpanel_AccountPanelPage_\"] > :is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-):not([class*=\"gamepaddialog_WithChildrenBelow_\"]) { background: var(--obs-surface) !important; border-radius: 14px !important; margin-bottom: 8px !important; }\n[class*=\"accountpanel_AccountPanelPage_\"] > :is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocuswithin, [class*=\"accountpanel_AccountPanelPage_\"] > :is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocus { background: var(--obs-focus-bg) !important; }\n[class*=\"customizationsettings_PreviewImage_\"] { border-radius: 10px !important; }\n[class*=\"standardtemplates_AvatarStatus_\"] { display: none !important; }\n[class*=\"notificationcontent_FriendInGameAppColor_\"] { color: var(--obs-ingame) !important; }\n[class*=\"standardtemplates_Timestamp_\"] { color: rgba(255, 255, 255, 0.45) !important; }\n[class*=\"standardtemplates_StandardTemplateContainer_\"]::before { display: none !important; }\n[class*=\"standardtemplates_NewIndicator_\"] circle { fill: #ececec !important; color: #ececec !important; }\n[class*=\"standardtemplates_NewIndicator_\"] svg { filter: none !important; }\n[class*=\"gamepaddialog_FieldLabel_\"]:has(> [class*=\"gamepadslider_DescriptionValue_\"]) { flex-wrap: wrap !important; row-gap: 2px; }\n[class*=\"gamepaddialog_FieldLabel_\"] > [class*=\"gamepadslider_LabelText_\"] { white-space: nowrap !important; }\n[class*=\"gamepaddialog_FieldLabel_\"] > [class*=\"gamepadslider_DescriptionValue_\"] { margin-left: auto !important; white-space: nowrap !important;}\n[class*=\"systemmanagement_Heading_\"] { color: rgba(255, 255, 255, 0.6) !important; font-size: 17px !important; font-weight: 600 !important; }\n[class*=\"quickaccessmenu_Title_\"] { box-shadow: 0 10px 0 #000 !important; }\n[class*=\"gamepadslider_SliderNotchLabel_\"] { text-transform: none !important; letter-spacing: -0.2px !important; font-size: 12px !important; }\n[class*=\"gamepadslider_SliderNotch_\"]:first-child [class*=\"gamepadslider_SliderNotchLabel_\"] { align-self: flex-start !important; margin-left: -16px !important; }\n[class*=\"gamepadslider_SliderNotch_\"]:last-child [class*=\"gamepadslider_SliderNotchLabel_\"] { align-self: flex-end !important; }\n[id^=\"quickaccess_content_\"] [class*=\"gamepaddialog_FieldChildrenWithIcon_\"]:has(.SliderControlPanelGroup) { min-width: 0 !important; width: 100% !important; }\n[id^=\"quickaccess_content_\"] [class*=\"gamepadslider_SliderNotchLabel_\"] { font-size: 11px !important; }\n[id^=\"quickaccess_content_\"] [class*=\"gamepadslider_SliderNotch_\"]:first-child [class*=\"gamepadslider_SliderNotchLabel_\"] { margin-left: -10px !important; }\n[id^=\"quickaccess_content_\"] :is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocuswithin:has(button.DialogButton.gpfocus) { background: transparent !important; outline-color: transparent !important; }\n[class*=\"gamepaddialog_ToggleSwitch_\"] { border-color: transparent !important; }\n[class*=\"gamepaddialog_Toggle_\"]::after { display: none !important; }\n[class*=\"standardtemplates_PinnedTemplate_\"], [class*=\"standardtemplates_StandardTemplateContainer_\"] { border-radius: 10px !important; }\n[class*=\"standardtemplates_PinnedTemplate_\"].gpfocus, [class*=\"standardtemplates_StandardTemplateContainer_\"].gpfocus { background: var(--obs-focus-bg) !important; }\n[class*=\"shorttemplates_StandardTemplateContainer_\"] { border-radius: 10px !important; }\n[class*=\"shorttemplates_StandardTemplateContainer_\"].gpfocus {\n  background: var(--obs-focus-bg) !important;\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: -2px !important;\n}\n[class*=\"standardtemplates_PinnedTemplate_\"].gpfocus *, [class*=\"standardtemplates_StandardTemplateContainer_\"].gpfocus [class*=\"standardtemplates_Title_\"] { color: var(--obs-focus-fg) !important; }\n[class*=\"downloads_Button_\"] svg { color: inherit !important; fill: currentColor; }\n.gpfocus :is([class*=\"downloads_SectionItem_\"], .JrWOCrOivs0-) [class*=\"downloads_Button_\"].DialogButton.DialogButton.DialogButton { background: var(--obs-accent) !important; color: var(--obs-on-accent) !important; }\n:is([class*=\"mainmenu_Item_\"], .K8qCeOKfwRI-):is([class*=\"mainmenu_Item_\"], .K8qCeOKfwRI-) { margin: 0 10px !important; padding-left: 14px !important; transform: none !important; position: relative !important; }\n:is([class*=\"mainmenu_ActiveDot_\"], .qoFVlqx8dbI-) { left: -8px !important; width: 4px !important; border-radius: 2px !important; }\n[class*=\"progressbar_Percent_\"] { background: var(--obs-reward) !important; }\n[class*=\"gamepadtabbedpage_Tab_\"]:not([class*=\"gamepadtabbedpage_Selected_\"]),\n[class*=\"gamepadtabbedpage_Tab_\"]:not([class*=\"gamepadtabbedpage_Selected_\"]) * { color: rgba(255, 255, 255, 0.45) !important; }\n:root {\n  --obs-fs-title: 26px;\n  --obs-fs-label: 17px;\n  --obs-fs-section: 14px;\n  --obs-fs-desc: 13.5px;\n  --obs-fs-button: 16px;\n}\n.gamepadpagedsettings_PagedSettingDialog_ContentColumn_3JPle .DialogHeader {\n  font-size: var(--obs-fs-title) !important;\n  line-height: 1.2 !important;\n  letter-spacing: -0.2px;\n  margin-bottom: 16px !important;\n}\n.gamepadpagedsettings_PagedSettingDialog_ContentColumn_3JPle .SettingsDialogSubHeader {\n  font-size: var(--obs-fs-section) !important;\n  font-weight: 600 !important;\n  color: rgba(255, 255, 255, 0.55) !important;\n  padding-left: 16px !important;\n  margin-bottom: 8px !important;\n}\n.gamepadpagedsettings_PagedSettingDialog_ContentColumn_3JPle :is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-) {\n  padding: 14px 16px !important;\n  margin-top: 4px !important;\n  border-radius: 14px !important;\n}\n.gamepadpagedsettings_PagedSettingDialog_ContentColumn_3JPle [class*=\"gamepaddialog_FieldLabel_\"] {\n  font-size: var(--obs-fs-label) !important;\n  font-weight: 500 !important;\n  line-height: 1.3 !important;\n}\n.gamepadpagedsettings_PagedSettingDialog_ContentColumn_3JPle [class*=\"gamepaddialog_FieldDescription_\"] {\n  font-size: var(--obs-fs-desc) !important;\n  line-height: 1.4 !important;\n  color: rgba(255, 255, 255, 0.6) !important;\n}\n.gamepadpagedsettings_PagedSettingDialog_ContentColumn_3JPle button.DialogButton {\n  min-height: 44px !important;\n  padding: 0 20px !important;\n  border-radius: 12px !important;\n  font-size: var(--obs-fs-button) !important;\n  font-weight: 500 !important;\n}\n.gamepadpagedsettings_PagedSettingDialog_ContentColumn_3JPle button.DialogButton:has(.DialogDropDown_CurrentDisplay) { padding: 0 10px 0 14px !important; font-weight: 400 !important; }\n.gamepadpagedsettings_PagedSettingDialog_ContentColumn_3JPle [class*=\"gamepaddialog_Toggle_\"] {\n  transform: scale(1.2);\n  transform-origin: right center;\n}\n[class*=\"appdetailsplaysection_PlayBarLabel_\"] {\n  text-transform: none !important;\n  letter-spacing: normal !important;\n  font-size: 14px !important;\n  font-weight: 500 !important;\n  color: rgba(255, 255, 255, 0.55) !important;\n}\n[class*=\"systemmanagement_Heading_\"] [class*=\"systemmanagement_Text_\"] {\n  text-transform: none !important;\n  letter-spacing: normal !important;\n  font-size: inherit !important;\n  color: inherit !important;\n}\n[class*=\"quickaccesscontrols_BatteryProjectedLabel_\"] {\n  text-transform: none !important;\n  font-size: 13px !important;\n  font-weight: 500 !important;\n  color: rgba(255, 255, 255, 0.55) !important;\n}\n.tab_Soundtrack [class*=\"soundtrackcontrols_QuickAccess_\"] {\n  padding-left: 24px !important;\n  padding-right: 24px !important;\n}\n[class*=\"appgrid_LibraryImageBackgroundGlow_\"] { display: none !important; }\n[class*=\"gamepadtabbedpage_TabTitle_\"] {\n  text-transform: none !important;\n  letter-spacing: normal !important;\n  font-size: 15px !important;\n}\n[class*=\"appgrid_AppGridSectionLabel_\"],\n[class*=\"achievementslist_ListTitle_\"] {\n  text-transform: none !important;\n  letter-spacing: normal !important;\n  font-size: 14px !important;\n  font-weight: 600 !important;\n  color: rgba(255, 255, 255, 0.55) !important;\n}\n[class*=\"achievementsheader_Label_\"] {\n  text-transform: none !important;\n  letter-spacing: normal !important;\n  font-size: 14px !important;\n  font-weight: 500 !important;\n  color: rgba(255, 255, 255, 0.55) !important;\n}\n.gpfocus > [class*=\"achievementsheader_StatsBlock_\"] {\n  background: var(--obs-focus-bg) !important;\n  border-radius: 14px;\n}\n.romm-play-section-row button.romm-btn-download-idle.DialogButton,\n.romm-play-section-row button.romm-btn-play.DialogButton,\n.romm-play-section-row button.romm-btn-download-idle.DialogButton.gpfocus,\n.romm-play-section-row button.romm-btn-play.DialogButton.gpfocus {\n  background: var(--obs-accent) !important;\n  color: var(--obs-on-accent) !important;\n  filter: none !important;\n  border-radius: 12px !important;\n}\n.romm-play-section-row button.romm-btn-download-idle.DialogButton *,\n.romm-play-section-row button.romm-btn-play.DialogButton * {\n  color: var(--obs-on-accent) !important;\n}\n.romm-play-section-row button.romm-btn-download-idle.DialogButton.gpfocus,\n.romm-play-section-row button.romm-btn-play.DialogButton.gpfocus {\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: 3px !important;\n}\ndiv[style*=\"margin-top: 40px\"][style*=\"height: calc(100% - 40px)\"][style*=\"background\"] {\n  background: var(--obs-bg) !important;\n}\n.Panel[class*=\"topleveltransitionswitch_AbsoluteDiv_\"] [class*=\"gamepaddialog_WithBottomSeparatorStandard_\"] {\n  background: var(--obs-surface) !important;\n  border-radius: var(--obs-radius) !important;\n}\n.CSSLoader_ThemeCard_Container {\n  background: var(--obs-surface) !important;\n}\ndiv[style*=\"height: 10px\"][style*=\"background-color: rgb(26, 159, 255)\"] {\n  background-color: rgba(255, 255, 255, 0.82) !important;\n}\ndiv[style*=\"height: 10px\"][style*=\"background-color: rgb(76, 76, 76)\"] {\n  background-color: var(--obs-surface-2) !important;\n}\n#quickaccess_content_999 [class*=\"quickaccessmenu_Title_\"] [class*=\"quickaccessmenu_Title_\"] {\n  padding-bottom: 0 !important;\n  align-items: center;\n}\nbutton.DialogButton[style*=\"flex-direction: column\"][style*=\"white-space: nowrap\"][style*=\"padding: 0px\"] {\n  padding: 0 16px !important;\n}\n.romm-play-section-row .romm-dl-active-group {\n  animation: none !important;\n  box-shadow: none !important;\n  width: auto !important;\n}\n.romm-play-section-row button.romm-btn-download:not(.romm-btn-download-idle).DialogButton {\n  background: var(--obs-surface-2) !important;\n  color: #fff !important;\n  border-radius: 12px !important;\n  filter: none !important;\n  min-width: 200px;\n}\n.romm-play-section-row button.romm-btn-download:not(.romm-btn-download-idle).DialogButton .romm-dl-label {\n  color: #fff !important;\n  font-variant-numeric: tabular-nums;\n}\n.romm-play-section-row button.romm-btn-download:not(.romm-btn-download-idle).DialogButton.gpfocus {\n  background: var(--obs-focus-bg) !important;\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: 3px !important;\n}\n.romm-play-section-row button.romm-btn-download:not(.romm-btn-download-idle).DialogButton.gpfocus .romm-dl-label {\n  color: var(--obs-focus-fg) !important;\n}\n.romm-play-section-row .romm-dl-fill {\n  top: auto !important;\n  bottom: 0;\n  height: 4px !important;\n  background: var(--obs-accent) !important;\n  border-radius: 0 2px 2px 0;\n}\n.romm-play-section-row .romm-btn-cancel.DialogButton {\n  border-radius: 12px !important;\n  margin-left: 8px !important;\n}\n.romm-dl-complete-flash,\n.romm-dl-uninstall-flash {\n  animation: none !important;\n}\n.gpfocus [class*=\"dropdownlabel_DropDownLabelTitle_\"] { color: var(--obs-focus-fg) !important; }\n.gpfocus [class*=\"dropdownlabel_DropDownLabelDescription_\"] { color: rgba(255, 255, 255, 0.72) !important; }\n[class*=\"audio_VolumePopin_\"] {\n  background: #161616 !important;\n  border-radius: 14px !important;\n  margin: 6px 0 0 8px !important;\n}\n:root {\n  --obs-focus-fg: #ffffff;\n  --obs-focus-bg: #1a1a1a;\n  --obs-ring-gap: 3px;\n}\n:is([class*=\"mainmenu_Item_\"], .K8qCeOKfwRI-).gpfocus,\nbutton[class*=\"gamepaddialog_Button_\"].DialogButton.gpfocus:not(.Primary),\n[class*=\"gamepadcontextmenu_contextMenuItem_\"].gpfocus,\n[class*=\"gamepadcontextmenu_contextMenuItem_\"][class*=\"gamepadcontextmenu_Focused_\"],\n.oneOnOneVoiceChatButton.gpfocus,\n.inviteAnotherFriendButton.gpfocus,\n#quickaccess_content_999 [class*=\"quickaccessmenu_Title_\"] [class*=\"gamepaddialog_Button_\"].gpfocus,\nbutton.DialogButton[class*=\"gamepaddialog_Button_\"].gpfocus:has(> div[style*=\"min-width: 180px\"]),\nbutton.DialogButton[class*=\"gamepaddialog_Button_\"].gpfocus[style*=\"width: 40px\"][style*=\"flex-direction: column\"],\n:is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocus,\n.friend.gpfocus,\n._L9JpLJcP_RecordingModeOption.gpfocus,\n[class*=\"familysharedcomponents_FamilyMemberRow_\"].gpfocus,\n:is([class*=\"downloads_SectionItem_\"], .JrWOCrOivs0-).gpfocus,\n[class*=\"accountpanel_AccountPanelPage_\"] > :is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocus,\n[class*=\"standardtemplates_PinnedTemplate_\"].gpfocus,\n[class*=\"standardtemplates_StandardTemplateContainer_\"].gpfocus,\n.gpfocus > [class*=\"achievementsheader_StatsBlock_\"],\n:is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocuswithin:not(:has(button.DialogButton.gpfocus)),\n:is([class*=\"downloads_SectionItem_\"], .JrWOCrOivs0-).gpfocuswithin,\n[class*=\"accountpanel_AccountPanelPage_\"] > :is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocuswithin {\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: var(--obs-ring-gap) !important;\n}\n[class*=\"quickaccessmenu_Tab_\"].gpfocus {\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: -1.5px !important;\n}\n.gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r.gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r.gpfocus.gpfocuswithin,\n[class*=\"sortingdropdowncontrolbutton_BasicHomeDropDownControlButton_\"].gpfocus {\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: var(--obs-ring-gap) !important;\n}\n[class*=\"sortingdropdowncontrolbutton_BasicHomeDropDownControlButton_\"].gpfocus,\n[class*=\"sortingdropdowncontrolbutton_BasicHomeDropDownControlButton_\"].gpfocus * {\n  background: var(--obs-focus-bg) !important;\n  color: var(--obs-focus-fg) !important;\n  fill: var(--obs-focus-fg) !important;\n}\n:is([class*=\"mainmenu_Item_\"], .K8qCeOKfwRI-).gpfocus,\n.friend.gpfocus {\n  outline-offset: -1.5px !important;\n}\n[tone=\"destructive\"].gpfocus {\n  outline-color: var(--obs-warn) !important;\n}\n[role=\"menu\"] > :not([tone]):not([role=\"separator\"]) + [tone=\"destructive\"].gpfocus {\n  outline-color: var(--obs-danger) !important;\n}\n[role=\"menu\"]:has(> [role=\"separator\"] ~ [role=\"separator\"] ~ [role=\"separator\"])\n  > [tone=\"destructive\"]:not(:has(~ [tone=\"destructive\"])).gpfocus {\n  background: var(--obs-focus-bg) !important;\n  outline-color: var(--obs-mode) !important;\n}\n[class*=\"sortingdropdowncontrolbutton_BasicHomeDropDownControlButton_\"] { border-radius: 10px !important; }\n:is([class*=\"appactionbutton_PlayButtonContainer_\"], .-hiWGIFEsJs-):has(> :is([class*=\"appactionbutton_PlayButton_\"], .KdVXoRuMVqo-).gpfocus) {\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: var(--obs-ring-gap) !important;\n}\n:is([class*=\"appactionbutton_StreamingSelector_\"], .HAmKIz4fv-I-).gpfocus {\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: -1.5px !important;\n}\n:is([class*=\"appactionbutton_StreamingSelector_\"], .HAmKIz4fv-I-).gpfocus {\n  background: var(--obs-focus-bg) !important;\n  box-shadow: none !important;\n}\n:is([class*=\"appactionbutton_StreamingSelector_\"], .HAmKIz4fv-I-).gpfocus svg,\n:is([class*=\"appactionbutton_StreamingSelector_\"], .HAmKIz4fv-I-).gpfocus svg * {\n  color: var(--obs-focus-fg) !important;\n  fill: var(--obs-focus-fg) !important;\n}\n[class*=\"steamdeckcompatfilter_CompatFilterDialog_\"] { background: #000 !important; border: 0 !important; }\n[class*=\"steamdeckcompatfilter_CompatFilterDialogRow_\"],\n[class*=\"appfilterpane_FilterBucket_\"] { background: transparent !important; border-radius: 10px !important; }\n[class*=\"steamdeckcompatfilter_CompatFilterDialogRow_\"].gpfocus,\n[class*=\"steamdeckcompatfilter_CompatFilterDialogRow_\"].gpfocus :not(svg):not(svg *) {\n  color: var(--obs-focus-fg) !important;\n}\n[class*=\"steamdeckcompatfilter_CompatFilterDialogRow_\"].gpfocus {\n  background: var(--obs-focus-bg) !important;\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: -1.5px !important;\n}\n[class*=\"steamdeckcompatfilter_CompatFilterDialogRow_\"] [class*=\"steamdeckcompatfilter_RadioButton_\"] { background: #2a2a2a !important; }\n[class*=\"steamdeckcompatfilter_CompatFilterDialogRow_\"][class*=\"steamdeckcompatfilter_Active_\"] [class*=\"steamdeckcompatfilter_RadioButton_\"] {\n  background: #000 !important;\n  box-shadow: inset 0 0 0 4px var(--obs-accent) !important;\n}\n:is([class*=\"contentmanagement_InstallFolder_\"], .z0k0gBV8FBA-).gpfocus {\n  background: var(--obs-focus-bg) !important;\n  color: var(--obs-focus-fg) !important;\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: var(--obs-ring-gap) !important;\n}\n:is([class*=\"contentmanagement_InstallFolder_\"], .z0k0gBV8FBA-).gpfocus * { color: var(--obs-focus-fg) !important; }\n[class*=\"contentmanagement_AppBody_\"].gpfocus {\n  background: var(--obs-focus-bg) !important;\n  border-radius: 10px !important;\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: -1.5px !important;\n}\n#quickaccess_content_999 :is([class*=\"gamepaddialog_Field_\"], .kwxrGJQL5-4-).gpfocuswithin:has(button.DialogButton.gpfocus) {\n  background: transparent !important;\n}\n:is([class*=\"downloads_SectionItemWrapper_\"], .bUnE1y97uIw-).gpfocus :is([class*=\"downloads_SectionItem_\"], .JrWOCrOivs0-) {\n  background: var(--obs-focus-bg) !important;\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: -1.5px !important;\n}\n.DialogContent.GenericConfirmDialog { background: #000 !important; border: 0 !important; }\n.Shared_Radio_Group {\n  background: var(--obs-surface) !important;\n  border-radius: 14px !important;\n  padding: 4px !important;\n  gap: 4px !important;\n}\n.Shared_Radio_Group .RadioButton {\n  background: transparent !important;\n  background-image: none !important;\n  border: 0 !important;\n  border-radius: 10px !important;\n  color: rgba(255, 255, 255, 0.55) !important;\n}\n.Shared_Radio_Group .RadioButton[aria-checked=\"true\"] {\n  background: rgba(255, 255, 255, 0.1) !important;\n  color: #fff !important;\n}\n:is(._wEPhzApt_ListItem, [role=\"button\"][style*=\"--listItemAspectRatio\"]:has(> img)) { border-radius: 10px !important; overflow: hidden !important; }\n:is(._wEPhzApt_ListItem, [role=\"button\"][style*=\"--listItemAspectRatio\"]:has(> img)).gpfocus {\n  border-color: transparent !important;\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: var(--obs-ring-gap) !important;\n}\n._wEPhzApt_BackgroundImageGlow { display: none !important; }\n.ModalOverlayContent.ModalOverlayBackground {\n  backdrop-filter: none !important;\n  background: rgba(0, 0, 0, 0.82) !important;\n}\n:is([class*=\"searchbar_SearchAndTitleContainer_\"], .xoD0HmS4Uks-):has(input.gpfocus) {\n  border-radius: 16px !important;\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: -1.5px !important;\n}\n[class*=\"header_HeaderItem_\"].gpfocus {\n  background: var(--obs-focus-bg) !important;\n  color: var(--obs-focus-fg) !important;\n  border-radius: 10px !important;\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: -1.5px !important;\n}\n[class*=\"header_HeaderItem_\"].gpfocus svg,\n[class*=\"header_HeaderItem_\"].gpfocus svg * { fill: var(--obs-focus-fg) !important; }\n[class*=\"gamepadsearch_ResultTemplateImage_\"],\n[class*=\"gamepadsearch_ResultTemplateImage_\"] [class*=\"gamepadsearch_LibraryImageWithName_\"],\n[class*=\"gamepadsearch_ResultTemplateImage_\"] [class*=\"libraryassetimage_Container_\"],\n[class*=\"gamepadsearch_ResultTemplateImage_\"] img {\n  border-radius: 10px !important;\n}\n[class*=\"gamepadsearch_ResultTemplateImage_\"] [class*=\"libraryassetimage_Container_\"] { overflow: hidden !important; }\n[class*=\"gamepadsearch_ResultTemplateImage_\"] [class*=\"libraryassetimage_Container_\"]::after,\n[class*=\"gamepadsearch_ResultTemplateImage_\"] [class*=\"libraryassetimage_Container_\"]::before { display: none !important; }\n[class*=\"gamepadsearch_ResultTemplateImage_\"].gpfocus { box-shadow: none !important; }\n[class*=\"focusring_FocusRing_\"] {\n  outline-offset: var(--obs-ring-gap) !important;\n  border-radius: 10px !important;\n}\n:is(._wEPhzApt_ListItem, [role=\"button\"][style*=\"--listItemAspectRatio\"]:has(> img)) > img {\n  height: 100% !important;\n  object-fit: cover !important;\n  border-radius: 10px !important;\n  background: transparent !important;\n}\n:is(._wEPhzApt_ListItem, [role=\"button\"][style*=\"--listItemAspectRatio\"]:has(> img)) {\n  background: #161616 !important;\n  isolation: isolate !important;\n}\n:is(._wEPhzApt_ListItem, [role=\"button\"][style*=\"--listItemAspectRatio\"]:has(> img)) > img { mix-blend-mode: lighten !important; }\n[class*=\"gamepadtabbedpage_Tab_\"].gpfocus {\n  background: var(--obs-focus-bg) !important;\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: -1.5px !important;\n}\n[class*=\"gamepadtabbedpage_Tab_\"].gpfocus,\n[class*=\"gamepadtabbedpage_Tab_\"].gpfocus * { color: #fff !important; }\n:is([class*=\"mainmenu_Menu_\"], .cTzdmBsj0u8-) :is([class*=\"mainmenu_Item_\"], .K8qCeOKfwRI-):is(.gpfocus, .gpfocuswithin, :hover),\n[class*=\"gamepadcontextmenu_contextMenuItem_\"][class*=\"gamepadcontextmenu_contextMenuItem_\"][class*=\"gamepadcontextmenu_contextMenuItem_\"].gpfocus,\n.PageListColumn .gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r.gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r.gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r:is(.gpfocus, .gpfocuswithin) {\n  background: transparent !important;\n}\n.Shared_Radio_Group .RadioButton::before { display: none !important; }\n.Shared_Radio_Group .RadioButton { text-shadow: none !important; }\n.DialogSubHeader {\n  text-transform: none !important;\n  letter-spacing: 0 !important;\n  font-size: var(--obs-fs-section) !important;\n  font-weight: 600 !important;\n}\n.romm-play-section-row.romm-play-section-row :is([class*=\"appactionbutton_PlayButtonContainer_\"], .-hiWGIFEsJs-):is([class*=\"appactionbutton_PlayButtonContainer_\"], .-hiWGIFEsJs-):has(> .gpfocus) {\n  outline: 0 solid transparent !important;\n}\n[class*=\"updaterfield_PatchNotes_\"] {\n  background: var(--obs-surface) !important;\n  border-radius: var(--obs-radius) !important;\n  padding: 14px 18px !important;\n}\n[class*=\"updaterfield_PostedTime_\"],\n[class*=\"updaterfield_EventDetailTitle_\"] {\n  text-transform: none !important;\n  letter-spacing: 0 !important;\n}\n[class*=\"updaterfield_PostedTime_\"] { font-size: 12px !important; font-weight: 500 !important; }\n[class*=\"updaterfield_EventDetailTitle_\"] { font-size: 15px !important; font-weight: 600 !important; color: #f4f4f4 !important; }\n[class*=\"updaterfield_EventDetailsBody_\"] { font-size: 13px !important; }\n[class*=\"basiclibrary_OverlayAppDetailsTransitionEntered_\"] {\n  backdrop-filter: none !important;\n  background: rgba(0, 0, 0, 0.88) !important;\n}\n[class*=\"partnereventdisplay_InLibraryView_\"] {\n  background: var(--obs-surface) !important;\n  border-radius: var(--obs-radius) !important;\n  outline: 1.5px solid transparent !important;\n  outline-offset: 2px !important;\n}\n.gpfocus > [class*=\"partnereventdisplay_InLibraryView_\"] { outline-color: var(--obs-ring) !important; }\n[class*=\"partnereventdisplay_EventDetailTitleContainer_\"] { background-image: none !important; }\n[class*=\"partnereventdisplay_LibraryEventTitleContainer_\"] {\n  backdrop-filter: none !important;\n  box-shadow: none !important;\n  background: var(--obs-surface) !important;\n  border-radius: var(--obs-radius) var(--obs-radius) 0 0 !important;\n}\n[class*=\"apppartnereventspage_EventType_\"] {\n  color: rgba(255, 255, 255, 0.6) !important;\n  text-transform: none !important;\n}\n[class*=\"localdateandtime_RightSideTitles_\"] { text-transform: none !important; letter-spacing: 0 !important; }\n[class*=\"partnereventdisplay_InLibraryView_\"] a { color: var(--obs-accent) !important; }\n[class*=\"partnereventdisplay_EventBackgroundBlur_\"] { display: none !important; }\n[class*=\"partnereventdisplay_LibraryEventBodyContainer_\"] { backdrop-filter: none !important; }\n[class*=\"discussionwidget_Container_\"] { background-image: none !important; }\n[class*=\"discussionwidget_VoteContainer_\"],\n[class*=\"discussionwidget_DiscussContainer_\"] { background: transparent !important; }\n[class*=\"discussionwidget_DiscussionButton_\"] {\n  background: rgba(255, 255, 255, 0.08) !important;\n  box-shadow: none !important;\n  border-radius: var(--obs-radius) !important;\n}\n.DialogBodyText button[class*=\"cloudconflict_DialogChoiceButton_\"].DialogButton:not(.Primary),\n.DialogBodyText button[class*=\"cloudconflict_DialogChoiceButton_\"].DialogButton.gpfocus:not(.Primary) {\n  background: transparent !important;\n  color: rgba(255, 255, 255, 0.6) !important;\n}\n.DialogBodyText button[class*=\"cloudconflict_DialogChoiceButton_\"][class*=\"cloudconflict_Active_\"].DialogButton:not(.Primary),\n.DialogBodyText button[class*=\"cloudconflict_DialogChoiceButton_\"].DialogButton.gpfocus:not(.Primary) {\n  color: #ffffff !important;\n}\n[class*=\"cloudconflict_DialogChoiceButton_\"] [class*=\"cloudconflict_Title_\"] { color: inherit !important; }\n[class*=\"cloudconflict_DialogChoiceButton_\"] [class*=\"cloudconflict_LastModified_\"] { color: rgba(255, 255, 255, 0.5) !important; }\n[class*=\"cloudconflict_DialogChoiceButton_\"] [class*=\"cloudconflict_RadioButton_\"] {\n  background: transparent !important;\n  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35) !important;\n}\n[class*=\"cloudconflict_DialogChoiceButton_\"][class*=\"cloudconflict_Active_\"] [class*=\"cloudconflict_RadioButton_\"] {\n  background: radial-gradient(circle, var(--obs-accent) 0 4px, transparent 4.5px) !important;\n  box-shadow: inset 0 0 0 2px var(--obs-accent) !important;\n}\n#quickaccess_content_999 :is(.vz-setting, .vr-title) {\n  min-height: 24px; \n  align-items: center;\n  scroll-margin-block: 6px;\n  background: transparent !important;\n  border-radius: 10px !important;\n}\n#quickaccess_content_999 :is(.vz-setting, .vr-title).gpfocus {\n  color: var(--obs-focus-fg) !important;\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: 2px !important;\n}\n#quickaccess_content_999 .vz-setting [class*=\"gamepaddialog_FieldDescription_\"] {\n  color: rgba(255,255,255,.65) !important;\n}\n._xfZ18oWU_Menu,\n._xfZ18oWU_NavigationColumn,\n._xfZ18oWU_NavigationBox {\n  background: var(--obs-bg) !important;\n  box-shadow: none !important;\n  backdrop-filter: none !important;\n}\n._xfZ18oWU_NavigationMenuItem,\n._xfZ18oWU_Item {\n  background: transparent !important;\n  border-radius: 10px !important;\n  box-shadow: none !important;\n}\n:is(._xfZ18oWU_NavigationMenuItem, ._xfZ18oWU_Item).gpfocus {\n  color: var(--obs-focus-fg) !important;\n  animation: none !important;\n  transform: none !important;\n  outline: 1.5px solid var(--obs-ring) !important;\n  outline-offset: -2px !important;\n}\n._xfZ18oWU_ActiveDot { background: #ececec !important; }\n._xfZ18oWU_NavigationMenuItemSeparator,\n._xfZ18oWU_RunnningAppSeparator { background: rgba(255,255,255,.1) !important; }\n._xfZ18oWU_FooterBoxShadow { box-shadow: none !important; }\n._xfZ18oWU_NavigationBox ._xfZ18oWU_NavigationMenuItem {\n  width: calc(100% - 16px) !important;\n  margin-inline: 8px !important;\n  box-sizing: border-box !important;\n}\n._xfZ18oWU_AppColumn, ._xfZ18oWU_ScrollMask,\n.FlexGrowUniversalSearch[class*=\"header_InQuickAccess_\"] { background: #000 !important; }";
-
-const PALETTES = {
-    Lima: { accent: "#b8f35a", rgb: [184, 243, 90], accent2: "#8fd63f", on: "#0b0f05" },
-    Fucsia: { accent: "#ff5fae", rgb: [255, 95, 174], accent2: "#e8449a", on: "#1a0510" },
-    Azul: { accent: "#5c9bff", rgb: [92, 155, 255], accent2: "#3f7fef", on: "#050a1a" },
-    Sobrio: { accent: "#f2f2f2", rgb: [242, 242, 242], accent2: "#cfcfcf", on: "#0a0a0a", ring: "#ffffff" },
-};
-// Rounded menus, as in "Round Main Menu and QAM": the quick access menu rounds its left corners (it
-// slides in from the right edge), the main menu its right corners. The class names are matched by
-// their readable part, plus the real ones looked up in Steam's modules at runtime.
-const cls = (...names) => names.filter((n) => !!n && /^[\w-]+$/.test(n)).map((n) => `.${n}`);
-function roundCss(px) {
-    const qam = safe(() => DFL.quickAccessMenuClasses, {});
-    const left = [
-        ...cls(qam.Container, qam.Menu),
-        '[class*="quickaccessmenu_Container_"]',
-        '[class*="quickaccessmenu_Menu_"]',
-    ];
-    // Steam (SteamOS 3.9.8 and later) renamed the main menu's classes to short hashes: `.cTzdmBsj0u8-` is
-    // its Menu there. The older names stay for older Steam builds.
-    const right = [
-        '[class*="mainmenu_Menu_"]',
-        '[class*="mainmenu_Open_"]',
-        '[class*="mainmenu_Container_"]',
-        ".cTzdmBsj0u8-",
-    ];
-    return (`${left.join(",\n")} { border-radius: ${px}px 0 0 ${px}px !important; }\n` +
-        `${right.join(",\n")} { border-radius: 0 ${px}px ${px}px 0 !important; }`);
+const THEME = "Obsidiana";
+// Patch names and values as theme.json declares them.
+const COLOR = "Color";
+const TEXT = "Tamaño del texto";
+const MOTION = "Movimiento";
+const COLORS = ["Lima", "Fucsia", "Azul", "Sobrio"];
+const installTheme = callable("install_theme");
+// Calls a CSS Loader backend method; rejects when CSS Loader is missing or the call fails.
+async function cssLoader(method, args = {}) {
+    const reply = await DeckyBackend.call("loader/call_legacy_plugin_method", "CSS Loader", method, args);
+    if (!reply?.success)
+        throw new Error(String(reply?.result ?? "CSS Loader call failed"));
+    return reply.result;
 }
-// Every variable and the extra stylesheet (under the key __css), by name.
-function themeVars(s = settings()) {
-    const vars = s.theme ? colourVars(s) : { "--obs-motion": s.motion ? "1" : "0" };
-    const css = [
-        s.theme ? OBSIDIANA_CSS + (s.whiteText ? WHITE_TEXT : "") : s.textLarge ? LARGE_TEXT : "",
-        s.menuRound && s.menuRadius > 0 ? roundCss(s.menuRadius) : "",
-        extrasCss(s),
-    ]
-        .filter(Boolean)
-        .join("\n");
-    if (css)
-        vars.__css = css;
-    return vars;
+let status = null;
+const listeners = new Set();
+function publish(next) {
+    status = next;
+    listeners.forEach((fn) => fn(next));
 }
-function colourVars(s) {
-    if (!s.theme)
-        return {};
-    const p = PALETTES[COLORS.includes(s.color) ? s.color : "Lima"];
-    const [r, g, b] = p.rgb;
-    return {
-        // Vistazo's own screens.
-        "--obs-bg": "#000000",
-        "--obs-surface": "#121212",
-        "--obs-surface-2": "#1c1c1c",
-        "--obs-accent": p.accent,
-        "--obs-accent-rgb": `${r}, ${g}, ${b}`,
-        "--obs-accent-2": p.accent2,
-        "--obs-on-accent": p.on,
-        "--obs-ring": p.ring ?? p.accent,
-        "--obs-motion": s.motion ? "1" : "0",
-        ...(s.textLarge
-            ? { "--obs-fs-title": "28px", "--obs-fs-label": "19px", "--obs-fs-section": "15px", "--obs-fs-desc": "15px", "--obs-fs-button": "17px" }
-            : {}),
-    };
-}
-const sendVars = callable("set_theme_vars");
-const themeStatus = callable("theme_status");
-const MARK$1 = "data-vz-names"; // which properties we set on a window, so they can be taken out again
-function paint(doc, vars) {
-    safe(() => {
-        const root = doc.documentElement;
-        const names = safe(() => JSON.parse(root.getAttribute(MARK$1) ?? "[]"), []);
-        for (const el of [root, doc.body]) {
-            if (!el)
-                continue;
-            for (const n of names)
-                if (!(n in vars))
-                    el.style.removeProperty(n);
-            for (const [k, v] of Object.entries(vars))
-                if (k !== "__css" && el.style.getPropertyValue(k) !== v)
-                    el.style.setProperty(k, v, "important");
-        }
-        // Also as a stylesheet on every element with !important: Steam re-declares some of these
-        // variables on inner elements, where the ones on the root would never reach.
-        let st = doc.getElementById("vz-theme-css");
-        const keys = Object.keys(vars).filter((k) => k !== "__css");
-        if (Object.keys(vars).length) {
-            const css = (keys.length ? `*, *::before, *::after { ${keys.map((k) => `${k}: ${vars[k]} !important;`).join(" ")} }\n` : "") + (vars.__css ?? "");
-            if (!st) {
-                st = doc.createElement("style");
-                st.id = "vz-theme-css";
-                (doc.head ?? root).appendChild(st);
-            }
-            if (st.textContent !== css)
-                st.textContent = css;
-        }
-        else
-            st?.remove();
-        if (Object.keys(vars).length)
-            root.setAttribute(MARK$1, JSON.stringify(keys));
-        else
-            root.removeAttribute(MARK$1);
-    }, undefined);
-}
-const extra = new Set(); // documents handed over by components (the quick access menu)
-function registerDoc(doc) {
-    if (doc && !extra.has(doc)) {
-        extra.add(doc);
-        paint(doc, themeVars());
+async function refresh() {
+    let themes;
+    try {
+        themes = await cssLoader("get_themes");
     }
-}
-function windows() {
-    const out = new Set();
-    const add = (d) => d?.documentElement && out.add(d);
-    safe(() => add(SteamUIStore.WindowStore.GamepadUIMainWindowInstance?.BrowserWindow?.document), undefined);
-    safe(() => {
-        for (const w of SteamUIStore.WindowStore.SteamUIWindows ?? [])
-            add(w?.BrowserWindow?.document);
-    }, undefined);
-    for (const d of [...extra]) {
-        if (safe(() => d.defaultView?.closed ?? true, true))
-            extra.delete(d);
-        else
-            add(d);
+    catch (e) {
+        // Only a missing CSS Loader means "needs CSS Loader"; any other failure keeps what we knew.
+        if (/KeyError/.test(String(e)) || !status)
+            publish({ loader: false });
+        console.warn("Vistazo: CSS Loader themes unreadable", e);
+        return;
     }
-    return [...out];
-}
-let sent = "";
-let sentAt = 0;
-function apply() {
-    const vars = themeVars();
-    for (const d of windows())
-        paint(d, vars);
-    // The backend keeps the other windows in step: told when the colours change, and now and then
-    // in case it restarted.
-    const key = JSON.stringify(vars);
-    if (key !== sent || Date.now() - sentAt > 120000) {
-        sent = key;
-        sentAt = Date.now();
-        Promise.resolve(sendVars(vars)).catch(() => {
-            sentAt = 0; // backend not ready yet: try again on the next round
+    try {
+        const t = themes.find((x) => x.name === THEME);
+        const patch = (name) => t?.patches?.find((p) => p.name === name)?.value;
+        publish({
+            loader: true,
+            theme: t
+                ? {
+                    enabled: !!t.enabled,
+                    color: patch(COLOR) ?? "Lima",
+                    largeText: patch(TEXT) === "Grande",
+                    motion: patch(MOTION) !== "No",
+                }
+                : null,
         });
     }
+    catch (e) {
+        console.warn("Vistazo: unexpected CSS Loader reply", e);
+    }
 }
-// Keeps the colours in Steam's windows (they come and go, e.g. after desktop mode); returns what
-// takes them away when Vistazo unloads.
-function watchTheme() {
-    apply();
-    const stop = onSettings(apply);
-    const again = window.setInterval(apply, 4000);
-    return () => {
-        stop();
-        window.clearInterval(again);
-        for (const d of windows())
-            paint(d, {});
-        Promise.resolve(sendVars({})).catch(() => undefined);
-    };
+// At startup: copy the bundled theme when it is new or newer, make CSS Loader read it again and,
+// the first time only, turn it on. CSS Loader may start after Vistazo, so wait for it a little.
+async function setupTheme() {
+    let result = "error";
+    try {
+        result = await installTheme();
+    }
+    catch {
+        /* backend unavailable: still report what CSS Loader has */
+    }
+    // The first turn-on is remembered until CSS Loader confirms it, so a slow start never loses it.
+    if (result === "fresh")
+        store(ENABLE_PENDING, "1");
+    const enable = store(ENABLE_PENDING) === "1";
+    // Each step once: a retry after CSS Loader answered the first must not make it reload again.
+    let reload = result === "fresh" || result === "updated";
+    if (reload || enable) {
+        for (let tries = 0; tries < 10 && !isUnloaded(); tries++) {
+            try {
+                if (reload)
+                    await cssLoader("reset");
+                reload = false;
+                if (enable)
+                    await cssLoader("set_theme_state", { name: THEME, state: true });
+                store(ENABLE_PENDING, null);
+                break;
+            }
+            catch (e) {
+                if (tries === 9)
+                    console.warn("Vistazo: CSS Loader didn't answer; trying again next start", e);
+                else
+                    await new Promise((r) => setTimeout(r, 3000));
+            }
+        }
+    }
+    if (!isUnloaded())
+        await refresh();
+}
+const ENABLE_PENDING = "vistazo:theme-enable-pending";
+function store(key, value) {
+    try {
+        if (value === undefined)
+            return localStorage.getItem(key);
+        if (value === null)
+            localStorage.removeItem(key);
+        else
+            localStorage.setItem(key, value);
+    }
+    catch {
+        /* storage unavailable */
+    }
+    return null;
+}
+async function setThemeEnabled(on) {
+    await cssLoader("set_theme_state", { name: THEME, state: on }).catch(() => undefined);
+    await refresh();
+}
+async function setThemeOption(patchName, value) {
+    await cssLoader("set_patch_of_theme", { themeName: THEME, patchName, value }).catch(() => undefined);
+    await refresh();
+}
+function useTheme() {
+    const [s, set] = SP_REACT.useState(status);
+    SP_REACT.useEffect(() => {
+        listeners.add(set);
+        // The theme may have been changed from CSS Loader's own screen: read it again on open.
+        refresh();
+        return () => {
+            listeners.delete(set);
+        };
+    }, []);
+    return s;
 }
 
 function HltbSettings() {
@@ -3728,238 +3595,6 @@ function LayoutSettings() {
                         }, children: t.layoutReset }) }) })] }));
 }
 
-// What has been seen, for the line in settings: so a launch screen that does not appear can be told apart
-// from one that is never asked to.
-const debug = { reg: [false, false, false], events: [], error: "" };
-const note = (s) => {
-    debug.events = [`${new Date().toLocaleTimeString()} ${s}`, ...debug.events].slice(0, 4);
-    console.log("[Vistazo] launch:", s);
-};
-const launchStatus = () => ({ ...debug, shown: !!el });
-const ID = "vz-launch";
-const TIMEOUT = 90000; // a launch that never ends must not leave the page up
-const MIN_SHOWN = 2500; // opening a menu in the first moments should not drop the page
-const CSS$1 = `
-#${ID} { position: fixed; inset: 0; z-index: 2147483000; background: transparent; color: #fff; overflow: hidden;
-  pointer-events: none; opacity: 0; transition: opacity 320ms ease-out; font-family: inherit; }
-#${ID}.on { opacity: 1; }
-#${ID} .vzl-shade { position: absolute; left: 0; right: 0; bottom: 0; height: 30%;
-  background: linear-gradient(to top, rgba(0,0,0,0.7), rgba(0,0,0,0)); }
-#${ID} .vzl-info { position: absolute; left: 48px; bottom: 44px; width: min(46vw, 460px); display: flex; flex-direction: column; gap: 10px;
-  opacity: 0; transform: translateY(14px); transition: opacity 500ms ease-out 120ms, transform 500ms ease-out 120ms; }
-#${ID}.on .vzl-info { opacity: 1; transform: none; }
-#${ID} .vzl-text { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: rgba(255,255,255,0.75); }
-#${ID} .vzl-prog { display: flex; flex-direction: column; gap: 6px; opacity: 0; transition: opacity 400ms ease-out; }
-#${ID} .vzl-prog.in { opacity: 1; }
-#${ID} .vzl-track { position: relative; height: 12px; display: flex; align-items: center; }
-#${ID} .vzl-bar { width: 100%; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.2); overflow: hidden; }
-#${ID} .vzl-bar > i { display: block; height: 100%; border-radius: 3px; background: var(--obs-accent, #b8f35a); }
-#${ID} .vzl-dot { position: absolute; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%;
-  background: #fff; box-shadow: 0 0 0 2px rgba(0,0,0,0.5); }
-#${ID} .vzl-spin { position: absolute; right: 48px; bottom: 44px; display: flex; align-items: center; gap: 12px;
-  opacity: 0; transition: opacity 500ms ease-out 200ms; }
-#${ID}.on .vzl-spin { opacity: 1; }
-#${ID} .vzl-ring { width: 30px; height: 30px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.25);
-  border-top-color: var(--obs-accent, #b8f35a); animation: vzl-spin 0.9s linear infinite; }
-@keyframes vzl-spin { to { transform: rotate(360deg); } }
-`;
-let el = null;
-let shownFor = 0;
-let shownAt = 0;
-let killer;
-let removeTimer;
-let ender;
-let running = 0; // an app whose process has started: its window is about to take the screen
-const overview = (appid) => safe(() => appStore.GetAppOverviewByAppID(appid), null);
-const hours = (h) => (h >= 10 ? String(Math.round(h)) : (Math.round(h * 10) / 10).toString());
-const node = (doc, tag, cls = "", text = "") => {
-    const n = doc.createElement(tag);
-    if (cls)
-        n.className = cls;
-    if (text)
-        n.textContent = text;
-    return n;
-};
-function hideLaunch(appid = 0) {
-    if (!el || (appid && appid !== shownFor))
-        return;
-    const gone = el;
-    el = null;
-    shownFor = 0;
-    running = 0;
-    clearTimeout(killer);
-    clearTimeout(ender);
-    gone.classList.remove("on");
-    removeTimer = window.setTimeout(() => gone.remove(), 400);
-}
-function showLaunch(appid, why = "") {
-    const s = settings();
-    note(`${why || "launch"} app ${appid}${s.launchInfo ? "" : " (off)"}`);
-    if (!s.launchInfo || isUnloaded() || !appid)
-        return;
-    if (el && shownFor === appid)
-        return;
-    if (el) {
-        el.remove();
-        el = null;
-    }
-    clearTimeout(removeTimer);
-    const doc = document;
-    const o = overview(appid);
-    const name = String(o?.display_name ?? "");
-    const steam = appid < 2000000000;
-    const root = node(doc, "div");
-    root.id = ID;
-    const style = node(doc, "style");
-    style.textContent = CSS$1;
-    const shade = node(doc, "div", "vzl-shade");
-    const info = node(doc, "div", "vzl-info");
-    const prog = node(doc, "div", "vzl-prog");
-    info.append(prog);
-    const spin = node(doc, "div", "vzl-spin");
-    spin.append(node(doc, "div", "vzl-ring"), node(doc, "div", "vzl-text", t.launching));
-    root.append(style, shade, info, spin);
-    doc.body.appendChild(root);
-    el = root;
-    shownFor = appid;
-    shownAt = Date.now();
-    // One frame later, so the fade starts from nothing.
-    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add("on")));
-    killer = window.setTimeout(() => hideLaunch(appid), TIMEOUT);
-    // How long it takes, and how far along you are: the same times the game page shows.
-    const played = (Number(safe(() => overview(appid)?.minutes_playtime_forever, 0)) || 0) / 60;
-    if (s.progressShow && steam && name) {
-        getHltbStats(appid, name, true)
-            .then((st) => {
-            if (!st || el !== root)
-                return;
-            const all = [
-                { on: s.hltbMain, h: parseFloat(st.mainStat), label: t.hltbMain },
-                { on: s.hltbMainPlus, h: parseFloat(st.mainPlusStat), label: t.hltbMainPlus },
-                { on: s.hltbComplete, h: parseFloat(st.completeStat), label: t.hltbComplete },
-                { on: s.hltbAllStyles, h: parseFloat(st.allStylesStat), label: t.hltbAllStyles },
-            ].filter((m) => m.on && m.h > 0);
-            const end = Math.max(0, ...all.map((m) => m.h));
-            if (end > 0 || played > 0) {
-                if (end > 0) {
-                    const track = node(doc, "div", "vzl-track");
-                    const bar = node(doc, "div", "vzl-bar");
-                    const fill = node(doc, "i");
-                    fill.style.width = `${Math.min(100, (played / end) * 100)}%`;
-                    bar.appendChild(fill);
-                    track.appendChild(bar);
-                    for (const m of all) {
-                        const d = node(doc, "span", "vzl-dot");
-                        d.style.left = `${(m.h / end) * 100}%`;
-                        track.appendChild(d);
-                    }
-                    prog.appendChild(track);
-                }
-                prog.appendChild(node(doc, "div", "vzl-text", played > 0 ? (end > 0 ? t.progressOf(hours(played), hours(end)) : t.progressPlayed(hours(played))) : t.progressNone));
-                requestAnimationFrame(() => prog.classList.add("in"));
-            }
-        })
-            .catch(() => { });
-    }
-}
-// Registers for the moment a launch starts (earliest, so the page is up as Steam's own appears), for the
-// game's process starting and ending, and for Steam's own launching page appearing in the document (which
-// catches a launch the two events do not announce). Returns what undoes it.
-function watchLaunch() {
-    const regs = [];
-    let lastStart = 0;
-    let viaPage = false;
-    const idOf = (gameId) => {
-        const n = Number(gameId);
-        if (!Number.isFinite(n))
-            return 0;
-        // A shortcut's id is 64-bit; its app id is the top half.
-        return n > 0xffffffff ? Number(BigInt(gameId) >> 32n) : n;
-    };
-    const reg = (i, fn) => {
-        try {
-            const r = fn();
-            debug.reg[i] = !!r;
-            regs.push(r);
-        }
-        catch (e) {
-            debug.error = String(e);
-        }
-    };
-    reg(0, () => SteamClient.Apps.RegisterForGameActionStart((_, gameId, action) => {
-        note(`action ${action}`);
-        if (action === "LaunchApp") {
-            lastStart = idOf(String(gameId));
-            showLaunch(lastStart, "start");
-        }
-    }));
-    reg(1, () => SteamClient.GameSessions.RegisterForAppLifetimeNotifications((n) => {
-        if (!n?.unAppID)
-            return;
-        if (n.bRunning) {
-            running = n.unAppID;
-            showLaunch(n.unAppID, "process");
-            // Its window is about to take the screen; if blur is never seen, this still ends the page.
-            clearTimeout(ender);
-            ender = window.setTimeout(() => hideLaunch(n.unAppID), 20000);
-        }
-        else if (Date.now() - shownAt > MIN_SHOWN)
-            hideLaunch(n.unAppID);
-    }));
-    // Steam's own launching page: its class names start with "applaunching" where they are readable.
-    const page = () => !!document.querySelector('[class*="applaunching"]');
-    let queued = false;
-    const look = () => {
-        queued = false;
-        if (isUnloaded())
-            return;
-        if (page()) {
-            if (!el) {
-                const id = Number(safe(() => Router.MainRunningApp?.appid, 0)) || lastStart || running;
-                if (id) {
-                    viaPage = true;
-                    showLaunch(id, "page");
-                }
-            }
-        }
-        else if (el && viaPage && Date.now() - shownAt > MIN_SHOWN)
-            hideLaunch();
-    };
-    const observer = new MutationObserver(() => {
-        if (!queued) {
-            queued = true;
-            requestAnimationFrame(look);
-        }
-    });
-    try {
-        observer.observe(document.body, { childList: true, subtree: true });
-        debug.reg[2] = true;
-    }
-    catch (e) {
-        debug.error = String(e);
-    }
-    // The game's window takes the screen: Steam's window goes to the back. Fade out then, but not in the
-    // first moments, when a menu opened over the launch would also take focus.
-    const out = () => {
-        if (el && running && Date.now() - shownAt > MIN_SHOWN)
-            hideLaunch();
-    };
-    window.addEventListener("blur", out);
-    const vis = () => document.hidden && out();
-    document.addEventListener("visibilitychange", vis);
-    return () => {
-        for (const r of regs)
-            safe(() => r?.unregister(), undefined);
-        observer.disconnect();
-        window.removeEventListener("blur", out);
-        document.removeEventListener("visibilitychange", vis);
-        hideLaunch();
-        clearTimeout(removeTimer);
-        clearTimeout(ender);
-        document.getElementById(ID)?.remove();
-    };
-}
-
 const shelfDesc = (id) => (id === "installed" ? t.installedDesc : t.collectionDesc);
 function SettingsPanel() {
     const s = useSettings();
@@ -3971,7 +3606,7 @@ function SettingsPanel() {
                     const blockedBy = on && s.shelves.length <= 1 ? t.lastShelf : undefined;
                     return (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ToggleField, { label: shelf.label, description: blockedBy ?? shelfDesc(shelf.id), checked: on, disabled: !!blockedBy, onChange: (v) => setSetting("shelves", v ? [...s.shelves, shelf.id] : s.shelves.filter((id) => id !== shelf.id)) }) }, shelf.id));
                 }) }), SP_JSX.jsx(DFL.PanelSection, { title: t.capsuleLabel, children: SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.DropdownItem, { label: t.capsuleLabel, description: t.capsuleDesc, rgOptions: CAPSULES.map((c) => ({ data: c, label: t.capsuleNames[c] })), selectedOption: s.capsule, onChange: (o) => setSetting("capsule", o.data) }) }) }), SP_JSX.jsx(DFL.PanelSection, { title: t.topBarSection, children: SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.DropdownItem, { label: t.avatarLabel, description: t.avatarDesc, rgOptions: AVATARS.map((a) => ({ data: a, label: t.avatarNames[a] })), selectedOption: s.avatar, onChange: (o) => setSetting("avatar", o.data) }) }) })] }));
-    const look = (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(ThemeSection, {}), SP_JSX.jsxs(DFL.PanelSection, { title: t.menusSection, children: [toggle("menuRound", t.menuRoundLabel, t.menuRoundDesc), s.menuRound && (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.SliderField, { label: t.menuRadiusLabel, value: s.menuRadius, min: 0, max: 40, step: 1, showValue: true, valueSuffix: "px", resetValue: 27, onChange: (v) => setSetting("menuRadius", Math.round(v)) }) }))] }), SP_JSX.jsxs(DFL.PanelSection, { title: t.moreSection, children: [toggle("cleanLaunch", t.cleanLaunchLabel, t.cleanLaunchDesc), toggle("launchInfo", t.launchLabel, t.launchDesc), s.launchInfo && SP_JSX.jsx(LaunchStatusRow, {}), toggle("hideVolume", t.hideVolumeLabel, t.hideVolumeDesc), toggle("keyboardRound", t.keyboardRoundLabel, t.keyboardRoundDesc), s.keyboardRound && (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.DropdownItem, { label: t.keyboardRadiusLabel, rgOptions: KEYBOARD_RADII.map((n) => ({ data: n, label: `${n}px` })), selectedOption: s.keyboardRadius, onChange: (o) => setSetting("keyboardRadius", o.data) }) }))] })] }));
+    const look = SP_JSX.jsx(ThemeSection, { status: useTheme() });
     // The settings are a short menu of groups, each opening its own few settings: nothing to scroll
     // through to find one. Each row says in a few words how that group stands now.
     const [group, setGroup] = SP_REACT.useState(lastGroup);
@@ -3992,8 +3627,10 @@ function SettingsPanel() {
     const body = group === "home" ? home : group === "look" ? look : group === "page" ? pageMenu : group === "layout" ? SP_JSX.jsx(LayoutSettings, {}) : group === "hltb" ? SP_JSX.jsx(HltbSettings, {}) : group === "players" ? SP_JSX.jsx(PlayersSettings, {}) : null;
     if (body)
         return (SP_JSX.jsxs(DFL.Focusable, { onCancelButton: back, children: [SP_JSX.jsx(DFL.PanelSection, { children: SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.Field, { focusable: true, highlightOnFocus: true, onActivate: back, onClick: back, label: `‹  ${group && PARENT[group] ? t.groupPage : t.settingsBack}`, bottomSeparator: "none" }) }) }), body] }));
+    const themeNow = useTheme();
+    const obsidiana = themeNow?.loader && themeNow.theme?.enabled ? `Obsidiana · ${t.colorNames[themeNow.theme.color] ?? ""}` : t.lookOff;
     // Three groups and the version: nothing to scroll through, each row says how its group stands.
-    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.PanelSection, { children: [row("home", t.groupHome, `${t.shelvesCount(shelvesOn)} · ${t.capsuleNames[s.capsule]}`), row("page", t.groupPage, [s.players ? t.playersSection : "", s.hltbShow && hltbSummary ? t.hltbSection : "", s.progressShow ? t.progressLabel : ""].filter(Boolean).join(" · ")), row("look", t.groupLook, s.theme ? `Obsidiana · ${t.colorNames[s.color]}` : t.lookOff)] }), SP_JSX.jsx(DFL.PanelSection, { title: t.updateSection, children: SP_JSX.jsx(UpdateRows, {}) })] }));
+    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.PanelSection, { children: [row("home", t.groupHome, `${t.shelvesCount(shelvesOn)} · ${t.capsuleNames[s.capsule]}`), row("page", t.groupPage, [s.players ? t.playersSection : "", s.hltbShow && hltbSummary ? t.hltbSection : "", s.progressShow ? t.progressLabel : ""].filter(Boolean).join(" · ")), row("look", t.groupLook, obsidiana)] }), SP_JSX.jsx(DFL.PanelSection, { title: t.updateSection, children: SP_JSX.jsx(UpdateRows, {}) })] }));
 }
 // The group that was open stays open while Steam runs (coming back from a dialog, say).
 let lastGroup = null;
@@ -4011,39 +3648,14 @@ function UpdateRows() {
                     : undefined;
     return (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ButtonItem, { layout: "below", label: t.versionLine(u.current), description: status, disabled: u.checking, onClick: () => (u.available ? installUpdate() : checkForUpdate(true)), children: u.available && u.latest ? t.updateNow(u.latest.version) : t.updateCheck }) }));
 }
-// The Obsidiana theme (black and one vivid colour) with its options, then motion and text size. Its options
-// only show while it is on. The last line says which Steam windows it reached (the quick access menu is one).
-function ThemeSection() {
-    const s = useSettings();
-    const probe = SP_REACT.useRef(null);
-    const [reached, setReached] = SP_REACT.useState("");
-    // The quick access menu is its own window: hand its document over so the theme reaches it.
-    SP_REACT.useEffect(() => registerDoc(probe.current?.ownerDocument), []);
-    SP_REACT.useEffect(() => {
-        let alive = true;
-        const ask = () => Promise.resolve(themeStatus())
-            .then((r) => alive && setReached(r.error ? `${t.themeError}: ${r.error}` : r.tabs.length ? r.tabs.join(", ") : `${t.themeNone} (${r.seen.join(", ")})`))
-            .catch(() => alive && setReached(t.themeNone));
-        ask();
-        const again = window.setTimeout(ask, 3000);
-        return () => {
-            alive = false;
-            window.clearTimeout(again);
-        };
-    }, [s.theme, s.color, s.whiteText, s.menuRound, s.menuRadius, s.motion, s.textLarge]);
-    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.PanelSection, { title: t.themeSection, children: [SP_JSX.jsxs(DFL.PanelSectionRow, { children: [SP_JSX.jsx("span", { ref: probe, style: { display: "none" } }), SP_JSX.jsx(DFL.ToggleField, { label: t.themeOnLabel, description: t.themeOnDesc, checked: s.theme, onChange: (v) => setSetting("theme", v) })] }), s.theme && (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.DropdownItem, { label: t.colorLabel, description: t.colorDesc, rgOptions: COLORS.map((c) => ({ data: c, label: t.colorNames[c] })), selectedOption: s.color, onChange: (o) => setSetting("color", o.data) }) }), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ToggleField, { label: t.whiteTextLabel, description: t.whiteTextDesc, checked: s.whiteText, onChange: (v) => setSetting("whiteText", v) }) })] })), reached && (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.Field, { label: t.themeReached, description: reached, bottomSeparator: "none" }) }))] }), SP_JSX.jsxs(DFL.PanelSection, { title: t.textSection, children: [SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ToggleField, { label: t.motionLabel, description: t.motionDesc, checked: s.motion, onChange: (v) => setSetting("motion", v) }) }), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ToggleField, { label: t.textLargeLabel, description: t.textLargeDesc, checked: s.textLarge, onChange: (v) => setSetting("textLarge", v) }) })] })] }));
-}
-// What the launch screen has seen: which of its three triggers registered and the last launches it was told
-// about. If a launch shows nothing here, Steam did not announce it; if it shows lines, the page was asked for.
-function LaunchStatusRow() {
-    const [st, setSt] = SP_REACT.useState(launchStatus());
-    SP_REACT.useEffect(() => {
-        const id = window.setInterval(() => setSt(launchStatus()), 1000);
-        return () => window.clearInterval(id);
-    }, []);
-    const regs = ["start", "process", "page"].map((n, i) => `${n}${st.reg[i] ? " ✓" : " ✗"}`).join("  ");
-    const last = st.events.length ? st.events.join(" | ") : t.launchNone;
-    return (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.Field, { label: t.launchStatusLabel, description: `${regs}${st.error ? `  ${st.error}` : ""}  —  ${last}`, bottomSeparator: "none" }) }));
+// The Obsidiana theme, applied by CSS Loader. Its three options only show while it is on.
+function ThemeSection({ status }) {
+    if (!status)
+        return null;
+    const theme = status.loader ? status.theme : null;
+    const blockedBy = !status.loader ? t.needsLoader : !theme ? t.themeMissing : undefined;
+    const on = !!theme?.enabled;
+    return (SP_JSX.jsxs(DFL.PanelSection, { title: t.themeSection, children: [SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ToggleField, { label: t.themeLabel, description: blockedBy ?? t.themeDesc, checked: on, disabled: !!blockedBy, onChange: setThemeEnabled }) }), theme && on && (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.DropdownItem, { label: t.colorLabel, description: t.colorDesc, rgOptions: COLORS.map((c) => ({ data: c, label: t.colorNames[c] })), selectedOption: theme.color, onChange: (o) => setThemeOption(COLOR, o.data) }) }), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ToggleField, { label: t.largeTextLabel, description: t.largeTextDesc, checked: theme.largeText, onChange: (v) => setThemeOption(TEXT, v ? "Grande" : "Normal") }) }), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ToggleField, { label: t.motionLabel, description: t.motionDesc, checked: theme.motion, onChange: (v) => setThemeOption(MOTION, v ? "Yes" : "No") }) })] }))] }));
 }
 
 // Calm menu sounds. Every UI sound in Steam goes through one player that fetches "/sounds/<name>.wav";
@@ -4555,10 +4167,7 @@ function patchHome() {
 }
 // An open eye: "vistazo" means a glance. Drawn with the current colour so Decky's list styles it.
 function GlanceIcon() {
-    // The tab icon is drawn in the quick access menu's own window: hand it over so the colours reach it.
-    const ref = SP_REACT.useRef(null);
-    SP_REACT.useEffect(() => registerDoc(ref.current?.ownerDocument), []);
-    return (SP_JSX.jsxs("svg", { ref: ref, viewBox: "0 0 24 24", width: "1em", height: "1em", "aria-hidden": "true", children: [SP_JSX.jsx("path", { d: "M2 12c2.6-4.4 6-6.6 10-6.6s7.4 2.2 10 6.6c-2.6 4.4-6 6.6-10 6.6S4.6 16.4 2 12z", fill: "none", stroke: "currentColor", strokeWidth: "1.9", strokeLinejoin: "round" }), SP_JSX.jsx("circle", { cx: "12", cy: "12", r: "3.2", fill: "currentColor" })] }));
+    return (SP_JSX.jsxs("svg", { viewBox: "0 0 24 24", width: "1em", height: "1em", "aria-hidden": "true", children: [SP_JSX.jsx("path", { d: "M2 12c2.6-4.4 6-6.6 10-6.6s7.4 2.2 10 6.6c-2.6 4.4-6 6.6-10 6.6S4.6 16.4 2 12z", fill: "none", stroke: "currentColor", strokeWidth: "1.9", strokeLinejoin: "round" }), SP_JSX.jsx("circle", { cx: "12", cy: "12", r: "3.2", fill: "currentColor" })] }));
 }
 function handOverPage(content) {
     let tries = 0;
@@ -4579,9 +4188,8 @@ var index = definePlugin(() => {
     const patch = patchAppPage();
     const homePatch = patchHome();
     const removeSounds = installSounds(() => true);
-    const stopTheme = watchTheme();
+    void setupTheme();
     const stopWatching = watchGames();
-    const stopLaunch = watchLaunch();
     const stopUpdates = watchUpdates();
     const stopHeader = watchHeader();
     const content = SP_JSX.jsx(SettingsPanel, {});
@@ -4595,10 +4203,8 @@ var index = definePlugin(() => {
             markUnloaded();
             removeSounds();
             stopWatching();
-            stopLaunch();
             stopUpdates();
             stopHeader();
-            stopTheme();
             routerHook.removePatch(ROUTE, patch);
             routerHook.removePatch(HOME, homePatch);
             handOverPage(content);

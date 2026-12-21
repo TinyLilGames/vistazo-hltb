@@ -22,12 +22,9 @@ built for a handheld running Armada OS but usable anywhere Decky runs.
 - **Start (or Y) on a capsule** opens a short menu: Play, Add to…, Change artwork… (only with the SteamGridDB plugin), Uninstall, Properties.
 - The add-ons section and the retro / add-on shelves are removed.
 
-**Game launch**: the plain "Clean Game Launch" screen (after the CSS Loader theme by Niko) with a spinner at the bottom right and your progress bar at the bottom left while a game loads. Both are optional.
-
 **Look and menus**
-- **Obsidiana** black theme with Lima, Fucsia, Azul and Sobrio colors and a white text option, on a switch.
-- **Rounded menus** (quick access, main menu and more) with a radius slider, larger settings text and a motion switch, with no CSS Loader needed.
-- Optional extras: Hide Volume Label and a rounded on-screen keyboard.
+- **Obsidiana**, Vistazo's own black theme, bundled and installed into CSS Loader for you (it needs CSS Loader from the Decky store). Colors, larger text and motion are set from Vistazo's settings.
+- Anything else (rounded menus, a plainer game launch screen and so on) is left to CSS Loader's own themes.
 
 **Settings** are grouped into Home screen, Game page and Look and menus. Updates come from this repo's releases through Decky's own installer.
 

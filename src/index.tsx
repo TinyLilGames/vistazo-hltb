@@ -5,14 +5,13 @@ import {
   createReactTreePatcher,
   findInReactTree,
 } from "@decky/ui";
-import { createElement, useEffect, useRef } from "react";
+import { createElement } from "react";
 import { Panel } from "./Panel";
 import { watchHeader } from "./header";
 import { Home } from "./home/Home";
 import { SettingsPanel } from "./SettingsPanel";
-import { registerDoc, watchTheme } from "./palette";
+import { setupTheme } from "./theme";
 import { watchGames } from "./data";
-import { watchLaunch } from "./launch";
 import { watchUpdates } from "./update";
 import { installSounds } from "./sounds";
 import { Guard } from "./Guard";
@@ -268,11 +267,8 @@ function patchHome() {
 
 // An open eye: "vistazo" means a glance. Drawn with the current colour so Decky's list styles it.
 function GlanceIcon() {
-  // The tab icon is drawn in the quick access menu's own window: hand it over so the colours reach it.
-  const ref = useRef<SVGSVGElement>(null);
-  useEffect(() => registerDoc(ref.current?.ownerDocument), []);
   return (
-    <svg ref={ref} viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true">
       <path
         d="M2 12c2.6-4.4 6-6.6 10-6.6s7.4 2.2 10 6.6c-2.6 4.4-6 6.6-10 6.6S4.6 16.4 2 12z"
         fill="none"
@@ -307,9 +303,8 @@ export default definePlugin(() => {
   const patch = patchAppPage();
   const homePatch = patchHome();
   const removeSounds = installSounds(() => true);
-  const stopTheme = watchTheme();
+  void setupTheme();
   const stopWatching = watchGames();
-  const stopLaunch = watchLaunch();
   const stopUpdates = watchUpdates();
   const stopHeader = watchHeader();
   const content = <SettingsPanel />;
@@ -323,10 +318,8 @@ export default definePlugin(() => {
       markUnloaded();
       removeSounds();
       stopWatching();
-      stopLaunch();
       stopUpdates();
       stopHeader();
-      stopTheme();
       routerHook.removePatch(ROUTE, patch);
       routerHook.removePatch(HOME, homePatch);
       handOverPage(content);

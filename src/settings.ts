@@ -9,18 +9,6 @@ export interface Settings {
   shelves: string[]; // home shelves on show, by id (see availableShelves)
   avatar: Avatar; // the shape of the player's picture in the top bar
   capsule: Capsule; // size of the covers on the home shelves
-  menuRound: boolean; // round the corners of Steam's menus
-  menuRadius: number; // px, 0-40 (27 = the "Round Main Menu and QAM" theme at 0.8)
-  cleanLaunch: boolean; // plainer game-launch screen (Clean Game Launch)
-  launchInfo: boolean; // a spinner and a progress bar over the launch screen
-  hideVolume: boolean; // hide the volume label
-  keyboardRound: boolean; // rounded on-screen keyboard keys
-  keyboardRadius: number; // px, one of KEYBOARD_RADII
-  whiteText: boolean; // white text in menus and settings (part of the theme)
-  theme: boolean; // the Obsidiana black + accent colour theme
-  color: string; // the accent: one of COLORS
-  textLarge: boolean; // bigger text in the theme
-  motion: boolean; // covers grow when chosen, changes ease in
   // The game page's box: how long to beat (HLTB for Deck's options)...
   hltbShow: boolean; // show how long to beat in the box at all
   // ...and the progress bar
@@ -60,9 +48,7 @@ export const AVATARS = ["round", "rounded", "steam"] as const;
 export type Avatar = (typeof AVATARS)[number];
 
 const KEY = "vistazo:settings";
-export const COLORS = ["Lima", "Fucsia", "Azul", "Sobrio"];
-const DEFAULTS: Settings = { aOpensPage: false, shelves: ["installed"], avatar: "round", capsule: "large", menuRound: true, menuRadius: 27, whiteText: true, theme: true, color: "Lima", textLarge: false, cleanLaunch: true, launchInfo: true, hideVolume: true, keyboardRound: true, keyboardRadius: 10, motion: true,
-  hltbShow: true, progressShow: true, statsX: 50, statsY: 100,
+const DEFAULTS: Settings = { aOpensPage: false, shelves: ["installed"], avatar: "round", capsule: "large", hltbShow: true, progressShow: true, statsX: 50, statsY: 100,
   hltbMain: true, hltbMainPlus: true, hltbComplete: true, hltbAllStyles: true, hltbDetails: true,
   hltbCustom: false, hltbTextShadow: false, hltbTextScale: 100, hltbX: 50, hltbY: 45,
   players: true, playersIcon: "dot", playersAnimate: true, playersSize: 1, playersHideOnline: false, playersX: 50, playersY: 0,
@@ -85,9 +71,6 @@ function read(): Settings {
   if (!AVATARS.includes(out.avatar)) out.avatar = DEFAULTS.avatar;
   if (!CAPSULES.includes(out.capsule)) out.capsule = DEFAULTS.capsule;
   if (!PLAYER_ICONS.includes(out.playersIcon)) out.playersIcon = DEFAULTS.playersIcon;
-  out.menuRadius = Math.min(40, Math.max(0, Math.round(Number(out.menuRadius ?? 27)) || 0));
-  if (!COLORS.includes(out.color)) out.color = DEFAULTS.color;
-  if (![1, 2.5, 5, 7.5, 10, 12.5, 15, 17.5, 20].includes(out.keyboardRadius)) out.keyboardRadius = 10;
   for (const k of ["hltbX", "hltbY", "playersX", "playersY", "statsX", "statsY"] as const)
     out[k] = Math.min(100, Math.max(0, Math.round(Number(out[k] ?? DEFAULTS[k]))));
   out.hltbTextScale = Math.min(150, Math.max(75, Number(out.hltbTextScale) || 100));
