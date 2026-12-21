@@ -607,7 +607,12 @@ function clearAccents() {
     changed();
 }
 // The page's colour variables for an accent: its colour, and as r, g, b for the rgba() uses.
-const accentStyle = (color) => color ? { "--vz-accent": color, "--vz-accent-rgb": rgb(color) } : undefined;
+const accentStyle = (color) => color ? { "--vz-accent": color, "--vz-accent-rgb": rgb(color), "--vz-on-accent": onAccent(color) } : undefined;
+// Text that reads on the colour: black on a light one, white on a dark one.
+const onAccent = (hex) => {
+    const [r, g, b] = rgb(hex).split(", ").map(Number);
+    return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? "#0b0b0b" : "#ffffff";
+};
 // "#rrggbb" -> "r, g, b", for the rgba() uses of the accent.
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(", ");
 // The most vivid colour of the picture: pixels that are neither grey nor dark vote for a slice of the colour
@@ -1634,10 +1639,11 @@ function PlayersBlock({ appid }) {
     const s = useSettings();
     const steam = isSteamId(appid);
     const count = usePlayerCount(appid, s.players && steam);
+    const accent = useAccent(appid);
     if (!s.players || !steam || count === null)
         return null; // no number from Steam: nothing to show
     const Icon = ICONS[s.playersIcon] ?? FaCircle;
-    const iconColor = s.playersCustomColors ? s.playersIconColor : "#4CAF50";
+    const iconColor = s.playersCustomColors ? s.playersIconColor : (accent ?? "#4CAF50");
     const iconSize = Math.floor(14 * s.playersSize);
     const loading = count === undefined;
     const color = s.playersCustomColors ? s.playersBadgeColor : loading ? "#686868" : badgeColor(count);
@@ -1662,6 +1668,7 @@ function PlayersBlock({ appid }) {
 const ad$1 = DFL.appDetailsClasses;
 const hd = DFL.appDetailsHeaderClasses;
 const ps = DFL.playSectionClasses;
+const ab = DFL.appActionButtonClasses;
 const c = (name) => name ? `.${name}` : ".vz-missing-class";
 let cached = null;
 // Everything is scoped to a page that contains our panel, so other pages (and shortcuts handled by
@@ -1770,6 +1777,22 @@ ${page} ${c(ps.ControllerConfigButton)}.gpfocus {
   outline-offset: 3px !important;
 }
 
+/* The play button takes the accent (only when the page has one). */
+${page}[data-vz-tint] ${c(ab.PlayButton)},
+${page}[data-vz-tint] ${c(ab.Green)} {
+  background: var(--vz-accent) !important;
+  color: var(--vz-on-accent) !important;
+}
+${page}[data-vz-tint] ${c(ab.PlayButton)} *,
+${page}[data-vz-tint] ${c(ab.Green)} * {
+  color: var(--vz-on-accent) !important;
+  fill: var(--vz-on-accent) !important;
+}
+${page}[data-vz-tint] ${c(ab.PlayButton)}.gpfocus,
+${page}[data-vz-tint] ${c(ab.Green)}.gpfocus {
+  filter: brightness(1.12);
+}
+
 /* The "From your Steam / family library" line and the preferred copy option: hidden, so the achievements get the room. */
 ${page} ${c(ps.SharedLibrary)} {
   display: none !important;
@@ -1841,10 +1864,10 @@ ${page} ${c(ps.CloudStatusRow)}${busyCloud ? `:not(:has(${busyCloud}))` : ""} {
   stroke-linejoin: round;
 }
 .vz-ach.vz-platinum .vz-ring-track { stroke: rgba(196, 236, 255, 0.16); }
-.vz-ach.gpfocus .vz-ring-gem { stroke: var(--vz-accent); }
-.vz-ach.gpfocus .vz-ring-fill { stroke: var(--vz-accent); }
-.vz-ach.gpfocus .vz-ach-n,
-.vz-ach.gpfocus .vz-ach-label { color: var(--vz-accent); }
+/* With an accent the ring and gem wear it at rest too, whatever the medal. */
+.vz-tinted .vz-ach.vz-ach { --vz-reward: var(--vz-accent); }
+.vz-ach.gpfocus .vz-ring-gem { stroke: #fff; }
+.vz-ach.gpfocus .vz-ring-fill { stroke: #fff; }
 .vz-ach-quiet {
   color: var(--vz-muted);
   font-size: 16px;
@@ -2128,6 +2151,7 @@ const Panel = SP_REACT.memo(function Panel({ appid }) {
     const [achFailed, setAchFailed] = SP_REACT.useState(false);
     const facts = getFacts(appid);
     const root = SP_REACT.useRef(null);
+    const accent = useAccent(appid);
     // The description shows as many lines as fit. When some are left out it can be opened in place
     // to read it whole, and folded again.
     const [, setClipped] = SP_REACT.useState(false);
@@ -2142,6 +2166,21 @@ const Panel = SP_REACT.memo(function Panel({ appid }) {
         markPage(root.current, true);
         fit(root.current);
     }, [ach, achFailed, open]);
+    // The play button sits outside the panel: the page carries the accent too, for it.
+    SP_REACT.useEffect(() => {
+        const page = root.current ? pageOf(root.current) : null;
+        const vars = accentStyle(accent);
+        if (!page || !vars)
+            return;
+        for (const [k, v] of Object.entries(vars))
+            page.style.setProperty(k, v);
+        page.setAttribute("data-vz-tint", "");
+        return () => {
+            for (const k of Object.keys(vars))
+                page.style.removeProperty(k);
+            page.removeAttribute("data-vz-tint");
+        };
+    }, [accent]);
     // The mouse on a desktop: hovering the play bar or the panel selects what is under the pointer.
     SP_REACT.useEffect(() => {
         const host = root.current?.closest("[data-vz-host]");
@@ -2198,7 +2237,6 @@ const Panel = SP_REACT.memo(function Panel({ appid }) {
             alive = false;
         };
     }, [appid]);
-    const accent = useAccent(appid);
     if (!facts)
         return null;
     const share = ach && ach.total ? (ach.achieved / ach.total) * 100 : 0;
@@ -2208,7 +2246,7 @@ const Panel = SP_REACT.memo(function Panel({ appid }) {
     const left = ach ? ach.total - ach.achieved : 0;
     // Two columns: the player's achievements on the left, the game on the right. A game without
     // achievements gives the whole width to the game.
-    return (SP_JSX.jsxs("div", { className: `vz-root${open ? " vz-reading" : ""}`, ref: root, style: accentStyle(accent), children: [SP_JSX.jsx("style", { children: pageCss() }), SP_JSX.jsxs(DFL.Focusable, { className: `vz-cols${ach === null ? " vz-solo" : ""}`, "flow-children": "row", children: [ach ? (SP_JSX.jsxs(DFL.Focusable, { className: `vz-ach vz-${medal(ach.achieved, ach.total) ?? "none"}`, noFocusRing: true, onActivate: () => DFL.Navigation.Navigate(`/library/app/${appid}/achievements/my/individual`), onOKActionDescription: t.seeAllAchievements, children: [SP_JSX.jsxs("div", { className: "vz-ach-head", children: [SP_JSX.jsx(Ring, { share: share }), SP_JSX.jsxs("div", { className: "vz-ach-sum", children: [SP_JSX.jsxs("div", { className: "vz-ach-count", children: [SP_JSX.jsx("span", { className: "vz-ach-n", children: ach.achieved }), SP_JSX.jsxs("span", { className: "vz-ach-of", children: ["/", ach.total] })] }), SP_JSX.jsx("div", { className: "vz-ach-label", children: ach.achieved === ach.total ? t.platinum : t.achievements })] })] }), next.length === 0 && (SP_JSX.jsx("div", { className: "vz-ach-note", children: left > 0 ? t.hiddenLeft(left) : t.allEarned })), (ach.recent ?? ach.rarest) && (SP_JSX.jsx(AchList, { caption: ach.recent ? t.mostRecent : t.rarest, items: [(ach.recent ?? ach.rarest)] })), next.length > 0 && SP_JSX.jsx(AchList, { caption: t.upNext, items: next.slice(0, 1) })] })) : ach === null ? null : (SP_JSX.jsx("div", { className: "vz-ach vz-ach-quiet", children: achFailed ? t.achievementsUnavailable : t.loadingAchievements })), SP_JSX.jsxs("div", { className: "vz-about", children: [SP_JSX.jsx(GameBox, { appid: appid, name: facts.name }), ach === null && SP_JSX.jsx("div", { className: "vz-ach-quiet", children: t.noAchievements })] })] })] }));
+    return (SP_JSX.jsxs("div", { className: `vz-root${open ? " vz-reading" : ""}${accent ? " vz-tinted" : ""}`, ref: root, style: accentStyle(accent), children: [SP_JSX.jsx("style", { children: pageCss() }), SP_JSX.jsxs(DFL.Focusable, { className: `vz-cols${ach === null ? " vz-solo" : ""}`, "flow-children": "row", children: [ach ? (SP_JSX.jsxs(DFL.Focusable, { className: `vz-ach vz-${medal(ach.achieved, ach.total) ?? "none"}`, noFocusRing: true, onActivate: () => DFL.Navigation.Navigate(`/library/app/${appid}/achievements/my/individual`), onOKActionDescription: t.seeAllAchievements, children: [SP_JSX.jsxs("div", { className: "vz-ach-head", children: [SP_JSX.jsx(Ring, { share: share }), SP_JSX.jsxs("div", { className: "vz-ach-sum", children: [SP_JSX.jsxs("div", { className: "vz-ach-count", children: [SP_JSX.jsx("span", { className: "vz-ach-n", children: ach.achieved }), SP_JSX.jsxs("span", { className: "vz-ach-of", children: ["/", ach.total] })] }), SP_JSX.jsx("div", { className: "vz-ach-label", children: ach.achieved === ach.total ? t.platinum : t.achievements })] })] }), next.length === 0 && (SP_JSX.jsx("div", { className: "vz-ach-note", children: left > 0 ? t.hiddenLeft(left) : t.allEarned })), (ach.recent ?? ach.rarest) && (SP_JSX.jsx(AchList, { caption: ach.recent ? t.mostRecent : t.rarest, items: [(ach.recent ?? ach.rarest)] })), next.length > 0 && SP_JSX.jsx(AchList, { caption: t.upNext, items: next.slice(0, 1) })] })) : ach === null ? null : (SP_JSX.jsx("div", { className: "vz-ach vz-ach-quiet", children: achFailed ? t.achievementsUnavailable : t.loadingAchievements })), SP_JSX.jsxs("div", { className: "vz-about", children: [SP_JSX.jsx(GameBox, { appid: appid, name: facts.name }), ach === null && SP_JSX.jsx("div", { className: "vz-ach-quiet", children: t.noAchievements })] })] })] }));
 });
 // A captioned list of achievements: the badge (in color when earned), the name and the share of players.
 function AchList({ caption, items }) {

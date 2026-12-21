@@ -4,12 +4,14 @@ import {
   appDetailsHeaderClasses,
   findClassModule,
   playSectionClasses,
+  appActionButtonClasses,
 } from "@decky/ui";
 
 // Steam's class names are hashed per build; Decky exposes the current ones by their stable names.
 const ad = appDetailsClasses as Record<string, string>;
 const hd = appDetailsHeaderClasses as Record<string, string>;
 const ps = playSectionClasses as Record<string, string>;
+const ab = appActionButtonClasses as Record<string, string>;
 const c = (name: string | undefined) =>
   name ? `.${name}` : ".vz-missing-class";
 
@@ -125,6 +127,22 @@ ${page} ${c(ps.ControllerConfigButton)}.gpfocus {
   outline-offset: 3px !important;
 }
 
+/* The play button takes the accent (only when the page has one). */
+${page}[data-vz-tint] ${c(ab.PlayButton)},
+${page}[data-vz-tint] ${c(ab.Green)} {
+  background: var(--vz-accent) !important;
+  color: var(--vz-on-accent) !important;
+}
+${page}[data-vz-tint] ${c(ab.PlayButton)} *,
+${page}[data-vz-tint] ${c(ab.Green)} * {
+  color: var(--vz-on-accent) !important;
+  fill: var(--vz-on-accent) !important;
+}
+${page}[data-vz-tint] ${c(ab.PlayButton)}.gpfocus,
+${page}[data-vz-tint] ${c(ab.Green)}.gpfocus {
+  filter: brightness(1.12);
+}
+
 /* The "From your Steam / family library" line and the preferred copy option: hidden, so the achievements get the room. */
 ${page} ${c(ps.SharedLibrary)} {
   display: none !important;
@@ -196,10 +214,10 @@ ${page} ${c(ps.CloudStatusRow)}${busyCloud ? `:not(:has(${busyCloud}))` : ""} {
   stroke-linejoin: round;
 }
 .vz-ach.vz-platinum .vz-ring-track { stroke: rgba(196, 236, 255, 0.16); }
-.vz-ach.gpfocus .vz-ring-gem { stroke: var(--vz-accent); }
-.vz-ach.gpfocus .vz-ring-fill { stroke: var(--vz-accent); }
-.vz-ach.gpfocus .vz-ach-n,
-.vz-ach.gpfocus .vz-ach-label { color: var(--vz-accent); }
+/* With an accent the ring and gem wear it at rest too, whatever the medal. */
+.vz-tinted .vz-ach.vz-ach { --vz-reward: var(--vz-accent); }
+.vz-ach.gpfocus .vz-ring-gem { stroke: #fff; }
+.vz-ach.gpfocus .vz-ring-fill { stroke: #fff; }
 .vz-ach-quiet {
   color: var(--vz-muted);
   font-size: 16px;

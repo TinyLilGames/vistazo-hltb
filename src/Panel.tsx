@@ -152,6 +152,7 @@ export const Panel = memo(function Panel({ appid }: { appid: number }) {
   const [achFailed, setAchFailed] = useState(false);
   const facts = getFacts(appid);
   const root = useRef<HTMLDivElement>(null);
+  const accent = useAccent(appid);
   // The description shows as many lines as fit. When some are left out it can be opened in place
   // to read it whole, and folded again.
   const [, setClipped] = useState(false);
@@ -166,6 +167,18 @@ export const Panel = memo(function Panel({ appid }: { appid: number }) {
     markPage(root.current, true);
     fit(root.current);
   }, [ach, achFailed, open]);
+  // The play button sits outside the panel: the page carries the accent too, for it.
+  useEffect(() => {
+    const page = root.current ? pageOf(root.current) : null;
+    const vars = accentStyle(accent);
+    if (!page || !vars) return;
+    for (const [k, v] of Object.entries(vars)) page.style.setProperty(k, v);
+    page.setAttribute("data-vz-tint", "");
+    return () => {
+      for (const k of Object.keys(vars)) page.style.removeProperty(k);
+      page.removeAttribute("data-vz-tint");
+    };
+  }, [accent]);
   // The mouse on a desktop: hovering the play bar or the panel selects what is under the pointer.
   useEffect(() => {
     const host = root.current?.closest<HTMLElement>("[data-vz-host]");
@@ -220,7 +233,6 @@ export const Panel = memo(function Panel({ appid }: { appid: number }) {
     };
   }, [appid]);
 
-  const accent = useAccent(appid);
   if (!facts) return null;
   const share = ach && ach.total ? (ach.achieved / ach.total) * 100 : 0;
 
@@ -231,7 +243,7 @@ export const Panel = memo(function Panel({ appid }: { appid: number }) {
   // Two columns: the player's achievements on the left, the game on the right. A game without
   // achievements gives the whole width to the game.
   return (
-    <div className={`vz-root${open ? " vz-reading" : ""}`} ref={root} style={accentStyle(accent)}>
+    <div className={`vz-root${open ? " vz-reading" : ""}${accent ? " vz-tinted" : ""}`} ref={root} style={accentStyle(accent)}>
       <style>{pageCss()}</style>
 
       {/* A row for the gamepad too: right from the achievements reaches the description. */}

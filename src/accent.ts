@@ -35,7 +35,13 @@ export function clearAccents() {
 
 // The page's colour variables for an accent: its colour, and as r, g, b for the rgba() uses.
 export const accentStyle = (color: string | null): Record<string, string> | undefined =>
-  color ? { "--vz-accent": color, "--vz-accent-rgb": rgb(color) } : undefined;
+  color ? { "--vz-accent": color, "--vz-accent-rgb": rgb(color), "--vz-on-accent": onAccent(color) } : undefined;
+
+// Text that reads on the colour: black on a light one, white on a dark one.
+const onAccent = (hex: string) => {
+  const [r, g, b] = rgb(hex).split(", ").map(Number);
+  return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? "#0b0b0b" : "#ffffff";
+};
 
 // "#rrggbb" -> "r, g, b", for the rgba() uses of the accent.
 export const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(", ");
