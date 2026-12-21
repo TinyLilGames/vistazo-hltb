@@ -9,5 +9,8 @@
 - The Play button and the player-count dot take the same color
 - The progress dots stay white
 
+### Fix
+- Opening a group in Vistazo's settings no longer throws an error in the Decky menu
+
 ### Cleanup
 - Removed leftover styles from the old Deck, ProtonDB and facts tiles

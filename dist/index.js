@@ -3760,7 +3760,8 @@ function SettingsPanel() {
                     const blockedBy = on && s.shelves.length <= 1 ? t.lastShelf : undefined;
                     return (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ToggleField, { label: shelf.label, description: blockedBy ?? shelfDesc(shelf.id), checked: on, disabled: !!blockedBy, onChange: (v) => setSetting("shelves", v ? [...s.shelves, shelf.id] : s.shelves.filter((id) => id !== shelf.id)) }) }, shelf.id));
                 }) }), SP_JSX.jsx(DFL.PanelSection, { title: t.capsuleLabel, children: SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.DropdownItem, { label: t.capsuleLabel, description: t.capsuleDesc, rgOptions: CAPSULES.map((c) => ({ data: c, label: t.capsuleNames[c] })), selectedOption: s.capsule, onChange: (o) => setSetting("capsule", o.data) }) }) }), SP_JSX.jsx(DFL.PanelSection, { title: t.topBarSection, children: SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.DropdownItem, { label: t.avatarLabel, description: t.avatarDesc, rgOptions: AVATARS.map((a) => ({ data: a, label: t.avatarNames[a] })), selectedOption: s.avatar, onChange: (o) => setSetting("avatar", o.data) }) }) })] }));
-    const look = SP_JSX.jsx(ThemeSection, { status: useTheme() });
+    const themeNow = useTheme();
+    const look = SP_JSX.jsx(ThemeSection, { status: themeNow });
     // The settings are a short menu of groups, each opening its own few settings: nothing to scroll
     // through to find one. Each row says in a few words how that group stands now.
     const [group, setGroup] = SP_REACT.useState(lastGroup);
@@ -3781,7 +3782,6 @@ function SettingsPanel() {
     const body = group === "home" ? home : group === "look" ? look : group === "page" ? pageMenu : group === "layout" ? SP_JSX.jsx(LayoutSettings, {}) : group === "hltb" ? SP_JSX.jsx(HltbSettings, {}) : group === "players" ? SP_JSX.jsx(PlayersSettings, {}) : null;
     if (body)
         return (SP_JSX.jsxs(DFL.Focusable, { onCancelButton: back, children: [SP_JSX.jsx(DFL.PanelSection, { children: SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.Field, { focusable: true, highlightOnFocus: true, onActivate: back, onClick: back, label: `‹  ${group && PARENT[group] ? t.groupPage : t.settingsBack}`, bottomSeparator: "none" }) }) }), body] }));
-    const themeNow = useTheme();
     const obsidiana = themeNow?.loader && themeNow.theme?.enabled ? `Obsidiana · ${t.colorNames[themeNow.theme.color] ?? ""}` : t.lookOff;
     // Three groups and the version: nothing to scroll through, each row says how its group stands.
     return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.PanelSection, { children: [row("home", t.groupHome, `${t.shelvesCount(shelvesOn)} · ${t.capsuleNames[s.capsule]}`), row("page", t.groupPage, [s.players ? t.playersSection : "", s.hltbShow && hltbSummary ? t.hltbSection : "", s.progressShow ? t.progressLabel : ""].filter(Boolean).join(" · ")), row("look", t.groupLook, obsidiana)] }), SP_JSX.jsx(DFL.PanelSection, { title: t.updateSection, children: SP_JSX.jsx(UpdateRows, {}) })] }));

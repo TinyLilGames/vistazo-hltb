@@ -81,7 +81,8 @@ export function SettingsPanel() {
       </PanelSection>
     </>
   );
-  const look = <ThemeSection status={useTheme()} />;
+  const themeNow = useTheme();
+  const look = <ThemeSection status={themeNow} />;
 
   // The settings are a short menu of groups, each opening its own few settings: nothing to scroll
   // through to find one. Each row says in a few words how that group stands now.
@@ -148,7 +149,6 @@ export function SettingsPanel() {
         {body}
       </Focusable>
     );
-  const themeNow = useTheme();
   const obsidiana = themeNow?.loader && themeNow.theme?.enabled ? `Obsidiana · ${t.colorNames[themeNow.theme.color] ?? ""}` : t.lookOff;
   // Three groups and the version: nothing to scroll through, each row says how its group stands.
   return (
