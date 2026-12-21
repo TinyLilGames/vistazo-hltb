@@ -8,18 +8,28 @@ built for a handheld running Armada OS but usable anywhere Decky runs.
 
 ## What's different from Vistazo
 
-- **How long to beat** on each game page, ported from *HLTB for Deck*: main, main + extras, completionist and all
-  styles, a details button, optional text size and shadow, a vertical position slider.
-- **Live player count** on each game page, ported from *PlayCount*: icon, size, colors, rounded corners, animation, and
-  a horizontal position slider that keeps the badge inside the box.
-- **Larger home capsules**: normal, large (default) or extra large.
-- **Larger settings text** and a **motion** switch, built in so no CSS Loader theme is needed.
-- **Rounded quick access and main menus** with a radius slider.
+**Game page**
+- **How long to beat**, ported from *HLTB for Deck*: main, main + extras, completionist and all styles, a details button, optional text size and shadow.
+- **Live player count**, ported from *PlayCount*: icon, size, colors, rounded corners and animation.
+- **Progress bar** with a white dot for each how long to beat time you show.
+- **Movable box**: every item can be turned on or off and placed horizontally and vertically, always inside the box.
+- **Achievements**: your most recent one, then the next one to earn, with badge and player percentage.
+- The "From your Steam library" line and the family sharing "preferred copy" option are hidden.
+- Game description, genre, size on disk, Deck verdict and ProtonDB removed.
+
+**Home screen**
+- **Larger capsules**: normal, large (default) or extra large.
 - **Start (or Y) on a capsule** opens a short menu: Play, Add to…, Change artwork… (only with the SteamGridDB plugin), Uninstall, Properties.
-- **Rounded menu corners** for Steam's menus, with an adjustable radius (12 px by default, like the capsules).
-- Game description, genre, size on disk, Deck verdict and ProtonDB removed from the game page.
-- Add-ons section and the Retro / add-on shelves removed.
-- Updates come from this repo's releases through Decky's own installer (Settings → Update).
+- The add-ons section and the retro / add-on shelves are removed.
+
+**Game launch screen**: while a game loads, hero art with darkened edges, how long to beat and your progress at the bottom left, and a spinner at the bottom right. Optional; off shows Steam's own.
+
+**Look and menus**
+- **Obsidiana** black theme with Lima, Fucsia, Azul and Sobrio colors and a white text option, on a switch.
+- **Rounded menus** (quick access, main menu and more) with a radius slider, larger settings text and a motion switch, with no CSS Loader needed.
+- Optional extras: Hide Volume Label and a rounded on-screen keyboard.
+
+**Settings** are grouped into Home screen, Game page and Look and menus. Updates come from this repo's releases through Decky's own installer.
 
 ## Install
 

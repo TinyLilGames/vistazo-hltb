@@ -12,6 +12,7 @@ import { Home } from "./home/Home";
 import { SettingsPanel } from "./SettingsPanel";
 import { registerDoc, watchTheme } from "./palette";
 import { watchGames } from "./data";
+import { watchLaunch } from "./launch";
 import { watchUpdates } from "./update";
 import { installSounds } from "./sounds";
 import { Guard } from "./Guard";
@@ -308,6 +309,7 @@ export default definePlugin(() => {
   const removeSounds = installSounds(() => true);
   const stopTheme = watchTheme();
   const stopWatching = watchGames();
+  const stopLaunch = watchLaunch();
   const stopUpdates = watchUpdates();
   const stopHeader = watchHeader();
   const content = <SettingsPanel />;
@@ -321,6 +323,7 @@ export default definePlugin(() => {
       markUnloaded();
       removeSounds();
       stopWatching();
+      stopLaunch();
       stopUpdates();
       stopHeader();
       stopTheme();

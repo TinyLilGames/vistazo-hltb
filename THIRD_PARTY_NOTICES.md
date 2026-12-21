@@ -66,8 +66,8 @@ By m4rz3r0 (the Vistazo author), the CSS Loader theme Obsidiana, updated to the 
 By Theos and Metagawa, a CSS Loader theme. The idea and the corner layout (quick access menu rounds its left corners, main menu its
 right corners) follow it; no code is copied.
 
-## Clean Game Launch, Hide Volume Label, Rounded Keyboard (optional extras)
-CSS Loader themes by Niko (Clean Game Launch), Meembles + Star (Hide Volume Label) and CootMoon (Rounded Keyboard), rewritten as
+## Hide Volume Label, Rounded Keyboard (optional extras)
+CSS Loader themes by Meembles + Star (Hide Volume Label) and CootMoon (Rounded Keyboard), rewritten as
 plugin options in `src/extras.ts`.
 
 ## Vistazo 0.21.4 fixes

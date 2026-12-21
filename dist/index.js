@@ -195,8 +195,9 @@ const es = {
     avatarLabel: "Tu foto",
     avatarDesc: "La forma de tu foto de perfil, arriba a la derecha.",
     avatarNames: { steam: "Como en Steam", rounded: "Esquinas redondeadas", round: "Redonda" },
-    cleanLaunchLabel: "Pantalla de inicio de juego limpia",
-    cleanLaunchDesc: "Una pantalla de «iniciando» más sencilla y rápida.",
+    launchLabel: "Pantalla de inicio del juego",
+    launchDesc: "Arte del juego, cuánto dura y tu progreso mientras carga. Apagada, Steam muestra la suya.",
+    launching: "Iniciando",
     hideVolumeLabel: "Ocultar el texto del volumen",
     hideVolumeDesc: "Quita la etiqueta del volumen. Puede dejar de funcionar tras una actualización de Steam.",
     keyboardRoundLabel: "Teclado con esquinas redondeadas",
@@ -372,8 +373,9 @@ const en = {
     avatarLabel: "Your picture",
     avatarDesc: "The shape of your profile picture, at the top right.",
     avatarNames: { steam: "As Steam shows it", rounded: "Rounded corners", round: "Round" },
-    cleanLaunchLabel: "Clean game launch screen",
-    cleanLaunchDesc: "A simpler, quicker \"launching\" screen.",
+    launchLabel: "Game launch screen",
+    launchDesc: "Game art, how long it takes and your progress while it loads. Off, Steam shows its own.",
+    launching: "Launching",
     hideVolumeLabel: "Hide volume label",
     hideVolumeDesc: "Removes the volume text. May stop working after a Steam update.",
     keyboardRoundLabel: "Rounded keyboard",
@@ -1187,7 +1189,7 @@ async function mostCompatible(appName, appId, hltbGameId) {
     const fb = await fetchGameData(fallbackId);
     return fb && (fb.profile_steam === appId || fb.profile_steam_alt === appId) ? fb : null;
 }
-const hours$1 = (seconds) => (seconds > 0 ? (seconds / 60 / 60).toFixed(1) : EMPTY_STAT);
+const hours$2 = (seconds) => (seconds > 0 ? (seconds / 60 / 60).toFixed(1) : EMPTY_STAT);
 // ----------------------------------------------------------------------------- stats + caching
 const HOUR = 60 * 60 * 1000;
 const WEEK_H = 7 * 24;
@@ -1220,10 +1222,10 @@ async function load$1(appId, appName, isSteamGame) {
         if (!g)
             return null;
         const stats = {
-            mainStat: hours$1(g.comp_main),
-            mainPlusStat: hours$1(g.comp_plus),
-            completeStat: hours$1(g.comp_100),
-            allStylesStat: hours$1(g.comp_all),
+            mainStat: hours$2(g.comp_main),
+            mainPlusStat: hours$2(g.comp_plus),
+            completeStat: hours$2(g.comp_100),
+            allStylesStat: hours$2(g.comp_all),
             gameId: g.game_id,
             lastUpdatedAt: Date.now(),
             version: STATS_VERSION,
@@ -1325,7 +1327,7 @@ const CAPSULE_H = { normal: 150, large: 210, xl: 260 };
 const AVATARS = ["round", "rounded", "steam"];
 const KEY$1 = "vistazo:settings";
 const COLORS = ["Lima", "Fucsia", "Azul", "Sobrio"];
-const DEFAULTS = { aOpensPage: false, shelves: ["installed"], avatar: "round", capsule: "large", menuRound: true, menuRadius: 27, whiteText: true, theme: true, color: "Lima", textLarge: false, cleanLaunch: true, hideVolume: true, keyboardRound: true, keyboardRadius: 10, motion: true,
+const DEFAULTS = { aOpensPage: false, shelves: ["installed"], avatar: "round", capsule: "large", menuRound: true, menuRadius: 27, whiteText: true, theme: true, color: "Lima", textLarge: false, launchScreen: true, hideVolume: true, keyboardRound: true, keyboardRadius: 10, motion: true,
     hltbShow: true, progressShow: true, statsX: 50, statsY: 100,
     hltbMain: true, hltbMainPlus: true, hltbComplete: true, hltbAllStyles: true, hltbDetails: true,
     hltbCustom: false, hltbTextShadow: false, hltbTextScale: 100, hltbX: 50, hltbY: 45,
@@ -2308,29 +2310,29 @@ function readShelf(id) {
     }
 }
 // Images: the user's own custom art first, then Steam's cache, then the CDN.
-const overview = (appid) => safe(() => appStore.GetAppOverviewByAppID(appid), null);
-const custom = (kind, o) => safe(() => appStore[kind](o), []);
-const cdn = (id, file) => `https://shared.steamstatic.com/store_item_assets/steam/apps/${id}/${file}`;
+const overview$1 = (appid) => safe(() => appStore.GetAppOverviewByAppID(appid), null);
+const custom$1 = (kind, o) => safe(() => appStore[kind](o), []);
+const cdn$1 = (id, file) => `https://shared.steamstatic.com/store_item_assets/steam/apps/${id}/${file}`;
 // Kept per game until the shelf is read again: the same list (same identity) on every render, so a
 // cover that hasn't changed isn't drawn again.
 const portraits = new Map();
 function portraitUrls(g) {
     let list = portraits.get(g.appid);
     if (!list) {
-        const o = overview(g.appid);
-        list = [...custom("GetCustomVerticalCapsuleURLs", o)];
+        const o = overview$1(g.appid);
+        list = [...custom$1("GetCustomVerticalCapsuleURLs", o)];
         if (g.steam) {
             list.push(...safe(() => appStore.GetCachedVerticalCapsuleURL(o), []));
-            list.push(cdn(g.appid, "library_600x900.jpg"));
+            list.push(cdn$1(g.appid, "library_600x900.jpg"));
         }
         portraits.set(g.appid, list);
     }
     return list;
 }
 function steamArt(g, kind, file) {
-    const list = [...custom(kind, overview(g.appid))];
+    const list = [...custom$1(kind, overview$1(g.appid))];
     if (g.steam)
-        list.push(`/assets/${g.appid}/${file}`, `/assets/${g.appid}_${file}`, cdn(g.appid, file));
+        list.push(`/assets/${g.appid}/${file}`, `/assets/${g.appid}_${file}`, cdn$1(g.appid, file));
     return list;
 }
 const heroUrls = (g) => steamArt(g, "GetCustomHeroImageURLs", "library_hero.jpg");
@@ -2873,7 +2875,7 @@ function Img({ srcs, className, fallback, lazy, onGiveUp, }) {
             setI(i + 1);
         }, onLoad: (e) => (e.currentTarget.dataset.ready = "") }));
 }
-function hours(min) {
+function hours$1(min) {
     if (min <= 0)
         return t.notPlayedYet;
     if (min < 60)
@@ -3313,7 +3315,7 @@ function Home() {
         ? [
             playing ? { text: t.playingNow, tone: "playing" } : null,
             focused.platform ? { text: focused.platform } : null,
-            { text: hours(focused.minutes) },
+            { text: hours$1(focused.minutes) },
             achievements?.total
                 ? {
                     text: won === "platinum"
@@ -3343,14 +3345,6 @@ function Home() {
 // Small CSS Loader themes brought in as options. Their class names are matched by the readable part
 // only (the hash after it changes with Steam updates); the volume label has no readable part, so
 // that one can stop working after a Steam update.
-// "Clean Game Launch" (Niko): a plainer, quicker "launching" screen.
-const CLEAN_LAUNCH = `
-[class*="applaunchingdetails_ControlOverviewContainer_"], [class*="applaunchingdetails_Divider_"] { display: none; }
-[class*="applaunchingdetails_LogoOrTitleContainer_"] { animation-name: vz-slide; animation-duration: 800ms; min-height: 100%; height: 90vh; }
-[class*="applaunchingdetails_LaunchStatus_"] { text-transform: uppercase; animation: vz-slide2 1.35s; }
-@keyframes vz-slide { 0% { transform: translateY(-100vh) scaleY(2.5) scaleX(.2); transform-origin: 50% 0; filter: blur(40vh); opacity: 0; } 100% { transform: translateY(0) scaleY(1) scaleX(1); transform-origin: 50% 50%; filter: blur(0); opacity: 1; } }
-@keyframes vz-slide2 { 0% { transform: translateY(100vh) scaleY(2.5) scaleX(.2); transform-origin: 50% 100%; filter: blur(40vh); opacity: 0; } 100% { transform: translateY(0) scaleY(1) scaleX(1); transform-origin: 50% 50%; filter: blur(0); opacity: 1; } }
-`;
 // "Hide Volume Label" (Meembles + Star).
 const HIDE_VOLUME = `._262HYOO7NeVYCDvFcy8-BF { display: none !important; }`;
 const KEYBOARD_RADII = [1, 2.5, 5, 7.5, 10, 12.5, 15, 17.5, 20];
@@ -3363,7 +3357,6 @@ const keyboard = (px) => `
 `;
 function extrasCss(s) {
     return [
-        s.cleanLaunch ? CLEAN_LAUNCH : "",
         s.hideVolume ? HIDE_VOLUME : "",
         s.keyboardRound ? keyboard(s.keyboardRadius) : "",
     ]
@@ -3729,7 +3722,7 @@ function SettingsPanel() {
                     const blockedBy = on && s.shelves.length <= 1 ? t.lastShelf : undefined;
                     return (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ToggleField, { label: shelf.label, description: blockedBy ?? shelfDesc(shelf.id), checked: on, disabled: !!blockedBy, onChange: (v) => setSetting("shelves", v ? [...s.shelves, shelf.id] : s.shelves.filter((id) => id !== shelf.id)) }) }, shelf.id));
                 }) }), SP_JSX.jsx(DFL.PanelSection, { title: t.capsuleLabel, children: SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.DropdownItem, { label: t.capsuleLabel, description: t.capsuleDesc, rgOptions: CAPSULES.map((c) => ({ data: c, label: t.capsuleNames[c] })), selectedOption: s.capsule, onChange: (o) => setSetting("capsule", o.data) }) }) }), SP_JSX.jsx(DFL.PanelSection, { title: t.topBarSection, children: SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.DropdownItem, { label: t.avatarLabel, description: t.avatarDesc, rgOptions: AVATARS.map((a) => ({ data: a, label: t.avatarNames[a] })), selectedOption: s.avatar, onChange: (o) => setSetting("avatar", o.data) }) }) })] }));
-    const look = (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(ThemeSection, {}), SP_JSX.jsxs(DFL.PanelSection, { title: t.menusSection, children: [toggle("menuRound", t.menuRoundLabel, t.menuRoundDesc), s.menuRound && (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.SliderField, { label: t.menuRadiusLabel, value: s.menuRadius, min: 0, max: 40, step: 1, showValue: true, valueSuffix: "px", resetValue: 27, onChange: (v) => setSetting("menuRadius", Math.round(v)) }) }))] }), SP_JSX.jsxs(DFL.PanelSection, { title: t.moreSection, children: [toggle("cleanLaunch", t.cleanLaunchLabel, t.cleanLaunchDesc), toggle("hideVolume", t.hideVolumeLabel, t.hideVolumeDesc), toggle("keyboardRound", t.keyboardRoundLabel, t.keyboardRoundDesc), s.keyboardRound && (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.DropdownItem, { label: t.keyboardRadiusLabel, rgOptions: KEYBOARD_RADII.map((n) => ({ data: n, label: `${n}px` })), selectedOption: s.keyboardRadius, onChange: (o) => setSetting("keyboardRadius", o.data) }) }))] })] }));
+    const look = (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(ThemeSection, {}), SP_JSX.jsxs(DFL.PanelSection, { title: t.menusSection, children: [toggle("menuRound", t.menuRoundLabel, t.menuRoundDesc), s.menuRound && (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.SliderField, { label: t.menuRadiusLabel, value: s.menuRadius, min: 0, max: 40, step: 1, showValue: true, valueSuffix: "px", resetValue: 27, onChange: (v) => setSetting("menuRadius", Math.round(v)) }) }))] }), SP_JSX.jsxs(DFL.PanelSection, { title: t.moreSection, children: [toggle("launchScreen", t.launchLabel, t.launchDesc), toggle("hideVolume", t.hideVolumeLabel, t.hideVolumeDesc), toggle("keyboardRound", t.keyboardRoundLabel, t.keyboardRoundDesc), s.keyboardRound && (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.DropdownItem, { label: t.keyboardRadiusLabel, rgOptions: KEYBOARD_RADII.map((n) => ({ data: n, label: `${n}px` })), selectedOption: s.keyboardRadius, onChange: (o) => setSetting("keyboardRadius", o.data) }) }))] })] }));
     // The settings are a short menu of groups, each opening its own few settings: nothing to scroll
     // through to find one. Each row says in a few words how that group stands now.
     const [group, setGroup] = SP_REACT.useState(lastGroup);
@@ -3790,6 +3783,229 @@ function ThemeSection() {
         };
     }, [s.theme, s.color, s.whiteText, s.menuRound, s.menuRadius, s.motion, s.textLarge]);
     return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.PanelSection, { title: t.themeSection, children: [SP_JSX.jsxs(DFL.PanelSectionRow, { children: [SP_JSX.jsx("span", { ref: probe, style: { display: "none" } }), SP_JSX.jsx(DFL.ToggleField, { label: t.themeOnLabel, description: t.themeOnDesc, checked: s.theme, onChange: (v) => setSetting("theme", v) })] }), s.theme && (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.DropdownItem, { label: t.colorLabel, description: t.colorDesc, rgOptions: COLORS.map((c) => ({ data: c, label: t.colorNames[c] })), selectedOption: s.color, onChange: (o) => setSetting("color", o.data) }) }), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ToggleField, { label: t.whiteTextLabel, description: t.whiteTextDesc, checked: s.whiteText, onChange: (v) => setSetting("whiteText", v) }) })] })), reached && (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.Field, { label: t.themeReached, description: reached, bottomSeparator: "none" }) }))] }), SP_JSX.jsxs(DFL.PanelSection, { title: t.textSection, children: [SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ToggleField, { label: t.motionLabel, description: t.motionDesc, checked: s.motion, onChange: (v) => setSetting("motion", v) }) }), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ToggleField, { label: t.textLargeLabel, description: t.textLargeDesc, checked: s.textLarge, onChange: (v) => setSetting("textLarge", v) }) })] })] }));
+}
+
+const ID = "vz-launch";
+const TIMEOUT = 90000; // a launch that never ends must not leave the page up
+const MIN_SHOWN = 2500; // opening a menu in the first moments should not drop the page
+const CSS$1 = `
+#${ID} { position: fixed; inset: 0; z-index: 2147483000; background: #000; color: #fff; overflow: hidden;
+  pointer-events: none; opacity: 0; transition: opacity 320ms ease-out; font-family: inherit; }
+#${ID}.on { opacity: 1; }
+#${ID} .vzl-art { position: absolute; inset: 0; background-size: cover; background-position: 50% 20%; opacity: 0;
+  transition: opacity 600ms ease-out; transform: scale(1.06); }
+#${ID}.on .vzl-art { opacity: 1; }
+#${ID}.mo.on .vzl-art { animation: vzl-zoom 14s ease-out forwards; }
+@keyframes vzl-zoom { from { transform: scale(1.06); } to { transform: scale(1); } }
+#${ID} .vzl-shade { position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(0,0,0,0) 38%, rgba(0,0,0,0.78) 100%),
+    linear-gradient(to top, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.7) 22%, rgba(0,0,0,0) 55%); }
+#${ID} .vzl-info { position: absolute; left: 48px; bottom: 44px; width: min(46vw, 460px); display: flex; flex-direction: column; gap: 10px;
+  opacity: 0; transform: translateY(14px); transition: opacity 500ms ease-out 120ms, transform 500ms ease-out 120ms; }
+#${ID}.on .vzl-info { opacity: 1; transform: none; }
+#${ID} .vzl-logo { max-width: 100%; max-height: 110px; object-fit: contain; object-position: left bottom; align-self: flex-start;
+  filter: drop-shadow(0 2px 8px rgba(0,0,0,0.7)); }
+#${ID} .vzl-title { font-size: 30px; font-weight: 700; line-height: 1.1; text-shadow: 0 2px 8px rgba(0,0,0,0.7); }
+#${ID} .vzl-times { display: flex; gap: 22px; opacity: 0; transition: opacity 400ms ease-out; }
+#${ID} .vzl-times.in, #${ID} .vzl-prog.in { opacity: 1; }
+#${ID} .vzl-time { display: flex; flex-direction: column; gap: 2px; }
+#${ID} .vzl-time b { font-size: 22px; }
+#${ID} .vzl-time span, #${ID} .vzl-text { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: rgba(255,255,255,0.7); }
+#${ID} .vzl-prog { display: flex; flex-direction: column; gap: 6px; opacity: 0; transition: opacity 400ms ease-out; }
+#${ID} .vzl-track { position: relative; height: 12px; display: flex; align-items: center; }
+#${ID} .vzl-bar { width: 100%; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.2); overflow: hidden; }
+#${ID} .vzl-bar > i { display: block; height: 100%; border-radius: 3px; background: var(--obs-accent, #b8f35a); }
+#${ID} .vzl-dot { position: absolute; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%;
+  background: #fff; box-shadow: 0 0 0 2px rgba(0,0,0,0.5); }
+#${ID} .vzl-spin { position: absolute; right: 48px; bottom: 44px; display: flex; align-items: center; gap: 12px;
+  opacity: 0; transition: opacity 500ms ease-out 200ms; }
+#${ID}.on .vzl-spin { opacity: 1; }
+#${ID} .vzl-ring { width: 30px; height: 30px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.25);
+  border-top-color: var(--obs-accent, #b8f35a); animation: vzl-spin 0.9s linear infinite; }
+@keyframes vzl-spin { to { transform: rotate(360deg); } }
+`;
+let el = null;
+let shownFor = 0;
+let shownAt = 0;
+let killer;
+let removeTimer;
+const overview = (appid) => safe(() => appStore.GetAppOverviewByAppID(appid), null);
+const cdn = (appid, file) => `https://cdn.cloudflare.steamstatic.com/steam/apps/${appid}/${file}`;
+// The first address in the list that loads becomes the image.
+function firstImage(urls, done) {
+    const next = (i) => {
+        if (i >= urls.length)
+            return done(null);
+        const img = new Image();
+        img.onload = () => done(urls[i]);
+        img.onerror = () => next(i + 1);
+        img.src = urls[i];
+    };
+    next(0);
+}
+const custom = (kind, o) => safe(() => appStore[kind](o), []);
+const hours = (h) => (h >= 10 ? String(Math.round(h)) : (Math.round(h * 10) / 10).toString());
+const node = (doc, tag, cls = "", text = "") => {
+    const n = doc.createElement(tag);
+    if (cls)
+        n.className = cls;
+    if (text)
+        n.textContent = text;
+    return n;
+};
+function hideLaunch(appid = 0) {
+    if (!el || (appid && appid !== shownFor))
+        return;
+    const gone = el;
+    el = null;
+    shownFor = 0;
+    clearTimeout(killer);
+    gone.classList.remove("on");
+    removeTimer = window.setTimeout(() => gone.remove(), 400);
+}
+function showLaunch(appid) {
+    const s = settings();
+    if (!s.launchScreen || isUnloaded() || !appid)
+        return;
+    if (el && shownFor === appid)
+        return;
+    if (el) {
+        el.remove();
+        el = null;
+    }
+    clearTimeout(removeTimer);
+    const doc = document;
+    const o = overview(appid);
+    const name = String(o?.display_name ?? "");
+    const steam = appid < 2000000000;
+    const root = node(doc, "div");
+    root.id = ID;
+    if (s.motion)
+        root.classList.add("mo");
+    const style = node(doc, "style");
+    style.textContent = CSS$1;
+    const art = node(doc, "div", "vzl-art");
+    const shade = node(doc, "div", "vzl-shade");
+    const info = node(doc, "div", "vzl-info");
+    const title = node(doc, "div", "vzl-title", name);
+    const times = node(doc, "div", "vzl-times");
+    const prog = node(doc, "div", "vzl-prog");
+    info.append(title, times, prog);
+    const spin = node(doc, "div", "vzl-spin");
+    spin.append(node(doc, "div", "vzl-ring"), node(doc, "div", "vzl-text", t.launching));
+    root.append(style, art, shade, info, spin);
+    doc.body.appendChild(root);
+    el = root;
+    shownFor = appid;
+    shownAt = Date.now();
+    // One frame later, so the fade starts from nothing.
+    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add("on")));
+    killer = window.setTimeout(() => hideLaunch(appid), TIMEOUT);
+    // The hero first, then (if it has one) the logo in place of the written name.
+    const heroList = [
+        ...custom("GetCustomHeroImageURLs", o),
+        ...(steam ? [`/assets/${appid}/library_hero.jpg`, `/assets/${appid}_library_hero.jpg`, cdn(appid, "library_hero.jpg")] : []),
+    ];
+    firstImage(heroList, (u) => {
+        if (u && el === root)
+            art.style.backgroundImage = `url("${u}")`;
+    });
+    const logoList = [
+        ...custom("GetCustomLogoImageURLs", o),
+        ...(steam ? [`/assets/${appid}/logo.png`, `/assets/${appid}_logo.png`, cdn(appid, "logo.png")] : []),
+    ];
+    firstImage(logoList, (u) => {
+        if (!u || el !== root)
+            return;
+        const img = node(doc, "img", "vzl-logo");
+        img.src = u;
+        title.replaceWith(img);
+    });
+    // How long it takes, and how far along you are: the same times the game page shows.
+    const played = (Number(safe(() => overview(appid)?.minutes_playtime_forever, 0)) || 0) / 60;
+    const wantTimes = s.hltbShow || s.progressShow;
+    if (wantTimes && steam && name) {
+        getHltbStats(appid, name, true)
+            .then((st) => {
+            if (!st || el !== root)
+                return;
+            const all = [
+                { on: s.hltbMain, h: parseFloat(st.mainStat), label: t.hltbMain },
+                { on: s.hltbMainPlus, h: parseFloat(st.mainPlusStat), label: t.hltbMainPlus },
+                { on: s.hltbComplete, h: parseFloat(st.completeStat), label: t.hltbComplete },
+                { on: s.hltbAllStyles, h: parseFloat(st.allStylesStat), label: t.hltbAllStyles },
+            ].filter((m) => m.on && m.h > 0);
+            if (s.hltbShow)
+                for (const m of all) {
+                    const c = node(doc, "div", "vzl-time");
+                    c.append(node(doc, "b", "", `${hours(m.h)} h`), node(doc, "span", "", m.label));
+                    times.appendChild(c);
+                }
+            if (s.hltbShow && all.length)
+                requestAnimationFrame(() => times.classList.add("in"));
+            const end = Math.max(0, ...all.map((m) => m.h));
+            if (s.progressShow && (end > 0 || played > 0)) {
+                if (end > 0) {
+                    const track = node(doc, "div", "vzl-track");
+                    const bar = node(doc, "div", "vzl-bar");
+                    const fill = node(doc, "i");
+                    fill.style.width = `${Math.min(100, (played / end) * 100)}%`;
+                    bar.appendChild(fill);
+                    track.appendChild(bar);
+                    for (const m of all) {
+                        const d = node(doc, "span", "vzl-dot");
+                        d.style.left = `${(m.h / end) * 100}%`;
+                        track.appendChild(d);
+                    }
+                    prog.appendChild(track);
+                }
+                prog.appendChild(node(doc, "div", "vzl-text", played > 0 ? (end > 0 ? t.progressOf(hours(played), hours(end)) : t.progressPlayed(hours(played))) : t.progressNone));
+                requestAnimationFrame(() => prog.classList.add("in"));
+            }
+        })
+            .catch(() => { });
+    }
+}
+// Registers for the moment a launch starts (earliest, so the page is up as Steam's own appears) and for
+// the game's process starting and ending. Returns what undoes it.
+function watchLaunch() {
+    const regs = [];
+    const idOf = (gameId) => {
+        const n = Number(gameId);
+        if (!Number.isFinite(n))
+            return 0;
+        // A shortcut's id is 64-bit; its app id is the top half.
+        return n > 0xffffffff ? Number(BigInt(gameId) >> 32n) : n;
+    };
+    regs.push(safe(() => SteamClient.Apps.RegisterForGameActionStart((_, gameId, action) => {
+        if (action === "LaunchApp")
+            showLaunch(idOf(String(gameId)));
+    }), null));
+    regs.push(safe(() => SteamClient.GameSessions.RegisterForAppLifetimeNotifications((n) => {
+        if (!n?.unAppID)
+            return;
+        if (n.bRunning)
+            showLaunch(n.unAppID);
+        else
+            hideLaunch(n.unAppID);
+    }), null));
+    // The game's window takes the screen: Steam's window goes to the back. Fade out then, but not in the
+    // first moments, when a menu opened over the launch would also take focus.
+    const out = () => {
+        if (el && Date.now() - shownAt > MIN_SHOWN)
+            hideLaunch();
+    };
+    window.addEventListener("blur", out);
+    document.addEventListener("visibilitychange", () => document.hidden && out());
+    return () => {
+        for (const r of regs)
+            safe(() => r?.unregister(), undefined);
+        window.removeEventListener("blur", out);
+        hideLaunch();
+        clearTimeout(removeTimer);
+        document.getElementById(ID)?.remove();
+    };
 }
 
 // Calm menu sounds. Every UI sound in Steam goes through one player that fetches "/sounds/<name>.wav";
@@ -4327,6 +4543,7 @@ var index = definePlugin(() => {
     const removeSounds = installSounds(() => true);
     const stopTheme = watchTheme();
     const stopWatching = watchGames();
+    const stopLaunch = watchLaunch();
     const stopUpdates = watchUpdates();
     const stopHeader = watchHeader();
     const content = SP_JSX.jsx(SettingsPanel, {});
@@ -4340,6 +4557,7 @@ var index = definePlugin(() => {
             markUnloaded();
             removeSounds();
             stopWatching();
+            stopLaunch();
             stopUpdates();
             stopHeader();
             stopTheme();

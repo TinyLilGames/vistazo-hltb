@@ -104,7 +104,7 @@ export function SettingsPanel() {
         )}
       </PanelSection>
       <PanelSection title={t.moreSection}>
-        {toggle("cleanLaunch", t.cleanLaunchLabel, t.cleanLaunchDesc)}
+        {toggle("launchScreen", t.launchLabel, t.launchDesc)}
         {toggle("hideVolume", t.hideVolumeLabel, t.hideVolumeDesc)}
         {toggle("keyboardRound", t.keyboardRoundLabel, t.keyboardRoundDesc)}
         {s.keyboardRound && (
