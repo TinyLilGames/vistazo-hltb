@@ -261,8 +261,7 @@ ${page} ${c(ps.CloudStatusRow)}${busyCloud ? `:not(:has(${busyCloud}))` : ""} {
   display: flex;
   justify-content: space-between;
 }
-.vz-next-cap,
-.vz-fact-label {
+.vz-next-cap {
   font-size: 13px;
   font-weight: 500;
   color: rgba(255, 255, 255, 0.5);
@@ -299,8 +298,7 @@ ${page} ${c(ps.CloudStatusRow)}${busyCloud ? `:not(:has(${busyCloud}))` : ""} {
   font-variant-numeric: tabular-nums;
 }
 
-/* The game: its facts, each under its own label (the way Steam shows "Last played" above), then
-   the pitch. */
+/* The game's side of the page: the box of how long to beat, players and progress. */
 .vz-about {
   display: flex;
   flex-direction: column;
@@ -308,72 +306,6 @@ ${page} ${c(ps.CloudStatusRow)}${busyCloud ? `:not(:has(${busyCloud}))` : ""} {
   min-width: 0;
   padding-top: 6px;
 }
-.vz-facts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, auto));
-  justify-content: space-between;
-  column-gap: 24px;
-  row-gap: 12px;
-}
-.vz-solo .vz-facts {
-  grid-template-columns: repeat(6, minmax(0, auto));
-  justify-content: start;
-  column-gap: 40px;
-}
-.vz-fact {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-}
-.vz-fact-value {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: 16px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-/* Verdicts: the symbol and the word in their own colour, no box around them. */
-.vz-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--vz-tone);
-}
-.vz-badge-icon {
-  width: 16px;
-  height: 16px;
-  flex: none;
-}
-/* Steam Deck compatibility, Valve's palette. */
-.vz-deck.vz-good { --vz-tone: #59bf40; }
-.vz-deck.vz-ok { --vz-tone: #ffc82c; }
-.vz-deck.vz-bad { --vz-tone: #a3a3a3; }
-.vz-deck-disc { fill: var(--vz-tone); }
-.vz-deck-mark {
-  fill: none;
-  stroke: #0a0a0a;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.vz-deck-dot { fill: #0a0a0a; }
-/* ProtonDB tiers, ProtonDB's palette. */
-.vz-tier-platinum { --vz-tone: #b4c7dc; }
-.vz-tier-gold { --vz-tone: #cfb53b; }
-.vz-tier-silver { --vz-tone: #a6a6a6; }
-.vz-tier-bronze { --vz-tone: #cd7f32; }
-.vz-tier-borked { --vz-tone: #ff4d4d; }
-.vz-tier-native { --vz-tone: #59bf40; }
-.vz-tier-pending { --vz-tone: var(--vz-muted); }
-.vz-atom-core { fill: var(--vz-tone); }
-.vz-atom-orbit {
-  fill: none;
-  stroke: var(--vz-tone);
-  stroke-width: 1.2;
-}
-
 /* Focus is a fine ring in the theme's tone, a little apart from the element (the same as the
    Obsidiana theme draws everywhere else); the text stays white. With motion on it fades in while
    closing onto the element. The focused rule sets the whole outline again, not just its color:
@@ -447,7 +379,7 @@ ${page} ${c(ps.CloudStatusRow)}${busyCloud ? `:not(:has(${busyCloud}))` : ""} {
 .vz-progress { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 260px; }
 .vz-progress-track { position: relative; width: 100%; height: 12px; display: flex; align-items: center; }
 .vz-progress-bar { width: 100%; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.18); overflow: hidden; }
-.vz-progress-bar > div { height: 100%; border-radius: 3px; background: var(--obs-accent, #b8f35a); }
+.vz-progress-bar > div { height: 100%; border-radius: 3px; background: var(--vz-accent); }
 .vz-progress-dot { position: absolute; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.5); }
 .vz-progress-text { font-size: 11px; text-transform: uppercase; color: var(--vz-muted); }
 .vz-players-badge.gpfocus { outline: 2px solid var(--obs-ring, #b8f35a); outline-offset: 2px; }

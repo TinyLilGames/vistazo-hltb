@@ -1,6 +1,7 @@
 import { t } from "./i18n";
 import { ButtonItem, DropdownItem, Field, Focusable, PanelSection, PanelSectionRow, ToggleField } from "@decky/ui";
 import { useState } from "react";
+import { clearAccents } from "./accent";
 import { AVATARS, CAPSULES, Settings, setSetting, useSettings } from "./settings";
 import { availableShelves } from "./home/data";
 import { checkForUpdate, installUpdate, useUpdate } from "./update";
@@ -118,6 +119,14 @@ export function SettingsPanel() {
       {toggle("players", t.playersShowLabel, t.playersShowDesc)}
       {toggle("hltbShow", t.hltbShowLabel, t.hltbShowDesc)}
       {toggle("progressShow", t.progressLabel, t.progressDesc)}
+    </PanelSection>
+    <PanelSection title={t.accentLabel}>
+      {toggle("accentAuto", t.accentAutoLabel, t.accentAutoDesc)}
+      <PanelSectionRow>
+        <ButtonItem layout="below" onClick={clearAccents}>
+          {t.accentReset}
+        </ButtonItem>
+      </PanelSectionRow>
     </PanelSection>
     <PanelSection title={t.groupBoxTitle}>
       {row("hltb", t.hltbSection, hltbSummary)}

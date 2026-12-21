@@ -158,6 +158,12 @@ const es = {
     lookOff: "Tema apagado",
     progressOf: (a, b) => `${a} h de ~${b} h`,
     progressPlayed: (a) => `${a} h jugadas`,
+    accentLabel: "Color de la ficha",
+    accentAuto: "Automático (de la portada)",
+    accentNames: ["Azul", "Verde", "Lima", "Dorado", "Naranja", "Rojo", "Rosa", "Morado"],
+    accentAutoLabel: "Color según la portada",
+    accentAutoDesc: "Cada ficha toma el color principal de su portada. Con Y en un juego puedes elegir otro.",
+    accentReset: "Quitar los colores elegidos",
     progressNone: "Sin jugar todavía",
     boxItemsSection: "Qué mostrar en la caja",
     progressLabel: "Progreso",
@@ -319,6 +325,12 @@ const en = {
     lookOff: "Theme off",
     progressOf: (a, b) => `${a} h of ~${b} h`,
     progressPlayed: (a) => `${a} h played`,
+    accentLabel: "Page color",
+    accentAuto: "Automatic (from the cover)",
+    accentNames: ["Blue", "Green", "Lime", "Gold", "Orange", "Red", "Pink", "Purple"],
+    accentAutoLabel: "Color from the cover",
+    accentAutoDesc: "Each game page takes the main color of its cover. Press Y on a game to pick another.",
+    accentReset: "Clear chosen colors",
     progressNone: "Not played yet",
     boxItemsSection: "What to show in the box",
     progressLabel: "Progress",
@@ -484,6 +496,240 @@ function wakeNavigation() {
     catch {
         return false;
     }
+}
+
+const PLAYER_ICONS = ["dot", "signal", "wifi", "globe", "users", "gamepad", "power"];
+const CAPSULES = ["normal", "large", "xl"];
+// Cover height in px (the width follows: 2:3). Stock Vistazo is 150.
+const CAPSULE_H = { normal: 150, large: 210, xl: 260 };
+const AVATARS = ["round", "rounded", "steam"];
+const KEY$1 = "vistazo:settings";
+const DEFAULTS = { aOpensPage: false, shelves: ["installed"], avatar: "round", capsule: "large", accentAuto: true, hltbShow: true, progressShow: true, statsX: 50, statsY: 100,
+    hltbMain: true, hltbMainPlus: true, hltbComplete: true, hltbAllStyles: true, hltbDetails: true,
+    hltbCustom: false, hltbTextShadow: false, hltbTextScale: 100, hltbX: 50, hltbY: 45,
+    players: true, playersIcon: "dot", playersAnimate: true, playersSize: 1, playersHideOnline: false, playersX: 50, playersY: 0,
+    playersRounded: true, playersCustomColors: false, playersBadgeColor: "#4B9EEA", playersTextColor: "#FFFFFF", playersIconColor: "#4CAF50",
+};
+function read() {
+    const saved = safe(() => JSON.parse(localStorage.getItem(KEY$1) ?? "null"), {});
+    const out = { ...DEFAULTS };
+    for (const k of Object.keys(DEFAULTS)) {
+        const v = saved[k];
+        if (typeof v === typeof DEFAULTS[k] && !Array.isArray(DEFAULTS[k]))
+            out[k] = v;
+        else if (Array.isArray(DEFAULTS[k]) && Array.isArray(v))
+            out[k] = v.filter((x) => typeof x === "string");
+    }
+    // The first layout (0.26.0) had other defaults; anyone still on them gets the new ones.
+    if (saved.hltbY === 90 && saved.playersY === 10) {
+        out.hltbY = DEFAULTS.hltbY;
+        out.playersY = DEFAULTS.playersY;
+    }
+    if (!AVATARS.includes(out.avatar))
+        out.avatar = DEFAULTS.avatar;
+    if (!CAPSULES.includes(out.capsule))
+        out.capsule = DEFAULTS.capsule;
+    if (!PLAYER_ICONS.includes(out.playersIcon))
+        out.playersIcon = DEFAULTS.playersIcon;
+    for (const k of ["hltbX", "hltbY", "playersX", "playersY", "statsX", "statsY"])
+        out[k] = Math.min(100, Math.max(0, Math.round(Number(out[k] ?? DEFAULTS[k]))));
+    out.hltbTextScale = Math.min(150, Math.max(75, Number(out.hltbTextScale) || 100));
+    out.playersSize = Math.min(1.5, Math.max(0.7, Number(out.playersSize) || 1));
+    for (const k of ["playersBadgeColor", "playersTextColor", "playersIconColor"])
+        if (!/^#[0-9a-fA-F]{6}$/.test(out[k]))
+            out[k] = DEFAULTS[k];
+    return out;
+}
+let current = read();
+const listeners$3 = new Set();
+const settings = () => current;
+function setSetting(key, value) {
+    if (current[key] === value)
+        return;
+    current = { ...current, [key]: value };
+    try {
+        localStorage.setItem(KEY$1, JSON.stringify(current));
+    }
+    catch {
+        /* storage unavailable: the choice lasts until Steam restarts */
+    }
+    for (const fn of listeners$3)
+        fn(current);
+}
+// For what is not a component: called with the settings every time one changes.
+function onSettings(fn) {
+    listeners$3.add(fn);
+    return () => {
+        listeners$3.delete(fn);
+    };
+}
+function useSettings() {
+    const [s, set] = SP_REACT.useState(current);
+    SP_REACT.useEffect(() => {
+        listeners$3.add(set);
+        return () => {
+            listeners$3.delete(set);
+        };
+    }, []);
+    return s;
+}
+// Several at once (one change notice, not one per setting).
+function setSettings(patch) {
+    for (const k of Object.keys(patch))
+        setSetting(k, patch[k]);
+}
+const DEFAULT_SETTINGS = () => ({ ...DEFAULTS });
+
+// A game's accent colour: the main colour of its cover, found on the device, unless the player picked one
+// for that game in the Y menu. It colours the progress bar and the focus highlight on the game page.
+const ACCENTS = ["#4B9EEA", "#4CAF50", "#B8F35A", "#F2C94C", "#F2994A", "#EB5757", "#E9568F", "#BB6BD9"];
+const PICKED = "vistazo:accents"; // appid -> "#rrggbb" the player chose
+const FOUND = "vistazo:accents-found"; // appid -> "#rrggbb" found in the cover, or "" when it had none
+const load$2 = (key) => safe(() => JSON.parse(localStorage.getItem(key) ?? "{}") ?? {}, {});
+const save$1 = (key, v) => safe(() => localStorage.setItem(key, JSON.stringify(v)), undefined);
+let picked = load$2(PICKED);
+const found = load$2(FOUND);
+const listeners$2 = new Set();
+const changed = () => listeners$2.forEach((fn) => fn());
+const pickedAccent = (appid) => picked[appid] ?? null;
+function setAccent(appid, color) {
+    picked = { ...picked };
+    if (color)
+        picked[appid] = color;
+    else
+        delete picked[appid];
+    save$1(PICKED, picked);
+    changed();
+}
+function clearAccents() {
+    picked = {};
+    save$1(PICKED, picked);
+    changed();
+}
+// The page's colour variables for an accent: its colour, and as r, g, b for the rgba() uses.
+const accentStyle = (color) => color ? { "--vz-accent": color, "--vz-accent-rgb": rgb(color) } : undefined;
+// "#rrggbb" -> "r, g, b", for the rgba() uses of the accent.
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(", ");
+// The most vivid colour of the picture: pixels that are neither grey nor dark vote for a slice of the colour
+// wheel, the heaviest slice wins, and its colour is lifted until it reads well on a dark page.
+function dominant(img) {
+    const c = document.createElement("canvas");
+    c.width = c.height = 32;
+    const ctx = c.getContext("2d", { willReadFrequently: true });
+    if (!ctx)
+        return null;
+    ctx.drawImage(img, 0, 0, 32, 32);
+    const px = ctx.getImageData(0, 0, 32, 32).data; // throws for a picture from another origin
+    const weight = new Array(12).fill(0);
+    const sum = Array.from({ length: 12 }, () => [0, 0, 0]);
+    for (let i = 0; i < px.length; i += 4) {
+        const [r, g, b] = [px[i], px[i + 1], px[i + 2]];
+        const max = Math.max(r, g, b);
+        const min = Math.min(r, g, b);
+        const v = max / 255;
+        const s = max ? (max - min) / max : 0;
+        if (s < 0.3 || v < 0.3 || px[i + 3] < 200)
+            continue;
+        let h = 0;
+        if (max !== min) {
+            const d = max - min;
+            h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+            h = (h * 60 + 360) % 360;
+        }
+        const bin = Math.floor(h / 30) % 12;
+        const w = s * v;
+        weight[bin] += w;
+        sum[bin][0] += r * w;
+        sum[bin][1] += g * w;
+        sum[bin][2] += b * w;
+    }
+    const best = weight.indexOf(Math.max(...weight));
+    if (weight[best] < 1.5)
+        return null; // nothing colourful enough: leave the default
+    const [r, g, b] = sum[best].map((x) => x / weight[best]);
+    return hex(...lift(r, g, b));
+}
+// The same hue, brightened and made vivid enough to show on a dark page.
+function lift(r, g, b) {
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const d = max - min;
+    let h = 0;
+    if (d)
+        h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    h = (h * 60 + 360) % 360;
+    const s = Math.min(0.9, Math.max(0.55, max ? d / max : 0));
+    const v = Math.min(0.95, Math.max(0.8, max / 255));
+    const c = v * s;
+    const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+    const m = v - c;
+    const [r1, g1, b1] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+    return [(r1 + m) * 255, (g1 + m) * 255, (b1 + m) * 255];
+}
+const hex = (...c) => "#" + c.map((x) => Math.round(Math.min(255, Math.max(0, x))).toString(16).padStart(2, "0")).join("");
+const sources = (appid) => [
+    `/assets/${appid}/library_600x900.jpg`,
+    `/assets/${appid}_library_600x900.jpg`,
+    `https://shared.steamstatic.com/store_item_assets/steam/apps/${appid}/library_600x900.jpg`,
+];
+function look(appid) {
+    return new Promise((done) => {
+        const urls = sources(appid);
+        const next = (i) => {
+            if (i >= urls.length)
+                return done(null);
+            const img = new Image();
+            img.crossOrigin = "anonymous";
+            img.onload = () => {
+                try {
+                    done(dominant(img));
+                }
+                catch {
+                    next(i + 1);
+                }
+            };
+            img.onerror = () => next(i + 1);
+            img.src = urls[i];
+        };
+        next(0);
+    });
+}
+const looking = new Map();
+function find(appid) {
+    if (appid in found)
+        return Promise.resolve(found[appid] || null);
+    let p = looking.get(appid);
+    if (!p) {
+        p = look(appid).then((c) => {
+            found[appid] = c ?? "";
+            save$1(FOUND, found);
+            return c;
+        });
+        looking.set(appid, p);
+    }
+    return p;
+}
+// The colour to use for a game: the one picked, else the one found in its cover (when that is on), else none.
+function useAccent(appid) {
+    const { accentAuto } = useSettings();
+    const [, again] = SP_REACT.useState(0);
+    const [auto, setAuto] = SP_REACT.useState(found[appid] || null);
+    SP_REACT.useEffect(() => {
+        const fn = () => again((n) => n + 1);
+        listeners$2.add(fn);
+        return () => void listeners$2.delete(fn);
+    }, []);
+    SP_REACT.useEffect(() => {
+        let alive = true;
+        setAuto(found[appid] || null);
+        if (appid in found)
+            return;
+        find(appid).then((c) => alive && setAuto(c));
+        return () => {
+            alive = false;
+        };
+    }, [appid]);
+    return pickedAccent(appid) ?? (accentAuto ? auto : null);
 }
 
 // Decky reloads a plugin in place (update, reinstall). Timers and retry loops started by the old
@@ -1286,88 +1532,6 @@ function usePlayerCount(appid, enabled) {
     return count;
 }
 
-const PLAYER_ICONS = ["dot", "signal", "wifi", "globe", "users", "gamepad", "power"];
-const CAPSULES = ["normal", "large", "xl"];
-// Cover height in px (the width follows: 2:3). Stock Vistazo is 150.
-const CAPSULE_H = { normal: 150, large: 210, xl: 260 };
-const AVATARS = ["round", "rounded", "steam"];
-const KEY$1 = "vistazo:settings";
-const DEFAULTS = { aOpensPage: false, shelves: ["installed"], avatar: "round", capsule: "large", hltbShow: true, progressShow: true, statsX: 50, statsY: 100,
-    hltbMain: true, hltbMainPlus: true, hltbComplete: true, hltbAllStyles: true, hltbDetails: true,
-    hltbCustom: false, hltbTextShadow: false, hltbTextScale: 100, hltbX: 50, hltbY: 45,
-    players: true, playersIcon: "dot", playersAnimate: true, playersSize: 1, playersHideOnline: false, playersX: 50, playersY: 0,
-    playersRounded: true, playersCustomColors: false, playersBadgeColor: "#4B9EEA", playersTextColor: "#FFFFFF", playersIconColor: "#4CAF50",
-};
-function read() {
-    const saved = safe(() => JSON.parse(localStorage.getItem(KEY$1) ?? "null"), {});
-    const out = { ...DEFAULTS };
-    for (const k of Object.keys(DEFAULTS)) {
-        const v = saved[k];
-        if (typeof v === typeof DEFAULTS[k] && !Array.isArray(DEFAULTS[k]))
-            out[k] = v;
-        else if (Array.isArray(DEFAULTS[k]) && Array.isArray(v))
-            out[k] = v.filter((x) => typeof x === "string");
-    }
-    // The first layout (0.26.0) had other defaults; anyone still on them gets the new ones.
-    if (saved.hltbY === 90 && saved.playersY === 10) {
-        out.hltbY = DEFAULTS.hltbY;
-        out.playersY = DEFAULTS.playersY;
-    }
-    if (!AVATARS.includes(out.avatar))
-        out.avatar = DEFAULTS.avatar;
-    if (!CAPSULES.includes(out.capsule))
-        out.capsule = DEFAULTS.capsule;
-    if (!PLAYER_ICONS.includes(out.playersIcon))
-        out.playersIcon = DEFAULTS.playersIcon;
-    for (const k of ["hltbX", "hltbY", "playersX", "playersY", "statsX", "statsY"])
-        out[k] = Math.min(100, Math.max(0, Math.round(Number(out[k] ?? DEFAULTS[k]))));
-    out.hltbTextScale = Math.min(150, Math.max(75, Number(out.hltbTextScale) || 100));
-    out.playersSize = Math.min(1.5, Math.max(0.7, Number(out.playersSize) || 1));
-    for (const k of ["playersBadgeColor", "playersTextColor", "playersIconColor"])
-        if (!/^#[0-9a-fA-F]{6}$/.test(out[k]))
-            out[k] = DEFAULTS[k];
-    return out;
-}
-let current = read();
-const listeners$2 = new Set();
-const settings = () => current;
-function setSetting(key, value) {
-    if (current[key] === value)
-        return;
-    current = { ...current, [key]: value };
-    try {
-        localStorage.setItem(KEY$1, JSON.stringify(current));
-    }
-    catch {
-        /* storage unavailable: the choice lasts until Steam restarts */
-    }
-    for (const fn of listeners$2)
-        fn(current);
-}
-// For what is not a component: called with the settings every time one changes.
-function onSettings(fn) {
-    listeners$2.add(fn);
-    return () => {
-        listeners$2.delete(fn);
-    };
-}
-function useSettings() {
-    const [s, set] = SP_REACT.useState(current);
-    SP_REACT.useEffect(() => {
-        listeners$2.add(set);
-        return () => {
-            listeners$2.delete(set);
-        };
-    }, []);
-    return s;
-}
-// Several at once (one change notice, not one per setting).
-function setSettings(patch) {
-    for (const k of Object.keys(patch))
-        setSetting(k, patch[k]);
-}
-const DEFAULT_SETTINGS = () => ({ ...DEFAULTS });
-
 // The box on a game's page: how long to beat (HLTB for Deck) and the live player count (PlayCount),
 // with the options each of those plugins has, set in Vistazo's settings.
 // A block is placed by its position in percent: left X% and top Y%, shifted back by the same X% and Y% of
@@ -1742,8 +1906,7 @@ ${page} ${c(ps.CloudStatusRow)}${busyCloud ? `:not(:has(${busyCloud}))` : ""} {
   display: flex;
   justify-content: space-between;
 }
-.vz-next-cap,
-.vz-fact-label {
+.vz-next-cap {
   font-size: 13px;
   font-weight: 500;
   color: rgba(255, 255, 255, 0.5);
@@ -1780,8 +1943,7 @@ ${page} ${c(ps.CloudStatusRow)}${busyCloud ? `:not(:has(${busyCloud}))` : ""} {
   font-variant-numeric: tabular-nums;
 }
 
-/* The game: its facts, each under its own label (the way Steam shows "Last played" above), then
-   the pitch. */
+/* The game's side of the page: the box of how long to beat, players and progress. */
 .vz-about {
   display: flex;
   flex-direction: column;
@@ -1789,72 +1951,6 @@ ${page} ${c(ps.CloudStatusRow)}${busyCloud ? `:not(:has(${busyCloud}))` : ""} {
   min-width: 0;
   padding-top: 6px;
 }
-.vz-facts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, auto));
-  justify-content: space-between;
-  column-gap: 24px;
-  row-gap: 12px;
-}
-.vz-solo .vz-facts {
-  grid-template-columns: repeat(6, minmax(0, auto));
-  justify-content: start;
-  column-gap: 40px;
-}
-.vz-fact {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-}
-.vz-fact-value {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: 16px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-/* Verdicts: the symbol and the word in their own colour, no box around them. */
-.vz-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--vz-tone);
-}
-.vz-badge-icon {
-  width: 16px;
-  height: 16px;
-  flex: none;
-}
-/* Steam Deck compatibility, Valve's palette. */
-.vz-deck.vz-good { --vz-tone: #59bf40; }
-.vz-deck.vz-ok { --vz-tone: #ffc82c; }
-.vz-deck.vz-bad { --vz-tone: #a3a3a3; }
-.vz-deck-disc { fill: var(--vz-tone); }
-.vz-deck-mark {
-  fill: none;
-  stroke: #0a0a0a;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.vz-deck-dot { fill: #0a0a0a; }
-/* ProtonDB tiers, ProtonDB's palette. */
-.vz-tier-platinum { --vz-tone: #b4c7dc; }
-.vz-tier-gold { --vz-tone: #cfb53b; }
-.vz-tier-silver { --vz-tone: #a6a6a6; }
-.vz-tier-bronze { --vz-tone: #cd7f32; }
-.vz-tier-borked { --vz-tone: #ff4d4d; }
-.vz-tier-native { --vz-tone: #59bf40; }
-.vz-tier-pending { --vz-tone: var(--vz-muted); }
-.vz-atom-core { fill: var(--vz-tone); }
-.vz-atom-orbit {
-  fill: none;
-  stroke: var(--vz-tone);
-  stroke-width: 1.2;
-}
-
 /* Focus is a fine ring in the theme's tone, a little apart from the element (the same as the
    Obsidiana theme draws everywhere else); the text stays white. With motion on it fades in while
    closing onto the element. The focused rule sets the whole outline again, not just its color:
@@ -1928,7 +2024,7 @@ ${page} ${c(ps.CloudStatusRow)}${busyCloud ? `:not(:has(${busyCloud}))` : ""} {
 .vz-progress { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 260px; }
 .vz-progress-track { position: relative; width: 100%; height: 12px; display: flex; align-items: center; }
 .vz-progress-bar { width: 100%; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.18); overflow: hidden; }
-.vz-progress-bar > div { height: 100%; border-radius: 3px; background: var(--obs-accent, #b8f35a); }
+.vz-progress-bar > div { height: 100%; border-radius: 3px; background: var(--vz-accent); }
 .vz-progress-dot { position: absolute; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.5); }
 .vz-progress-text { font-size: 11px; text-transform: uppercase; color: var(--vz-muted); }
 .vz-players-badge.gpfocus { outline: 2px solid var(--obs-ring, #b8f35a); outline-offset: 2px; }
@@ -2102,6 +2198,7 @@ const Panel = SP_REACT.memo(function Panel({ appid }) {
             alive = false;
         };
     }, [appid]);
+    const accent = useAccent(appid);
     if (!facts)
         return null;
     const share = ach && ach.total ? (ach.achieved / ach.total) * 100 : 0;
@@ -2111,7 +2208,7 @@ const Panel = SP_REACT.memo(function Panel({ appid }) {
     const left = ach ? ach.total - ach.achieved : 0;
     // Two columns: the player's achievements on the left, the game on the right. A game without
     // achievements gives the whole width to the game.
-    return (SP_JSX.jsxs("div", { className: `vz-root${open ? " vz-reading" : ""}`, ref: root, children: [SP_JSX.jsx("style", { children: pageCss() }), SP_JSX.jsxs(DFL.Focusable, { className: `vz-cols${ach === null ? " vz-solo" : ""}`, "flow-children": "row", children: [ach ? (SP_JSX.jsxs(DFL.Focusable, { className: `vz-ach vz-${medal(ach.achieved, ach.total) ?? "none"}`, noFocusRing: true, onActivate: () => DFL.Navigation.Navigate(`/library/app/${appid}/achievements/my/individual`), onOKActionDescription: t.seeAllAchievements, children: [SP_JSX.jsxs("div", { className: "vz-ach-head", children: [SP_JSX.jsx(Ring, { share: share }), SP_JSX.jsxs("div", { className: "vz-ach-sum", children: [SP_JSX.jsxs("div", { className: "vz-ach-count", children: [SP_JSX.jsx("span", { className: "vz-ach-n", children: ach.achieved }), SP_JSX.jsxs("span", { className: "vz-ach-of", children: ["/", ach.total] })] }), SP_JSX.jsx("div", { className: "vz-ach-label", children: ach.achieved === ach.total ? t.platinum : t.achievements })] })] }), next.length === 0 && (SP_JSX.jsx("div", { className: "vz-ach-note", children: left > 0 ? t.hiddenLeft(left) : t.allEarned })), (ach.recent ?? ach.rarest) && (SP_JSX.jsx(AchList, { caption: ach.recent ? t.mostRecent : t.rarest, items: [(ach.recent ?? ach.rarest)] })), next.length > 0 && SP_JSX.jsx(AchList, { caption: t.upNext, items: next.slice(0, 1) })] })) : ach === null ? null : (SP_JSX.jsx("div", { className: "vz-ach vz-ach-quiet", children: achFailed ? t.achievementsUnavailable : t.loadingAchievements })), SP_JSX.jsxs("div", { className: "vz-about", children: [SP_JSX.jsx(GameBox, { appid: appid, name: facts.name }), ach === null && SP_JSX.jsx("div", { className: "vz-ach-quiet", children: t.noAchievements })] })] })] }));
+    return (SP_JSX.jsxs("div", { className: `vz-root${open ? " vz-reading" : ""}`, ref: root, style: accentStyle(accent), children: [SP_JSX.jsx("style", { children: pageCss() }), SP_JSX.jsxs(DFL.Focusable, { className: `vz-cols${ach === null ? " vz-solo" : ""}`, "flow-children": "row", children: [ach ? (SP_JSX.jsxs(DFL.Focusable, { className: `vz-ach vz-${medal(ach.achieved, ach.total) ?? "none"}`, noFocusRing: true, onActivate: () => DFL.Navigation.Navigate(`/library/app/${appid}/achievements/my/individual`), onOKActionDescription: t.seeAllAchievements, children: [SP_JSX.jsxs("div", { className: "vz-ach-head", children: [SP_JSX.jsx(Ring, { share: share }), SP_JSX.jsxs("div", { className: "vz-ach-sum", children: [SP_JSX.jsxs("div", { className: "vz-ach-count", children: [SP_JSX.jsx("span", { className: "vz-ach-n", children: ach.achieved }), SP_JSX.jsxs("span", { className: "vz-ach-of", children: ["/", ach.total] })] }), SP_JSX.jsx("div", { className: "vz-ach-label", children: ach.achieved === ach.total ? t.platinum : t.achievements })] })] }), next.length === 0 && (SP_JSX.jsx("div", { className: "vz-ach-note", children: left > 0 ? t.hiddenLeft(left) : t.allEarned })), (ach.recent ?? ach.rarest) && (SP_JSX.jsx(AchList, { caption: ach.recent ? t.mostRecent : t.rarest, items: [(ach.recent ?? ach.rarest)] })), next.length > 0 && SP_JSX.jsx(AchList, { caption: t.upNext, items: next.slice(0, 1) })] })) : ach === null ? null : (SP_JSX.jsx("div", { className: "vz-ach vz-ach-quiet", children: achFailed ? t.achievementsUnavailable : t.loadingAchievements })), SP_JSX.jsxs("div", { className: "vz-about", children: [SP_JSX.jsx(GameBox, { appid: appid, name: facts.name }), ach === null && SP_JSX.jsx("div", { className: "vz-ach-quiet", children: t.noAchievements })] })] })] }));
 });
 // A captioned list of achievements: the badge (in color when earned), the name and the share of players.
 function AchList({ caption, items }) {
@@ -2649,6 +2746,19 @@ html[data-vh-home] ${topBar}::before { background: transparent !important; backd
   opacity: calc(0.62 - 0.1 * var(--vh-motion));
 }
 .vh-row .vh-cover.vh-library::after { content: none; }
+/* The chosen cover gets a border in its accent colour; the others have none. */
+.vh-cover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 3px var(--vh-accent, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity calc(200ms * var(--vh-motion)) ease-out;
+}
+.vh-row .vh-cover.gpfocus::before { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
   .vh-row { --vh-motion: 0; }
 }
@@ -3090,7 +3200,12 @@ function openGameMenu(game, running, e) {
         const all = [fav, ...cols.filter((c) => c.id !== "favorite")].filter(Boolean);
         tryDo(() => DFL.showContextMenu(SP_JSX.jsx(DFL.Menu, { label: t.addTo, children: all.map((c) => (SP_JSX.jsx(DFL.MenuItem, { onSelected: () => toggleIn(c, appid), children: (inCollection(c, appid) ? "✓ " : "") + (c.id === "favorite" ? t.favorites : c.displayName) }, c.id))) }), target));
     };
-    tryDo(() => DFL.showContextMenu(SP_JSX.jsxs(DFL.Menu, { label: game.name, children: [SP_JSX.jsx(DFL.MenuItem, { onSelected: () => (running ? openPage(appid) : launch(game)), children: running ? t.backToGame : t.play }), SP_JSX.jsx(DFL.MenuItem, { onSelected: addTo, children: t.addTo }), hasSteamGridDb() && (SP_JSX.jsx(DFL.MenuItem, { onSelected: () => tryDo(() => DFL.Navigation.Navigate(`/steamgriddb/${appid}`)), children: t.changeArtwork })), game.steam && (SP_JSX.jsx(DFL.MenuItem, { onSelected: () => tryDo(() => SteamClient.Installs.OpenUninstallWizard([appid], false)), children: t.uninstall })), SP_JSX.jsx(DFL.MenuItem, { onSelected: () => tryDo(() => SteamClient.Apps.OpenAppSettingsDialog(appid, "general")), children: t.properties })] }), target));
+    // The colour of this game's page: from its cover, or one of a few to pick.
+    const accentMenu = () => {
+        const now = pickedAccent(appid);
+        tryDo(() => DFL.showContextMenu(SP_JSX.jsxs(DFL.Menu, { label: t.accentLabel, children: [SP_JSX.jsx(DFL.MenuItem, { onSelected: () => setAccent(appid, null), children: (now ? "" : "✓ ") + t.accentAuto }), ACCENTS.map((c, i) => (SP_JSX.jsxs(DFL.MenuItem, { onSelected: () => setAccent(appid, c), children: [SP_JSX.jsx("span", { style: { color: c }, children: "\u25CF" }), " ", (now === c ? "✓ " : "") + t.accentNames[i]] }, c)))] }), target));
+    };
+    tryDo(() => DFL.showContextMenu(SP_JSX.jsxs(DFL.Menu, { label: game.name, children: [SP_JSX.jsx(DFL.MenuItem, { onSelected: () => (running ? openPage(appid) : launch(game)), children: running ? t.backToGame : t.play }), SP_JSX.jsx(DFL.MenuItem, { onSelected: addTo, children: t.addTo }), SP_JSX.jsx(DFL.MenuItem, { onSelected: accentMenu, children: t.accentLabel }), hasSteamGridDb() && (SP_JSX.jsx(DFL.MenuItem, { onSelected: () => tryDo(() => DFL.Navigation.Navigate(`/steamgriddb/${appid}`)), children: t.changeArtwork })), game.steam && (SP_JSX.jsx(DFL.MenuItem, { onSelected: () => tryDo(() => SteamClient.Installs.OpenUninstallWizard([appid], false)), children: t.uninstall })), SP_JSX.jsx(DFL.MenuItem, { onSelected: () => tryDo(() => SteamClient.Apps.OpenAppSettingsDialog(appid, "general")), children: t.properties })] }), target));
 }
 function tryGet(fn) {
     try {
@@ -3266,6 +3381,7 @@ function Home() {
     const playing = !!focused && running.has(focused.appid);
     const ago = focused ? since(focused.lastPlayed) : null;
     const achievements = useAchievements(focused);
+    const accent = useAccent(focused?.appid ?? 0);
     useAchievementFill(games);
     // Each fact keeps its meaning's color: mint while the game is running; achievements take the
     // color of the medal they have reached, and all of them become a platinum emblem.
@@ -3286,7 +3402,7 @@ function Home() {
             ago && !playing ? { text: ago } : null,
         ].filter((m) => !!m)
         : [];
-    return (SP_JSX.jsxs(DFL.Focusable, { className: "vh-root", "flow-children": "column", onButtonDown: onButtonDown, style: { ["--vh-cover-h"]: `${CAPSULE_H[capsule]}px` }, children: [SP_JSX.jsx("style", { children: homeCss }), SP_JSX.jsx(Friends, {}), SP_JSX.jsxs("div", { className: "vh-stage", "aria-hidden": "true", children: [SP_JSX.jsx(Hero, { game: focused }), SP_JSX.jsx("div", { className: "vh-fade" })] }), SP_JSX.jsx("div", { className: "vh-title", ref: titleRef, children: focused && (SP_JSX.jsxs("div", { className: "vh-enter", children: [SP_JSX.jsx(Img, { className: "vh-logo", srcs: logoUrls(focused), fallback: SP_JSX.jsx("div", { className: "vh-name", children: focused.name }) }), meta.length > 0 && (SP_JSX.jsx("div", { className: "vh-meta", children: meta.map((m, i) => (SP_JSX.jsxs("span", { className: m.tone ? `vh-${m.tone}` : undefined, children: [m.tone === "platinum" && SP_JSX.jsx(PlatinumIcon, {}), m.text] }, i))) })), !!achievements?.total && (SP_JSX.jsx("div", { className: `vh-progress${won ? ` vh-${won}` : ""}`, children: SP_JSX.jsx("i", { style: { transform: `scaleX(${achievements.achieved / achievements.total})` } }) }))] }, focused.appid)) }), SP_JSX.jsxs("div", { className: "vh-shelves", children: [SP_JSX.jsx("span", { className: "vh-glyph", onClick: () => cycle(-1), children: keyboard ? t.keyPrevShelf : "L1" }), shelves.map((s, i) => (SP_JSX.jsx("span", { className: `vh-shelf${s.id === shelf ? " vh-on" : ""}`, onClick: () => {
+    return (SP_JSX.jsxs(DFL.Focusable, { className: "vh-root", "flow-children": "column", onButtonDown: onButtonDown, style: { ["--vh-cover-h"]: `${CAPSULE_H[capsule]}px`, ["--vh-accent"]: accent ?? "transparent" }, children: [SP_JSX.jsx("style", { children: homeCss }), SP_JSX.jsx(Friends, {}), SP_JSX.jsxs("div", { className: "vh-stage", "aria-hidden": "true", children: [SP_JSX.jsx(Hero, { game: focused }), SP_JSX.jsx("div", { className: "vh-fade" })] }), SP_JSX.jsx("div", { className: "vh-title", ref: titleRef, children: focused && (SP_JSX.jsxs("div", { className: "vh-enter", children: [SP_JSX.jsx(Img, { className: "vh-logo", srcs: logoUrls(focused), fallback: SP_JSX.jsx("div", { className: "vh-name", children: focused.name }) }), meta.length > 0 && (SP_JSX.jsx("div", { className: "vh-meta", children: meta.map((m, i) => (SP_JSX.jsxs("span", { className: m.tone ? `vh-${m.tone}` : undefined, children: [m.tone === "platinum" && SP_JSX.jsx(PlatinumIcon, {}), m.text] }, i))) })), !!achievements?.total && (SP_JSX.jsx("div", { className: `vh-progress${won ? ` vh-${won}` : ""}`, children: SP_JSX.jsx("i", { style: { transform: `scaleX(${achievements.achieved / achievements.total})` } }) }))] }, focused.appid)) }), SP_JSX.jsxs("div", { className: "vh-shelves", children: [SP_JSX.jsx("span", { className: "vh-glyph", onClick: () => cycle(-1), children: keyboard ? t.keyPrevShelf : "L1" }), shelves.map((s, i) => (SP_JSX.jsx("span", { className: `vh-shelf${s.id === shelf ? " vh-on" : ""}`, onClick: () => {
                             const at = shelves.findIndex((x) => x.id === shelf);
                             if (i === at)
                                 return;
@@ -3623,7 +3739,7 @@ function SettingsPanel() {
         : "";
     const PARENT = { hltb: "page", players: "page", layout: "page" };
     const back = () => open(group ? PARENT[group] ?? null : null);
-    const pageMenu = (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.PanelSection, { title: t.boxItemsSection, children: [toggle("players", t.playersShowLabel, t.playersShowDesc), toggle("hltbShow", t.hltbShowLabel, t.hltbShowDesc), toggle("progressShow", t.progressLabel, t.progressDesc)] }), SP_JSX.jsxs(DFL.PanelSection, { title: t.groupBoxTitle, children: [row("hltb", t.hltbSection, hltbSummary), row("players", t.playersSection, s.players ? t.playersIconNames[s.playersIcon] : ""), row("layout", t.layoutSection, "")] })] }));
+    const pageMenu = (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.PanelSection, { title: t.boxItemsSection, children: [toggle("players", t.playersShowLabel, t.playersShowDesc), toggle("hltbShow", t.hltbShowLabel, t.hltbShowDesc), toggle("progressShow", t.progressLabel, t.progressDesc)] }), SP_JSX.jsxs(DFL.PanelSection, { title: t.accentLabel, children: [toggle("accentAuto", t.accentAutoLabel, t.accentAutoDesc), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ButtonItem, { layout: "below", onClick: clearAccents, children: t.accentReset }) })] }), SP_JSX.jsxs(DFL.PanelSection, { title: t.groupBoxTitle, children: [row("hltb", t.hltbSection, hltbSummary), row("players", t.playersSection, s.players ? t.playersIconNames[s.playersIcon] : ""), row("layout", t.layoutSection, "")] })] }));
     const body = group === "home" ? home : group === "look" ? look : group === "page" ? pageMenu : group === "layout" ? SP_JSX.jsx(LayoutSettings, {}) : group === "hltb" ? SP_JSX.jsx(HltbSettings, {}) : group === "players" ? SP_JSX.jsx(PlayersSettings, {}) : null;
     if (body)
         return (SP_JSX.jsxs(DFL.Focusable, { onCancelButton: back, children: [SP_JSX.jsx(DFL.PanelSection, { children: SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.Field, { focusable: true, highlightOnFocus: true, onActivate: back, onClick: back, label: `‹  ${group && PARENT[group] ? t.groupPage : t.settingsBack}`, bottomSeparator: "none" }) }) }), body] }));

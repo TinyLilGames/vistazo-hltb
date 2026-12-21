@@ -264,6 +264,19 @@ html[data-vh-home] ${topBar}::before { background: transparent !important; backd
   opacity: calc(0.62 - 0.1 * var(--vh-motion));
 }
 .vh-row .vh-cover.vh-library::after { content: none; }
+/* The chosen cover gets a border in its accent colour; the others have none. */
+.vh-cover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 3px var(--vh-accent, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity calc(200ms * var(--vh-motion)) ease-out;
+}
+.vh-row .vh-cover.gpfocus::before { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
   .vh-row { --vh-motion: 0; }
 }

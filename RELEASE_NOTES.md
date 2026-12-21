@@ -1,12 +1,11 @@
 ## What's new
 
-### 0.31.2
-- Same as 0.31.0 with a clean version number, so the release builds from a fresh tag
+### Accent color from the cover
+- Each game page now takes the main color of its cover for the progress bar and the focus highlight
+- Press Y on a game and choose **Page color** to pick another color for that game, or go back to Automatic
+- Turn the automatic color off, or clear all chosen colors, under Game page in settings
+- On the home screen the chosen capsule gets a border in that color; the others have none
+- The progress dots stay white
 
-### Simpler theming
-- Obsidiana works the way Vistazo does it: installed into CSS Loader, with color, larger text and motion set from Vistazo settings (needs CSS Loader from the Decky store)
-- Removed the built-in theme code, rounded menus, Clean Game Launch, the launch spinner and progress bar, Hide Volume Label and the rounded keyboard. CSS Loader has themes for these
-- Includes Obsidiana 1.31 from Vistazo 0.21.5
-
-### Still here
-- How long to beat, player count and the progress bar in the movable game page box, the most recent and next achievements, the Start/Y capsule menu, larger capsules and updates from this repo
+### Cleanup
+- Removed leftover styles from the old Deck, ProtonDB and facts tiles

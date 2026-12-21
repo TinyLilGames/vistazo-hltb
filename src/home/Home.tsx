@@ -1,3 +1,4 @@
+import { ACCENTS, pickedAccent, setAccent, useAccent } from "../accent";
 import { safe } from "../safe";
 import { focusedByMouse, followMouse, navFocus, wakeNavigation } from "../focus";
 import { locale, num, t } from "../i18n";
@@ -463,6 +464,23 @@ function openGameMenu(game: Game, running: boolean, e: any) {
       ),
     );
   };
+  // The colour of this game's page: from its cover, or one of a few to pick.
+  const accentMenu = () => {
+    const now = pickedAccent(appid);
+    tryDo(() =>
+      showContextMenu(
+        <Menu label={t.accentLabel}>
+          <MenuItem onSelected={() => setAccent(appid, null)}>{(now ? "" : "✓ ") + t.accentAuto}</MenuItem>
+          {ACCENTS.map((c, i) => (
+            <MenuItem key={c} onSelected={() => setAccent(appid, c)}>
+              <span style={{ color: c }}>●</span> {(now === c ? "✓ " : "") + t.accentNames[i]}
+            </MenuItem>
+          ))}
+        </Menu>,
+        target,
+      ),
+    );
+  };
   tryDo(() =>
     showContextMenu(
       <Menu label={game.name}>
@@ -470,6 +488,7 @@ function openGameMenu(game: Game, running: boolean, e: any) {
           {running ? t.backToGame : t.play}
         </MenuItem>
         <MenuItem onSelected={addTo}>{t.addTo}</MenuItem>
+        <MenuItem onSelected={accentMenu}>{t.accentLabel}</MenuItem>
         {hasSteamGridDb() && (
           <MenuItem onSelected={() => tryDo(() => Navigation.Navigate(`/steamgriddb/${appid}`))}>{t.changeArtwork}</MenuItem>
         )}
@@ -705,6 +724,7 @@ export function Home() {
   const playing = !!focused && running.has(focused.appid);
   const ago = focused ? since(focused.lastPlayed) : null;
   const achievements = useAchievements(focused);
+  const accent = useAccent(focused?.appid ?? 0);
   useAchievementFill(games);
   // Each fact keeps its meaning's color: mint while the game is running; achievements take the
   // color of the medal they have reached, and all of them become a platinum emblem.
@@ -733,7 +753,7 @@ export function Home() {
       className="vh-root"
       flow-children="column"
       onButtonDown={onButtonDown}
-      style={{ ["--vh-cover-h" as any]: `${CAPSULE_H[capsule]}px` }}
+      style={{ ["--vh-cover-h" as any]: `${CAPSULE_H[capsule]}px`, ["--vh-accent" as any]: accent ?? "transparent" }}
     >
       <style>{homeCss}</style>
       <Friends />

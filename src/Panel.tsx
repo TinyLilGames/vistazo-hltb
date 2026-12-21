@@ -2,6 +2,7 @@ import { lang, num, t } from "./i18n";
 import { GemShape } from "./gem";
 import { followMouse } from "./focus";
 import { Focusable, Navigation, appDetailsClasses } from "@decky/ui";
+import { accentStyle, useAccent } from "./accent";
 import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   Achievement,
@@ -219,6 +220,7 @@ export const Panel = memo(function Panel({ appid }: { appid: number }) {
     };
   }, [appid]);
 
+  const accent = useAccent(appid);
   if (!facts) return null;
   const share = ach && ach.total ? (ach.achieved / ach.total) * 100 : 0;
 
@@ -229,7 +231,7 @@ export const Panel = memo(function Panel({ appid }: { appid: number }) {
   // Two columns: the player's achievements on the left, the game on the right. A game without
   // achievements gives the whole width to the game.
   return (
-    <div className={`vz-root${open ? " vz-reading" : ""}`} ref={root}>
+    <div className={`vz-root${open ? " vz-reading" : ""}`} ref={root} style={accentStyle(accent)}>
       <style>{pageCss()}</style>
 
       {/* A row for the gamepad too: right from the achievements reaches the description. */}

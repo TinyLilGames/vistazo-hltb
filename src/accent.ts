@@ -1,0 +1,161 @@
+import { useEffect, useState } from "react";
+import { safe } from "./safe";
+import { useSettings } from "./settings";
+
+// A game's accent colour: the main colour of its cover, found on the device, unless the player picked one
+// for that game in the Y menu. It colours the progress bar and the focus highlight on the game page.
+export const ACCENTS = ["#4B9EEA", "#4CAF50", "#B8F35A", "#F2C94C", "#F2994A", "#EB5757", "#E9568F", "#BB6BD9"] as const;
+
+const PICKED = "vistazo:accents"; // appid -> "#rrggbb" the player chose
+const FOUND = "vistazo:accents-found"; // appid -> "#rrggbb" found in the cover, or "" when it had none
+
+const load = (key: string): Record<string, string> => safe(() => JSON.parse(localStorage.getItem(key) ?? "{}") ?? {}, {});
+const save = (key: string, v: Record<string, string>) => safe(() => localStorage.setItem(key, JSON.stringify(v)), undefined);
+
+let picked = load(PICKED);
+const found = load(FOUND);
+const listeners = new Set<() => void>();
+const changed = () => listeners.forEach((fn) => fn());
+
+export const pickedAccent = (appid: number): string | null => picked[appid] ?? null;
+
+export function setAccent(appid: number, color: string | null) {
+  picked = { ...picked };
+  if (color) picked[appid] = color;
+  else delete picked[appid];
+  save(PICKED, picked);
+  changed();
+}
+
+export function clearAccents() {
+  picked = {};
+  save(PICKED, picked);
+  changed();
+}
+
+// The page's colour variables for an accent: its colour, and as r, g, b for the rgba() uses.
+export const accentStyle = (color: string | null): Record<string, string> | undefined =>
+  color ? { "--vz-accent": color, "--vz-accent-rgb": rgb(color) } : undefined;
+
+// "#rrggbb" -> "r, g, b", for the rgba() uses of the accent.
+export const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(", ");
+
+// The most vivid colour of the picture: pixels that are neither grey nor dark vote for a slice of the colour
+// wheel, the heaviest slice wins, and its colour is lifted until it reads well on a dark page.
+function dominant(img: HTMLImageElement): string | null {
+  const c = document.createElement("canvas");
+  c.width = c.height = 32;
+  const ctx = c.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return null;
+  ctx.drawImage(img, 0, 0, 32, 32);
+  const px = ctx.getImageData(0, 0, 32, 32).data; // throws for a picture from another origin
+  const weight = new Array(12).fill(0);
+  const sum = Array.from({ length: 12 }, () => [0, 0, 0]);
+  for (let i = 0; i < px.length; i += 4) {
+    const [r, g, b] = [px[i], px[i + 1], px[i + 2]];
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const v = max / 255;
+    const s = max ? (max - min) / max : 0;
+    if (s < 0.3 || v < 0.3 || px[i + 3] < 200) continue;
+    let h = 0;
+    if (max !== min) {
+      const d = max - min;
+      h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+      h = (h * 60 + 360) % 360;
+    }
+    const bin = Math.floor(h / 30) % 12;
+    const w = s * v;
+    weight[bin] += w;
+    sum[bin][0] += r * w;
+    sum[bin][1] += g * w;
+    sum[bin][2] += b * w;
+  }
+  const best = weight.indexOf(Math.max(...weight));
+  if (weight[best] < 1.5) return null; // nothing colourful enough: leave the default
+  const [r, g, b] = sum[best].map((x) => x / weight[best]);
+  return hex(...lift(r, g, b));
+}
+
+// The same hue, brightened and made vivid enough to show on a dark page.
+function lift(r: number, g: number, b: number): [number, number, number] {
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const d = max - min;
+  let h = 0;
+  if (d) h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  h = (h * 60 + 360) % 360;
+  const s = Math.min(0.9, Math.max(0.55, max ? d / max : 0));
+  const v = Math.min(0.95, Math.max(0.8, max / 255));
+  const c = v * s;
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+  const m = v - c;
+  const [r1, g1, b1] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+  return [(r1 + m) * 255, (g1 + m) * 255, (b1 + m) * 255];
+}
+
+const hex = (...c: number[]) => "#" + c.map((x) => Math.round(Math.min(255, Math.max(0, x))).toString(16).padStart(2, "0")).join("");
+
+const sources = (appid: number) => [
+  `/assets/${appid}/library_600x900.jpg`,
+  `/assets/${appid}_library_600x900.jpg`,
+  `https://shared.steamstatic.com/store_item_assets/steam/apps/${appid}/library_600x900.jpg`,
+];
+
+function look(appid: number): Promise<string | null> {
+  return new Promise((done) => {
+    const urls = sources(appid);
+    const next = (i: number) => {
+      if (i >= urls.length) return done(null);
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        try {
+          done(dominant(img));
+        } catch {
+          next(i + 1);
+        }
+      };
+      img.onerror = () => next(i + 1);
+      img.src = urls[i];
+    };
+    next(0);
+  });
+}
+
+const looking = new Map<number, Promise<string | null>>();
+function find(appid: number): Promise<string | null> {
+  if (appid in found) return Promise.resolve(found[appid] || null);
+  let p = looking.get(appid);
+  if (!p) {
+    p = look(appid).then((c) => {
+      found[appid] = c ?? "";
+      save(FOUND, found);
+      return c;
+    });
+    looking.set(appid, p);
+  }
+  return p;
+}
+
+// The colour to use for a game: the one picked, else the one found in its cover (when that is on), else none.
+export function useAccent(appid: number): string | null {
+  const { accentAuto } = useSettings();
+  const [, again] = useState(0);
+  const [auto, setAuto] = useState<string | null>(found[appid] || null);
+  useEffect(() => {
+    const fn = () => again((n) => n + 1);
+    listeners.add(fn);
+    return () => void listeners.delete(fn);
+  }, []);
+  useEffect(() => {
+    let alive = true;
+    setAuto(found[appid] || null);
+    if (appid in found) return;
+    find(appid).then((c) => alive && setAuto(c));
+    return () => {
+      alive = false;
+    };
+  }, [appid]);
+  return pickedAccent(appid) ?? (accentAuto ? auto : null);
+}
