@@ -1,11 +1,11 @@
 ## What's new
 
-### Game page
-- The game page no longer scrolls: the page is locked to one screen, so it can't slide up and show empty space below
+### Y menu on the home screen
+- **Uninstall** is replaced by **Manage**, like the one in Steam's properties
+- Manage has **Hide this game** (or **Unhide this game**) and **Uninstall**
+- Uninstall now asks in its own window before it removes anything
 
-### Page colors
-- The player-count badge keeps its own colors again (set them under Player count in settings)
-- The custom color picker is gone; the 8 quick colors and the 24 more stay
-
-### Cleanup
-- Removed the old description code that was left over (reading mode, line clamping and their styles)
+### Library and Store tabs
+- Two new tabs for the row of shelves on the home screen: **Library** and **Store**
+- Stepping onto one with L1/R1 (or clicking it) opens the Steam library or the Steam store; the home stays on the shelf it was on
+- Both are off by default; turn them on under Home screen in settings

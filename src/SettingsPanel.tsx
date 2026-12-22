@@ -13,7 +13,8 @@ import { HltbSettings, LayoutSettings, PlayersSettings } from "./BoxSettings";
 // happens when the switch is on; a setting that depends on another says what it needs.
 type Flag = { [K in keyof Settings]: Settings[K] extends boolean ? K : never }[keyof Settings];
 
-const shelfDesc = (id: string) => (id === "installed" ? t.installedDesc : t.collectionDesc);
+const shelfDesc = (id: string) =>
+  id === "installed" ? t.installedDesc : id === "library" ? t.libraryDesc : id === "store" ? t.storeDesc : t.collectionDesc;
 
 export function SettingsPanel() {
   const s = useSettings();
@@ -37,8 +38,9 @@ export function SettingsPanel() {
       <PanelSection title={t.shelvesSection}>
         {availableShelves().map((shelf) => {
           const on = s.shelves.includes(shelf.id);
-          // The last shelf on stays on: the home always has one to show.
-          const blockedBy = on && s.shelves.length <= 1 ? t.lastShelf : undefined;
+          // The last shelf with games stays on: the home always has one to show. Links don't count.
+          const realOn = s.shelves.filter((id) => id !== "library" && id !== "store").length;
+          const blockedBy = on && !shelf.link && realOn <= 1 ? t.lastShelf : undefined;
           return (
             <PanelSectionRow key={shelf.id}>
               <ToggleField

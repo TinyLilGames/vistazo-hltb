@@ -15,12 +15,14 @@ export interface Game {
   lastPlayed: number; // unix seconds, 0 = never
 }
 
-// A shelf is "installed" or one of the user's Steam
-// collections, by its id. The settings say which ones show, in this order.
+// A shelf is "installed" or one of the user's Steam collections, by its id. The settings say which
+// ones show, in this order. "library" and "store" are not shelves but links: on the tab bar like the
+// others, and stepping onto one opens Steam's library or store instead of showing games.
 export type ShelfId = string;
 export interface Shelf {
   id: ShelfId;
   label: string;
+  link?: boolean;
 }
 
 const isRomm = (c: any) => /^RomM:/.test(String(c?.displayName ?? ""));
@@ -36,14 +38,15 @@ export function availableShelves(): Shelf[] {
     if ((id === "favorite" || /^(uc|srm)-/.test(id)) && !isRomm(c))
       out.push({ id, label: String(c.displayName ?? id) });
   }
+  out.push({ id: "library", label: t.libraryShelf, link: true }, { id: "store", label: t.storeShelf, link: true });
   return out;
 }
 
-// The shelves the home shows; never none, so L1/R1 and the row always have something to stand on.
+// The shelves the home shows; never without a real one, so L1/R1 and the row always have games to stand on.
 export function activeShelves(enabled: string[]): Shelf[] {
   const all = availableShelves();
   const on = all.filter((s) => enabled.includes(s.id));
-  return on.length ? on : all.slice(0, 1);
+  return on.some((s) => !s.link) ? on : [all[0], ...on];
 }
 
 const toGame = (
