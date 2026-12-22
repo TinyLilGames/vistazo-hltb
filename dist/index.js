@@ -2432,15 +2432,18 @@ function css() {
     const px = `${blurStrength}px`;
     const shade = `rgba(7, 9, 13, ${(blurOpacity / 10).toFixed(1)})`;
     // Matched by the readable part of Steam's class names: the letters after it change with each
-    // Steam update, and a rule that names them whole stops working.
-    return `[class*="backgroundglass_Blur_"] {
+    // Steam update, and a rule that names them whole stops working. The Obsidiana theme sets these
+    // same elements to "no blur" (some with two classes), so the rules start with html to outrank it.
+    return `html [class*="backgroundglass_Blur_"] {
   backdrop-filter: blur(${px}) !important;
 }
-[class*="backgroundglass_DrawBackground_"] {
+html [class*="backgroundglass_DrawBackground_"] {
   background: ${shade} !important;
+  background-color: ${shade} !important;
+  backdrop-filter: blur(${px}) !important;
 }
-[class*="gamepadui_GamepadDialogOverlay_"] .ModalOverlayBackground,
-.ModalOverlayBackground {
+html .ModalOverlayContent.ModalOverlayBackground,
+html .ModalOverlayBackground {
   backdrop-filter: blur(${px}) !important;
   background: ${shade} !important;
 }`;
