@@ -313,6 +313,16 @@ html[data-vh-home] ${topBar}::before { background: transparent !important; backd
   color: var(--vh-muted);
 }
 .vh-library.gpfocus { color: var(--vh-text); }
+/* The library and store tabs: their picture is the whole tile. */
+.vh-artwork { padding: 0; overflow: hidden; }
+.vh-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
 .vh-lib-icon {
   width: 28px;
   height: 28px;

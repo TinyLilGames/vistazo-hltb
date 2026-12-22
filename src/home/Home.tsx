@@ -1,4 +1,5 @@
 import { ACCENTS, MORE_ACCENTS, pickedAccent, setAccent, useAccent } from "../accent";
+import { LINK_ART } from "./linkArt";
 import { safe } from "../safe";
 import { focusedByMouse, followMouse, navFocus, wakeNavigation } from "../focus";
 import { locale, num, t } from "../i18n";
@@ -583,6 +584,10 @@ export function Home() {
     shelves.some((s) => s.id === lastShelf) ? lastShelf : shelves[0].id,
   );
   const [games, setGames] = useState<Game[]>(() => loadShelf(shelf));
+  // On the library or store tab the row holds one picture that opens it, not games.
+  const linkShelf = shelves.find((s) => s.id === shelf && s.link);
+  const link = !!linkShelf;
+
   const titleRef = useRef<HTMLDivElement>(null);
   // Which way the last L1/R1 went: the new shelf slides in from that side.
   const [slide, setSlide] = useState<"" | "vh-from-left" | "vh-from-right">("");
@@ -666,8 +671,6 @@ export function Home() {
     show(shelves[(i + dir + shelves.length) % shelves.length].id);
   };
   // The shelf on show was turned off in the settings: move to the first one still on.
-  // On the library or store tab the row holds one tile that opens it, not games.
-  const link = !!shelves.find((s) => s.id === shelf)?.link;
   const shelfIds = shelves.map((s) => s.id).join("|");
   useEffect(() => {
     if (!shelves.some((s) => s.id === shelf)) show(shelves[0].id);
@@ -733,7 +736,7 @@ export function Home() {
   const playing = !!focused && running.has(focused.appid);
   const ago = focused ? since(focused.lastPlayed) : null;
   const achievements = useAchievements(focused);
-  const accent = useAccent(focused?.appid ?? 0);
+  const gameAccent = useAccent(focused?.appid ?? 0);
   useAchievementFill(games);
   // Each fact keeps its meaning's color: mint while the game is running; achievements take the
   // color of the medal they have reached, and all of them become a platinum emblem.
@@ -762,17 +765,23 @@ export function Home() {
       className="vh-root"
       flow-children="column"
       onButtonDown={onButtonDown}
-      style={{ ["--vh-cover-h" as any]: `${CAPSULE_H[capsule]}px`, ["--vh-accent" as any]: accent ?? "transparent" }}
+      style={{ ["--vh-cover-h" as any]: `${CAPSULE_H[capsule]}px`, ["--vh-accent" as any]: gameAccent ?? (link ? ACCENTS[0] : "transparent") }}
     >
       <style>{homeCss}</style>
       <Friends />
 
       <div className="vh-stage" aria-hidden="true">
         <Hero game={focused} />
+        {link && <Img key={shelf} className="vh-hero" srcs={[LINK_ART[shelf].background]} />}
         <div className="vh-fade" />
       </div>
 
       <div className="vh-title" ref={titleRef}>
+        {linkShelf && (
+          <div key={shelf} className="vh-enter">
+            <div className="vh-name">{linkShelf.label}</div>
+          </div>
+        )}
         {focused && (
           <div key={focused.appid} className="vh-enter">
             <Img
@@ -836,7 +845,7 @@ export function Home() {
           </div>
         )}
         <Focusable
-          className="vh-cover vh-library"
+          className={`vh-cover vh-library${link ? " vh-artwork" : ""}`}
           noFocusRing
           // An empty shelf has no cover to take the selection: without this nothing is selected
           // after the switch, and L1/R1 (or the keyboard) can no longer leave it.
@@ -848,8 +857,14 @@ export function Home() {
           onActivate={shelf === "store" ? openStore : openLibrary}
           onOKActionDescription={shelf === "store" ? t.openStore : t.openLibrary}
         >
-          <LibraryIcon />
-          <span>{shelf === "store" ? t.storeShelf : t.wholeLibrary}</span>
+          {link ? (
+            <img className="vh-art" src={LINK_ART[shelf].capsule} alt="" />
+          ) : (
+            <>
+              <LibraryIcon />
+              <span>{t.wholeLibrary}</span>
+            </>
+          )}
         </Focusable>
       </Focusable>
     </Focusable>
