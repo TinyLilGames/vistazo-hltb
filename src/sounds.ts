@@ -221,9 +221,32 @@ function play(name: string) {
   };
 }
 
+// A sound the plugin plays for its own screens (the home isn't Steam's, so Steam makes no sound there):
+// one of the calm ones above, through the same output. Silent when Steam's "UI sounds" is off, or when
+// the sound player wasn't found.
+export function playUi(name: string) {
+  if (!manager || isUnloaded() || !uiSoundsEnabled()) return;
+  safe(() => stamp(name) && play(name), null);
+}
+
+// The two sounds the plugin plays itself: heard twice within a moment (ours and Steam's own, when both
+// fire for one action) they play once. Other sounds, the menu ticks above all, are never held back.
+const ONCE = new Set(["deck_ui_into_game_detail", "deck_ui_tab_transition_01"]);
+const lastAt = new Map<string, number>();
+function stamp(name: string): boolean {
+  if (!ONCE.has(name)) return true;
+  const now = Date.now();
+  const fresh = now - (lastAt.get(name) ?? 0) > 150;
+  if (fresh) lastAt.set(name, now);
+  return fresh;
+}
+
 declare const settingsStore: any;
 // Steam's own "UI sounds" switch: when it is off we leave every call to Steam untouched.
 const uiSoundsEnabled = () => safe(() => settingsStore.m_ClientSettings.enable_ui_sounds !== false, true);
+
+// What a repeated sound hands back instead of playing again.
+const STUB = (url: string) => (SPECS[nameOf(url) ?? ""] ? { url, StopPlayback() {} } : null);
 
 const nameOf = (url: string) => /\/sounds\/([^/?#]+)\.wav(?:[?#]|$)/.exec(url)?.[1] ?? null;
 
@@ -273,7 +296,7 @@ function hookSounds(isOn: () => boolean): (() => void) | null {
     try {
       if (isOn() && uiSoundsEnabled() && typeof url === "string" && !rest[0]) {
         const name = nameOf(url);
-        const handle = name ? play(name) : null; // null when we have no sound of that name
+        const handle = name ? (stamp(name) ? play(name) : STUB(url)) : null; // null when we have no sound of that name
         if (handle) return handle;
       }
     } catch (e) {

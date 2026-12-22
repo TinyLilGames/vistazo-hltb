@@ -1,5 +1,6 @@
 import { ACCENTS, MORE_ACCENTS, pickedAccent, setAccent, useAccent } from "../accent";
 import { LINK_ART } from "./linkArt";
+import { playUi } from "../sounds";
 import { dealsNow, loadDeals, type Deal, type DealsState } from "./deals";
 import { safe } from "../safe";
 import { focusedByMouse, followMouse, navFocus, wakeNavigation } from "../focus";
@@ -413,7 +414,11 @@ function centerInRow(e: any): void {
   });
 }
 
-const openPage = (appid: number) => Navigation.Navigate(`/library/app/${appid}`);
+// Opening a game's page, and switching shelf, each make one of Vistazo's calm sounds.
+const openPage = (appid: number) => {
+  playUi("deck_ui_into_game_detail");
+  Navigation.Navigate(`/library/app/${appid}`);
+};
 const openLibrary = () => Navigation.Navigate("/library");
 const openStore = () => tryDo(() => Navigation.NavigateToSteamWeb("https://store.steampowered.com/"));
 const openStorePage = (appid: number) =>
@@ -714,7 +719,10 @@ export function Home() {
   };
   const cycle = (dir: number) => {
     const i = shelves.findIndex((s) => s.id === shelf);
-    if (shelves.length > 1) setSlide(dir < 0 ? "vh-from-left" : "vh-from-right");
+    if (shelves.length > 1) {
+      setSlide(dir < 0 ? "vh-from-left" : "vh-from-right");
+      playUi("deck_ui_tab_transition_01");
+    }
     show(shelves[(i + dir + shelves.length) % shelves.length].id);
   };
   // The shelf on show was turned off in the settings: move to the first one still on.
