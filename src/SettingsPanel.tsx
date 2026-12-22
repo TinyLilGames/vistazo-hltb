@@ -13,8 +13,7 @@ import { HltbSettings, LayoutSettings, PlayersSettings } from "./BoxSettings";
 // happens when the switch is on; a setting that depends on another says what it needs.
 type Flag = { [K in keyof Settings]: Settings[K] extends boolean ? K : never }[keyof Settings];
 
-const shelfDesc = (id: string) =>
-  id === "installed" ? t.installedDesc : id === "library" ? t.libraryDesc : id === "store" ? t.storeDesc : t.collectionDesc;
+const shelfDesc = (id: string) => (id === "installed" ? t.installedDesc : t.collectionDesc);
 
 export function SettingsPanel() {
   const s = useSettings();
@@ -38,9 +37,8 @@ export function SettingsPanel() {
       <PanelSection title={t.shelvesSection}>
         {availableShelves().map((shelf) => {
           const on = s.shelves.includes(shelf.id);
-          // The last shelf with games stays on: the home always has one to show. Links don't count.
-          const realOn = s.shelves.filter((id) => id !== "library" && id !== "store").length;
-          const blockedBy = on && !shelf.link && realOn <= 1 ? t.lastShelf : undefined;
+          // The last shelf stays on: the home always has one to show.
+          const blockedBy = on && s.shelves.length <= 1 ? t.lastShelf : undefined;
           return (
             <PanelSectionRow key={shelf.id}>
               <ToggleField
@@ -58,6 +56,8 @@ export function SettingsPanel() {
             </PanelSectionRow>
           );
         })}
+        {toggle("shelfLibrary", t.libraryShelf, t.libraryDesc)}
+        {toggle("shelfStore", t.storeShelf, t.storeDesc)}
       </PanelSection>
       <PanelSection title={t.capsuleLabel}>
         <PanelSectionRow>
@@ -156,7 +156,7 @@ export function SettingsPanel() {
   return (
     <>
       <PanelSection>
-        {row("home", t.groupHome, `${t.shelvesCount(shelvesOn)} · ${t.capsuleNames[s.capsule]}`)}
+        {row("home", t.groupHome, `${t.shelvesCount(shelvesOn + Number(s.shelfLibrary) + Number(s.shelfStore))} · ${t.capsuleNames[s.capsule]}`)}
         {row("page", t.groupPage, [s.players ? t.playersSection : "", s.hltbShow && hltbSummary ? t.hltbSection : "", s.progressShow ? t.progressLabel : ""].filter(Boolean).join(" · "))}
         {row("look", t.groupLook, obsidiana)}
       </PanelSection>

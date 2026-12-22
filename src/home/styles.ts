@@ -332,6 +332,33 @@ html[data-vh-home] ${topBar}::before { background: transparent !important; backd
   stroke-linejoin: round;
 }
 .vh-library.gpfocus .vh-lib-icon { stroke: var(--vh-accent); }
+/* A wishlist game on sale: the discount across the bottom of its capsule, in the store's green. */
+.vh-sale {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  border-radius: 0 0 12px 12px;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  background: rgba(0, 0, 0, 0.78);
+  color: #fff;
+}
+.vh-sale b {
+  padding: 8px 10px;
+  background: #4c6b22;
+  color: #beee11;
+}
+.vh-sale span {
+  align-self: center;
+  padding: 0 10px;
+  font-weight: 600;
+}
 .vh-empty {
   align-self: center;
   padding: 0 12px;

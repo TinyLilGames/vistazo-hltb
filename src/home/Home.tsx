@@ -1,5 +1,6 @@
 import { ACCENTS, MORE_ACCENTS, pickedAccent, setAccent, useAccent } from "../accent";
 import { LINK_ART } from "./linkArt";
+import { dealsNow, loadDeals, type Deal, type DealsState } from "./deals";
 import { safe } from "../safe";
 import { focusedByMouse, followMouse, navFocus, wakeNavigation } from "../focus";
 import { locale, num, t } from "../i18n";
@@ -16,6 +17,8 @@ import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useStat
 import {
   Game,
   activeShelves,
+  cdn,
+  isLink,
   ShelfId,
   currentStatus,
   heroUrls,
@@ -413,6 +416,8 @@ function centerInRow(e: any): void {
 const openPage = (appid: number) => Navigation.Navigate(`/library/app/${appid}`);
 const openLibrary = () => Navigation.Navigate("/library");
 const openStore = () => tryDo(() => Navigation.NavigateToSteamWeb("https://store.steampowered.com/"));
+const openStorePage = (appid: number) =>
+  tryDo(() => Navigation.NavigateToSteamWeb(`https://store.steampowered.com/app/${appid}`));
 
 // Start on a cover: the options Steam's own library shows (play, add to, properties), which the
 // home had replaced with a jump to the library.
@@ -578,8 +583,37 @@ const Cover = memo(
     a.onShow === b.onShow,
 );
 
+// A wishlist game on sale, on the store tab: its store capsule with the discount across the bottom.
+// A opens its page in the store.
+const DealCover = memo(
+  function DealCover({ deal, onShow }: { deal: Deal; onShow: (appid: number, e: any) => void }) {
+    return (
+      <Focusable
+        className="vh-cover"
+        noFocusRing
+        onGamepadFocus={(e: any) => onShow(deal.appid, e)}
+        onActivate={() => openStorePage(deal.appid)}
+        onOKActionDescription={t.openStorePage}
+      >
+        <Img
+          srcs={[cdn(deal.appid, "library_600x900.jpg"), cdn(deal.appid, "header.jpg")]}
+          className="vh-art"
+          lazy
+          fallback={<span className="vh-art vh-noart">{deal.name}</span>}
+        />
+        <div className="vh-sale">
+          <b>-{deal.percent}%</b>
+          <span>{deal.price}</span>
+        </div>
+      </Focusable>
+    );
+  },
+  (a, b) => a.deal.appid === b.deal.appid && a.deal.percent === b.deal.percent && a.onShow === b.onShow,
+);
+
 export function Home() {
-  const shelves = activeShelves(useSettings().shelves);
+  const settings = useSettings();
+  const shelves = activeShelves(settings.shelves, settings);
   const [shelf, setShelf] = useState<ShelfId>(() =>
     shelves.some((s) => s.id === lastShelf) ? lastShelf : shelves[0].id,
   );
@@ -587,6 +621,17 @@ export function Home() {
   // On the library or store tab the row holds one picture that opens it, not games.
   const linkShelf = shelves.find((s) => s.id === shelf && s.link);
   const link = !!linkShelf;
+  // The wishlist games on sale, looked up when the store tab comes up (and kept for a while).
+  const [deals, setDeals] = useState<DealsState>(dealsNow);
+  useEffect(() => {
+    if (shelf !== "store") return;
+    let live = true;
+    setDeals(dealsNow());
+    loadDeals().then((d) => live && setDeals(d));
+    return () => {
+      live = false;
+    };
+  }, [shelf]);
 
   const titleRef = useRef<HTMLDivElement>(null);
   // Which way the last L1/R1 went: the new shelf slides in from that side.
@@ -601,7 +646,7 @@ export function Home() {
       return next;
     };
     const timers =
-      reload().length === 0
+      reload().length === 0 && !isLink(shelf)
         ? [setTimeout(reload, 3000), setTimeout(reload, 10000)]
         : [];
     const doc = titleRef.current?.ownerDocument ?? document;
@@ -624,9 +669,10 @@ export function Home() {
   );
   // The game on show is looked up by appid, so a refresh keeps it (with its fresh playtime) and a game
   // that is gone, or a new shelf, hands over to the first cover. null: the "full library" tile is selected.
-  const [focusedId, setFocusedId] = useState<number | null>(games[startAt]?.appid ?? 0);
+  const [focusedId, setFocusedId] = useState<number | null>(link ? null : (games[startAt]?.appid ?? 0));
   const focused =
     focusedId === null ? null : (games.find((g) => g.appid === focusedId) ?? games[0] ?? null);
+  const dealFocused = shelf === "store" ? deals.deals.find((d) => d.appid === focusedId) : undefined;
 
   // After Steam starts nothing is selected until the first press: wake Steam's navigation and select
   // the cover the home starts on. Once per client session, and never while a game is running (its
@@ -662,7 +708,8 @@ export function Home() {
     const nextGames = loadShelf(id);
     lastShelf = id;
     setGames(nextGames);
-    setFocusedId(lastFocus[id] ?? nextGames[0]?.appid ?? 0);
+    // The library and store tabs always open on their own capsule.
+    setFocusedId(isLink(id) ? null : (lastFocus[id] ?? nextGames[0]?.appid ?? 0));
     setShelf(id);
   };
   const cycle = (dir: number) => {
@@ -727,7 +774,7 @@ export function Home() {
   const onShow = useCallback(
     (appid: number, e: any) => {
       setFocusedId(appid);
-      lastFocus[shelf] = appid;
+      if (!isLink(shelf)) lastFocus[shelf] = appid;
       centerInRow(e);
     },
     [shelf],
@@ -760,6 +807,31 @@ export function Home() {
       ].filter((m): m is Fact => !!m)
     : [];
 
+  const tile = (
+    <Focusable
+      className={`vh-cover vh-library${link ? " vh-artwork" : ""}`}
+      noFocusRing
+      // An empty shelf has no cover to take the selection: without this nothing is selected
+      // after the switch, and L1/R1 (or the keyboard) can no longer leave it.
+      autoFocus={link || games.length === 0}
+      onGamepadFocus={(e: any) => {
+        setFocusedId(null);
+        centerInRow(e);
+      }}
+      onActivate={shelf === "store" ? openStore : openLibrary}
+      onOKActionDescription={shelf === "store" ? t.openStore : t.openLibrary}
+    >
+      {link ? (
+        <img className="vh-art" src={LINK_ART[shelf].capsule} alt="" />
+      ) : (
+        <>
+          <LibraryIcon />
+          <span>{t.wholeLibrary}</span>
+        </>
+      )}
+    </Focusable>
+  );
+
   return (
     <Focusable
       className="vh-root"
@@ -771,15 +843,24 @@ export function Home() {
       <Friends />
 
       <div className="vh-stage" aria-hidden="true">
-        <Hero game={focused} />
-        {link && <Img key={shelf} className="vh-hero" srcs={[LINK_ART[shelf].background]} />}
+        {link ? (
+          <Img key={shelf} className="vh-hero" srcs={[LINK_ART[shelf].background]} />
+        ) : (
+          <Hero game={focused} />
+        )}
         <div className="vh-fade" />
       </div>
 
       <div className="vh-title" ref={titleRef}>
-        {linkShelf && (
-          <div key={shelf} className="vh-enter">
-            <div className="vh-name">{linkShelf.label}</div>
+        {linkShelf && !focused && (
+          <div key={dealFocused?.appid ?? shelf} className="vh-enter">
+            <div className="vh-name">{dealFocused?.name ?? linkShelf.label}</div>
+            {dealFocused && (
+              <div className="vh-meta">
+                <span className="vh-playing">-{dealFocused.percent}%</span>
+                <span>{dealFocused.price}</span>
+              </div>
+            )}
           </div>
         )}
         {focused && (
@@ -829,43 +910,38 @@ export function Home() {
       </div>
 
       <Focusable key={shelf} className={`vh-row ${slide}`} flow-children="row">
+        {/* The library and store tabs start on their own capsule, first in the row; the others end with the library tile. */}
+        {link && tile}
         {games.map((g, i) => (
           <Cover
             key={g.appid}
             game={g}
-            first={i === startAt}
+            first={!link && i === startAt}
             running={running.has(g.appid)}
             aOpensPage={aOpensPage}
             onShow={onShow}
           />
         ))}
+        {shelf === "store" &&
+          (deals.status === "ready" && deals.deals.length ? (
+            deals.deals.map((d) => <DealCover key={d.appid} deal={d} onShow={onShow} />)
+          ) : (
+            <div className="vh-empty">
+              {deals.status === "loading"
+                ? t.dealsLoading
+                : deals.status === "error"
+                  ? t.dealsError
+                  : deals.count === 0
+                    ? t.dealsEmptyWishlist
+                    : t.dealsNone}
+            </div>
+          ))}
         {games.length === 0 && !link && (
           <div className="vh-empty">
             {shelf === "installed" ? t.noInstalledGames : t.emptyShelf}
           </div>
         )}
-        <Focusable
-          className={`vh-cover vh-library${link ? " vh-artwork" : ""}`}
-          noFocusRing
-          // An empty shelf has no cover to take the selection: without this nothing is selected
-          // after the switch, and L1/R1 (or the keyboard) can no longer leave it.
-          autoFocus={games.length === 0}
-          onGamepadFocus={(e: any) => {
-            setFocusedId(null);
-            centerInRow(e);
-          }}
-          onActivate={shelf === "store" ? openStore : openLibrary}
-          onOKActionDescription={shelf === "store" ? t.openStore : t.openLibrary}
-        >
-          {link ? (
-            <img className="vh-art" src={LINK_ART[shelf].capsule} alt="" />
-          ) : (
-            <>
-              <LibraryIcon />
-              <span>{t.wholeLibrary}</span>
-            </>
-          )}
-        </Focusable>
+        {!link && tile}
       </Focusable>
     </Focusable>
   );

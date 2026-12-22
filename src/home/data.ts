@@ -16,14 +16,15 @@ export interface Game {
 }
 
 // A shelf is "installed" or one of the user's Steam collections, by its id. The settings say which
-// ones show, in this order. "library" and "store" are not shelves of games but links: on the tab bar
-// like the others, each with one tile that opens Steam's library or store.
+// ones show, in this order. "library" and "store" come after them, each with its own switch: not
+// collections but tabs that open Steam's library or store, with a few games to pick from.
 export type ShelfId = string;
 export interface Shelf {
   id: ShelfId;
   label: string;
   link?: boolean;
 }
+export const isLink = (id: ShelfId) => id === "library" || id === "store";
 
 const isRomm = (c: any) => /^RomM:/.test(String(c?.displayName ?? ""));
 
@@ -38,15 +39,18 @@ export function availableShelves(): Shelf[] {
     if ((id === "favorite" || /^(uc|srm)-/.test(id)) && !isRomm(c))
       out.push({ id, label: String(c.displayName ?? id) });
   }
-  out.push({ id: "library", label: t.libraryShelf, link: true }, { id: "store", label: t.storeShelf, link: true });
   return out;
 }
 
-// The shelves the home shows; never without a real one, so L1/R1 and the row always have games to stand on.
-export function activeShelves(enabled: string[]): Shelf[] {
+// The shelves the home shows: the chosen ones (never none, so L1/R1 and the row always have games to
+// stand on), then the library and the store tabs when they are on.
+export function activeShelves(enabled: string[], tabs: { shelfLibrary: boolean; shelfStore: boolean }): Shelf[] {
   const all = availableShelves();
   const on = all.filter((s) => enabled.includes(s.id));
-  return on.some((s) => !s.link) ? on : [all[0], ...on];
+  const out = on.length ? on : all.slice(0, 1);
+  if (tabs.shelfLibrary) out.push({ id: "library", label: t.libraryShelf, link: true });
+  if (tabs.shelfStore) out.push({ id: "store", label: t.storeShelf, link: true });
+  return out;
 }
 
 const toGame = (
@@ -76,8 +80,37 @@ export function loadShelf(id: ShelfId): Game[] {
   return readShelf(id).slice(0, SHELF_MAX);
 }
 
+// What to play next, from the whole library: installed games first, then the ones started and not
+// far in, then the ones never opened, favouring what was played lately. Steam offers no such list,
+// so this is worked out from the playtimes and dates the client already has.
+const RECOMMENDED = 8;
+function playNext(): Game[] {
+  const now = Date.now() / 1000;
+  const installed = new Set<number>(
+    (collectionStore.localGamesCollection?.allApps ?? []).map((o: any) => o.appid),
+  );
+  const score = (g: Game) => {
+    let n = installed.has(g.appid) ? 50 : 0;
+    if (g.minutes === 0) n += 35;
+    else if (g.minutes <= 600) n += 45;
+    else if (g.minutes <= 3000) n += 15;
+    else n -= 20;
+    const days = (now - g.lastPlayed) / 86400;
+    if (g.lastPlayed && days <= 45) n += 20;
+    else if (g.lastPlayed && days <= 180) n += 10;
+    return n;
+  };
+  return (collectionStore.allGamesCollection?.allApps ?? [])
+    .filter((o: any) => isSteamApp(o) && !collectionStore.BIsHidden?.(o))
+    .map((o: any) => toGame(o, true))
+    .sort((a: Game, b: Game) => score(b) - score(a) || byRecent(a, b))
+    .slice(0, RECOMMENDED);
+}
+
 function readShelf(id: ShelfId): Game[] {
   try {
+    if (id === "library") return playNext();
+    if (id === "store") return [];
     if (id === "installed") {
       return (collectionStore.localGamesCollection?.allApps ?? [])
         .filter(isSteamApp)
@@ -94,7 +127,7 @@ function readShelf(id: ShelfId): Game[] {
 // Images: the user's own custom art first, then Steam's cache, then the CDN.
 const overview = (appid: number): any => safe(() => appStore.GetAppOverviewByAppID(appid), null);
 const custom = (kind: string, o: any): string[] => safe(() => appStore[kind](o), []);
-const cdn = (id: number, file: string) =>
+export const cdn = (id: number, file: string) =>
   `https://shared.steamstatic.com/store_item_assets/steam/apps/${id}/${file}`;
 
 // Kept per game until the shelf is read again: the same list (same identity) on every render, so a
