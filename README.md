@@ -21,6 +21,7 @@ built for a handheld running Armada OS but usable anywhere Decky runs.
 
 **Home screen**
 - **Larger capsules**: normal, large (default) or extra large.
+- **Background blur**: Better Blur built in (strength and darkness in settings).
 - **Hub button**: press Y on a Steam game page to open its Community Hub.
 - **News bar**: the latest 3 developer posts along the bottom of the game page; A opens one.
 - **Library and Store tabs** (on by default, each with its own switch): Library starts on a capsule that opens the Steam library, then 8 games to play next (installed ones first, then games you started and games you never opened). Store starts on a capsule that opens the Steam store, then all your wishlist games that are on sale, with the discount on the capsule; A opens the game's store page. Needs a public wishlist.
@@ -55,6 +56,7 @@ This project stands on the work of others:
 - **HLTB for Deck** by [morwy](https://github.com/morwy/hltb-for-deck) and contributors (earlier versions by
   hulkrelax): the how long to beat lookup and its options.
 - **PlayCount** by itsOwen: the live player count badge and its options.
+- **Better Blur** by the_bukkit: the blur behind menus, built in.
 - **Game Glance** by Michael Palma (MIT): the way the store tab finds wishlist games on sale.
 - Built with the help of **[Claude](https://claude.ai)** by Anthropic, which wrote and debugged much of this fork.
 

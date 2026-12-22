@@ -70,3 +70,7 @@ theme installer (`main.py`, `src/theme.ts`) were taken from Vistazo 0.21.4 by m4
 By Michael Palma, MIT License (Copyright (c) 2026 Michael Palma). The way the store tab finds wishlist games on sale
 (`src/home/deals.ts`: Steam's wishlist service, prices in chunks, names for the few shown, requests made with Decky's
 `fetchNoCors`) is adapted from Game Glance. Game Glance is a separate Decky plugin
+
+## Better Blur (menu background blur)
+By the_bukkit (CSS Loader theme, v1.1). The three CSS rules in `src/blur.ts` that blur and darken what is behind Steam's menus
+and dialogs follow that theme; Vistazo applies them itself, with the strength and darkness set in its own settings.

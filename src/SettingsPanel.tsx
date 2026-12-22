@@ -1,5 +1,5 @@
 import { t } from "./i18n";
-import { ButtonItem, DropdownItem, Field, Focusable, PanelSection, PanelSectionRow, ToggleField } from "@decky/ui";
+import { ButtonItem, DropdownItem, Field, Focusable, PanelSection, PanelSectionRow, SliderField, ToggleField } from "@decky/ui";
 import { useState } from "react";
 import { clearAccents } from "./accent";
 import { AVATARS, CAPSULES, Settings, setSetting, useSettings } from "./settings";
@@ -84,7 +84,43 @@ export function SettingsPanel() {
     </>
   );
   const themeNow = useTheme();
-  const look = <ThemeSection status={themeNow} />;
+  const look = (
+    <>
+      <PanelSection title={t.blurSection}>
+        {toggle("blurOn", t.blurLabel, t.blurDesc)}
+        {s.blurOn && (
+          <>
+            <PanelSectionRow>
+              <SliderField
+                label={t.blurStrengthLabel}
+                value={s.blurStrength}
+                min={0}
+                max={10}
+                step={1}
+                showValue
+                valueSuffix=" px"
+                resetValue={4}
+                onChange={(v: number) => setSetting("blurStrength", v)}
+              />
+            </PanelSectionRow>
+            <PanelSectionRow>
+              <SliderField
+                label={t.blurOpacityLabel}
+                value={s.blurOpacity}
+                min={0}
+                max={10}
+                step={1}
+                showValue
+                resetValue={5}
+                onChange={(v: number) => setSetting("blurOpacity", v)}
+              />
+            </PanelSectionRow>
+          </>
+        )}
+      </PanelSection>
+      <ThemeSection status={themeNow} />
+    </>
+  );
 
   // The settings are a short menu of groups, each opening its own few settings: nothing to scroll
   // through to find one. Each row says in a few words how that group stands now.

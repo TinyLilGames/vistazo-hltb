@@ -203,6 +203,11 @@ const es = {
     groupPage: "Ficha del juego",
     groupLook: "Aspecto y menús",
     groupBoxTitle: "Caja de la ficha",
+    blurSection: "Desenfoque del fondo",
+    blurLabel: "Desenfocar el fondo de los menús",
+    blurDesc: "Desenfoca y oscurece lo que hay detrás de los menús y diálogos (como el tema Better Blur).",
+    blurStrengthLabel: "Intensidad del desenfoque",
+    blurOpacityLabel: "Oscuridad del fondo",
     themeSection: "Menús y texto",
     themeMissing: "No se pudo instalar. Reinicia Decky para reintentarlo.",
     needsLoader: "Necesita CSS Loader, de la tienda de Decky.",
@@ -390,6 +395,11 @@ const en = {
     groupPage: "Game page",
     groupLook: "Look and menus",
     groupBoxTitle: "Game page box",
+    blurSection: "Background blur",
+    blurLabel: "Blur behind menus",
+    blurDesc: "Blurs and darkens what is behind menus and dialogs (like the Better Blur theme).",
+    blurStrengthLabel: "Blur strength",
+    blurOpacityLabel: "Background darkness",
     themeSection: "Menus and text",
     themeMissing: "Couldn't install it. Restart Decky to try again.",
     needsLoader: "Needs CSS Loader, from the Decky store.",
@@ -544,7 +554,7 @@ const CAPSULES = ["normal", "large", "xl"];
 const CAPSULE_H = { normal: 150, large: 210, xl: 260 };
 const AVATARS = ["round", "rounded", "steam"];
 const KEY$1 = "vistazo:settings";
-const DEFAULTS = { aOpensPage: false, shelves: ["installed"], shelfLibrary: true, shelfStore: true, avatar: "round", capsule: "large", accentAuto: true, hubButton: true, newsShow: true, hltbShow: true, progressShow: true, statsX: 50, statsY: 100,
+const DEFAULTS = { aOpensPage: false, shelves: ["installed"], shelfLibrary: true, shelfStore: true, avatar: "round", capsule: "large", accentAuto: true, hubButton: true, blurOn: true, blurStrength: 4, blurOpacity: 5, newsShow: true, hltbShow: true, progressShow: true, statsX: 50, statsY: 100,
     hltbMain: true, hltbMainPlus: true, hltbComplete: true, hltbAllStyles: true, hltbDetails: true,
     hltbCustom: false, hltbTextShadow: false, hltbTextScale: 100, hltbX: 50, hltbY: 45,
     players: true, playersIcon: "dot", playersAnimate: true, playersSize: 1, playersHideOnline: false, playersX: 50, playersY: 0,
@@ -2332,8 +2342,8 @@ const topAvatar = selector("CurrentUserAvatar", topBar);
 const topButton = selector("HeaderItem", topBar + " > .Focusable:not(:has(input))");
 const topSearch = topBar + ' input[type="search"]';
 
-const STYLE = "vistazo-header";
-function css(shape) {
+const STYLE$1 = "vistazo-header";
+function css$1(shape) {
     if (shape === "steam")
         return "";
     const me = topAvatar;
@@ -2373,6 +2383,69 @@ function documents() {
     }
     return docs;
 }
+function applyTo$1(doc, wanted) {
+    let style = doc.getElementById(STYLE$1);
+    if (!wanted) {
+        style?.remove();
+        return;
+    }
+    if (!style) {
+        style = doc.createElement("style");
+        style.id = STYLE$1;
+        doc.head.appendChild(style);
+    }
+    if (style.textContent !== wanted)
+        style.textContent = wanted;
+}
+// Keeps the rules in Steam's window (it may not be there yet at start, and is made again after
+// leaving desktop mode); returns what takes them away when Vistazo unloads.
+function watchHeader() {
+    const installed = new Set();
+    const apply = () => {
+        const wanted = css$1(settings().avatar);
+        for (const doc of installed) {
+            if (!doc.defaultView || doc.defaultView.closed)
+                installed.delete(doc);
+        }
+        for (const doc of documents())
+            installed.add(doc);
+        for (const doc of installed)
+            applyTo$1(doc, wanted);
+    };
+    apply();
+    const stop = onSettings(apply);
+    const again = window.setInterval(apply, 4000);
+    return () => {
+        stop();
+        window.clearInterval(again);
+        for (const doc of installed)
+            applyTo$1(doc, "");
+        installed.clear();
+    };
+}
+
+const STYLE = "vistazo-blur";
+function css() {
+    const { blurOn, blurStrength, blurOpacity } = settings();
+    if (!blurOn)
+        return "";
+    const px = `${blurStrength}px`;
+    const shade = `rgba(7, 9, 13, ${(blurOpacity / 10).toFixed(1)})`;
+    return `.backgroundglass_Blur_N9sQL {
+  backdrop-filter: blur(${px}) !important;
+}
+.backgroundglass_DrawBackground_2NQoF {
+  background: ${shade} !important;
+}
+.gamepadui_GamepadDialogOverlay_34Euf .ModalOverlayBackground {
+  backdrop-filter: blur(${px}) !important;
+  background: ${shade} !important;
+}`;
+}
+const mainDoc = () => {
+    const doc = safe(() => SteamUIStore.WindowStore.GamepadUIMainWindowInstance?.BrowserWindow?.document, undefined);
+    return doc?.head ? doc : undefined;
+};
 function applyTo(doc, wanted) {
     let style = doc.getElementById(STYLE);
     if (!wanted) {
@@ -2387,20 +2460,17 @@ function applyTo(doc, wanted) {
     if (style.textContent !== wanted)
         style.textContent = wanted;
 }
-// Keeps the rules in Steam's window (it may not be there yet at start, and is made again after
+// Keeps the rules in Steam's main window (it may not be there yet at start, and is made again after
 // leaving desktop mode); returns what takes them away when Vistazo unloads.
-function watchHeader() {
-    const installed = new Set();
+function watchBlur() {
+    let applied;
     const apply = () => {
-        const wanted = css(settings().avatar);
-        for (const doc of installed) {
-            if (!doc.defaultView || doc.defaultView.closed)
-                installed.delete(doc);
-        }
-        for (const doc of documents())
-            installed.add(doc);
-        for (const doc of installed)
-            applyTo(doc, wanted);
+        const doc = mainDoc();
+        if (applied && applied !== doc && applied.defaultView && !applied.defaultView.closed)
+            applyTo(applied, "");
+        applied = doc;
+        if (doc)
+            applyTo(doc, css());
     };
     apply();
     const stop = onSettings(apply);
@@ -2408,9 +2478,9 @@ function watchHeader() {
     return () => {
         stop();
         window.clearInterval(again);
-        for (const doc of installed)
-            applyTo(doc, "");
-        installed.clear();
+        if (applied)
+            applyTo(applied, "");
+        applied = undefined;
     };
 }
 
@@ -4049,7 +4119,7 @@ function SettingsPanel() {
                         return (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ToggleField, { label: shelf.label, description: blockedBy ?? shelfDesc(shelf.id), checked: on, disabled: !!blockedBy, onChange: (v) => setSetting("shelves", v ? [...s.shelves, shelf.id] : s.shelves.filter((id) => id !== shelf.id)) }) }, shelf.id));
                     }), toggle("shelfLibrary", t.libraryShelf, t.libraryDesc), toggle("shelfStore", t.storeShelf, t.storeDesc)] }), SP_JSX.jsx(DFL.PanelSection, { title: t.capsuleLabel, children: SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.DropdownItem, { label: t.capsuleLabel, description: t.capsuleDesc, rgOptions: CAPSULES.map((c) => ({ data: c, label: t.capsuleNames[c] })), selectedOption: s.capsule, onChange: (o) => setSetting("capsule", o.data) }) }) }), SP_JSX.jsx(DFL.PanelSection, { title: t.topBarSection, children: SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.DropdownItem, { label: t.avatarLabel, description: t.avatarDesc, rgOptions: AVATARS.map((a) => ({ data: a, label: t.avatarNames[a] })), selectedOption: s.avatar, onChange: (o) => setSetting("avatar", o.data) }) }) })] }));
     const themeNow = useTheme();
-    const look = SP_JSX.jsx(ThemeSection, { status: themeNow });
+    const look = (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.PanelSection, { title: t.blurSection, children: [toggle("blurOn", t.blurLabel, t.blurDesc), s.blurOn && (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.SliderField, { label: t.blurStrengthLabel, value: s.blurStrength, min: 0, max: 10, step: 1, showValue: true, valueSuffix: " px", resetValue: 4, onChange: (v) => setSetting("blurStrength", v) }) }), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.SliderField, { label: t.blurOpacityLabel, value: s.blurOpacity, min: 0, max: 10, step: 1, showValue: true, resetValue: 5, onChange: (v) => setSetting("blurOpacity", v) }) })] }))] }), SP_JSX.jsx(ThemeSection, { status: themeNow })] }));
     // The settings are a short menu of groups, each opening its own few settings: nothing to scroll
     // through to find one. Each row says in a few words how that group stands now.
     const [group, setGroup] = SP_REACT.useState(lastGroup);
@@ -4645,6 +4715,7 @@ var index = definePlugin(() => {
     const stopWatching = watchGames();
     const stopUpdates = watchUpdates();
     const stopHeader = watchHeader();
+    const stopBlur = watchBlur();
     const content = SP_JSX.jsx(SettingsPanel, {});
     return {
         name: "Vistazo +HLTB",
@@ -4658,6 +4729,7 @@ var index = definePlugin(() => {
             stopWatching();
             stopUpdates();
             stopHeader();
+            stopBlur();
             routerHook.removePatch(ROUTE, patch);
             routerHook.removePatch(HOME, homePatch);
             handOverPage(content);

@@ -14,6 +14,9 @@ export interface Settings {
   // The game page's box: how long to beat (HLTB for Deck's options)...
   accentAuto: boolean; // colour a game page from its cover
   newsShow: boolean; // the news bar under the achievements and the box
+  blurOn: boolean; // blur and darken what is behind menus and dialogs (Better Blur)
+  blurStrength: number; // 0-10 px
+  blurOpacity: number; // 0-10 (tenths): how dark the glass is
   hubButton: boolean; // Y on a game page opens its Community Hub
   hltbShow: boolean; // show how long to beat in the box at all
   // ...and the progress bar
@@ -53,7 +56,7 @@ export const AVATARS = ["round", "rounded", "steam"] as const;
 export type Avatar = (typeof AVATARS)[number];
 
 const KEY = "vistazo:settings";
-const DEFAULTS: Settings = { aOpensPage: false, shelves: ["installed"], shelfLibrary: true, shelfStore: true, avatar: "round", capsule: "large", accentAuto: true, hubButton: true, newsShow: true, hltbShow: true, progressShow: true, statsX: 50, statsY: 100,
+const DEFAULTS: Settings = { aOpensPage: false, shelves: ["installed"], shelfLibrary: true, shelfStore: true, avatar: "round", capsule: "large", accentAuto: true, hubButton: true, blurOn: true, blurStrength: 4, blurOpacity: 5, newsShow: true, hltbShow: true, progressShow: true, statsX: 50, statsY: 100,
   hltbMain: true, hltbMainPlus: true, hltbComplete: true, hltbAllStyles: true, hltbDetails: true,
   hltbCustom: false, hltbTextShadow: false, hltbTextScale: 100, hltbX: 50, hltbY: 45,
   players: true, playersIcon: "dot", playersAnimate: true, playersSize: 1, playersHideOnline: false, playersX: 50, playersY: 0,
