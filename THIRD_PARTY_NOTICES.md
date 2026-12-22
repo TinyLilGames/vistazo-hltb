@@ -65,3 +65,8 @@ and installed into CSS Loader by `main.py`, as Vistazo does. CSS Loader (from th
 ## Vistazo 0.21.4 fixes
 The top bar class lookups (`src/topBar.ts`), the safer game-page panel guard, the header avatar change in the quick access window and the
 theme installer (`main.py`, `src/theme.ts`) were taken from Vistazo 0.21.4 by m4rz3r0.
+
+## Game Glance (wishlist deals)
+By Michael Palma, MIT License (Copyright (c) 2026 Michael Palma). The way the store tab finds wishlist games on sale
+(`src/home/deals.ts`: Steam's wishlist service, prices in chunks, names for the few shown, requests made with Decky's
+`fetchNoCors`) is adapted from Game Glance. Game Glance is a separate Decky plugin

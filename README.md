@@ -52,6 +52,7 @@ This project stands on the work of others:
 - **HLTB for Deck** by [morwy](https://github.com/morwy/hltb-for-deck) and contributors (earlier versions by
   hulkrelax): the how long to beat lookup and its options.
 - **PlayCount** by itsOwen: the live player count badge and its options.
+- **Game Glance** by Michael Palma (MIT): the way the store tab finds wishlist games on sale.
 - Built with the help of **[Claude](https://claude.ai)** by Anthropic, which wrote and debugged much of this fork.
 
 Full license texts are in `LICENSE` (BSD 3-Clause, as in Vistazo) and `THIRD_PARTY_NOTICES.md`.
