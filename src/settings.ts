@@ -17,7 +17,7 @@ export interface Settings {
   blurOn: boolean; // blur and darken what is behind menus and dialogs (Better Blur)
   blurStrength: number; // 0-10 px
   blurOpacity: number; // 0-10 (tenths): how dark the glass is
-  hubButton: boolean; // Y on a game page opens its Community Hub
+  hubButton: boolean; // X on a game page opens its Community Hub
   hltbShow: boolean; // show how long to beat in the box at all
   // ...and the progress bar
   progressShow: boolean;

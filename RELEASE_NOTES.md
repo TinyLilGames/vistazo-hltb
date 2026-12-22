@@ -1,3 +1,4 @@
 ## What's new
 
-- **Background blur built in:** the blur and darkening behind Steam's menus and dialogs that the CSS Loader theme Better Blur gives, now part of Vistazo, so the theme isn't needed. On by default; strength (0 to 10) and darkness (0 to 10) have sliders under Look and menus. Credit to Better Blur by the_bukkit
+- **Background blur:** the rules now find Steam's glass and dialog backgrounds by the readable part of their class names, so a Steam update that changes the letters at the end no longer stops the blur
+- **Hub button:** the settings and notes now say it is **X** (not Y) that opens the game's Community Hub on a Steam game page

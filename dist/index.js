@@ -156,8 +156,8 @@ const es = {
     aOpensPageLabel: "Intercambiar A y X",
     aOpensPageDesc: "A abre la ficha y X juega.",
     hub: "Hub",
-    hubLabel: "Y abre el Hub",
-    hubDesc: "En la página de un juego de Steam, Y abre su Hub de la comunidad (actividad, guías, capturas, debates).",
+    hubLabel: "X abre el Hub",
+    hubDesc: "En la página de un juego de Steam, X abre su Hub de la comunidad (actividad, guías, capturas, debates).",
     shelvesSection: "Estanterías",
     installedDesc: "Juegos de Steam instalados.",
     collectionDesc: "Colección de Steam.",
@@ -348,8 +348,8 @@ const en = {
     aOpensPageLabel: "Swap A and X",
     aOpensPageDesc: "A opens the page and X plays.",
     hub: "Hub",
-    hubLabel: "Y opens the Hub",
-    hubDesc: "On a Steam game page, Y opens its Community Hub (activity, guides, screenshots, discussions).",
+    hubLabel: "X opens the Hub",
+    hubDesc: "On a Steam game page, X opens its Community Hub (activity, guides, screenshots, discussions).",
     shelvesSection: "Shelves",
     installedDesc: "Installed Steam games.",
     collectionDesc: "Steam collection.",
@@ -2431,13 +2431,16 @@ function css() {
         return "";
     const px = `${blurStrength}px`;
     const shade = `rgba(7, 9, 13, ${(blurOpacity / 10).toFixed(1)})`;
-    return `.backgroundglass_Blur_N9sQL {
+    // Matched by the readable part of Steam's class names: the letters after it change with each
+    // Steam update, and a rule that names them whole stops working.
+    return `[class*="backgroundglass_Blur_"] {
   backdrop-filter: blur(${px}) !important;
 }
-.backgroundglass_DrawBackground_2NQoF {
+[class*="backgroundglass_DrawBackground_"] {
   background: ${shade} !important;
 }
-.gamepadui_GamepadDialogOverlay_34Euf .ModalOverlayBackground {
+[class*="gamepadui_GamepadDialogOverlay_"] .ModalOverlayBackground,
+.ModalOverlayBackground {
   backdrop-filter: blur(${px}) !important;
   background: ${shade} !important;
 }`;
@@ -4449,7 +4452,7 @@ class Guard extends SP_REACT.Component {
     }
 }
 
-// Y on a Steam game page opens the game's Community Hub (activity, guides, screenshots, discussions)
+// X on a Steam game page opens the game's Community Hub (activity, guides, screenshots, discussions)
 // in Steam's web view: with the page locked in place, Steam's own way down to it is out of reach.
 // It wraps the page body without drawing anything itself, so every button on the page counts.
 function HubKey({ appid, children }) {
