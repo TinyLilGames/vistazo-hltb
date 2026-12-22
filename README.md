@@ -20,8 +20,8 @@ built for a handheld running Armada OS but usable anywhere Decky runs.
 
 **Home screen**
 - **Larger capsules**: normal, large (default) or extra large.
-- **Library and Store tabs** (optional, off by default): stepping onto one with L1/R1 opens the Steam library or the Steam store.
-- **Start (or Y) on a capsule** opens a short menu: Play, Add to…, Page color…, Change artwork… (only with the SteamGridDB plugin), Manage (hide this game, uninstall), Properties.
+- **Library and Store tabs** (optional, off by default): step onto one with L1/R1 and press A on its tile to open the Steam library or the Steam store.
+- **Start (or Y) on a capsule** opens a short menu: Play, Add to…, Page color…, Change artwork… (only with the SteamGridDB plugin), Properties.
 - The add-ons section and the retro / add-on shelves are removed.
 
 **Look and menus**

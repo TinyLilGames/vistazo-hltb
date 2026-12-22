@@ -3,7 +3,6 @@ import { safe } from "../safe";
 import { focusedByMouse, followMouse, navFocus, wakeNavigation } from "../focus";
 import { locale, num, t } from "../i18n";
 import {
-  ConfirmModal,
   Focusable,
   GamepadButton,
   Menu,
@@ -11,13 +10,11 @@ import {
   Navigation,
   Router,
   showContextMenu,
-  showModal,
 } from "@decky/ui";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   Game,
   activeShelves,
-  Shelf,
   ShelfId,
   currentStatus,
   heroUrls,
@@ -416,7 +413,7 @@ const openPage = (appid: number) => Navigation.Navigate(`/library/app/${appid}`)
 const openLibrary = () => Navigation.Navigate("/library");
 const openStore = () => tryDo(() => Navigation.NavigateToSteamWeb("https://store.steampowered.com/"));
 
-// Start on a cover: the options Steam's own library shows (play, manage, properties), which the
+// Start on a cover: the options Steam's own library shows (play, add to, properties), which the
 // home had replaced with a jump to the library.
 declare const SteamClient: any;
 declare const collectionStore: any;
@@ -468,37 +465,6 @@ function openGameMenu(game: Game, running: boolean, e: any) {
       ),
     );
   };
-  // Manage, as in Steam's own properties: hide the game, or uninstall it. Steam's own uninstall
-  // question did not show from here, so it is asked in our own window, and Steam is then told to
-  // go ahead without asking again.
-  const uninstall = () =>
-    tryDo(() => {
-      const modal = showModal(
-        <ConfirmModal
-          strTitle={t.uninstall}
-          strDescription={t.uninstallAsk(game.name)}
-          strOKButtonText={t.uninstall}
-          bDestructiveWarning
-          onOK={() => tryDo(() => SteamClient.Installs.OpenUninstallWizard([appid], true))}
-          closeModal={() => modal.Close()}
-        />,
-        target,
-      );
-    });
-  const manage = () => {
-    const hidden = !!tryGet(() => collectionStore.BIsHidden(appid));
-    tryDo(() =>
-      showContextMenu(
-        <Menu label={t.manage}>
-          <MenuItem onSelected={() => tryDo(() => collectionStore.SetAppsAsHidden([appid], !hidden))}>
-            {hidden ? t.unhideGame : t.hideGame}
-          </MenuItem>
-          {game.steam && <MenuItem onSelected={uninstall}>{t.uninstall}</MenuItem>}
-        </Menu>,
-        target,
-      ),
-    );
-  };
   // The colour of this game's page: from its cover, one of a few, or one of a wider palette.
   const accentMenu = () => {
     const now = pickedAccent(appid)?.toLowerCase() ?? null;
@@ -538,7 +504,6 @@ function openGameMenu(game: Game, running: boolean, e: any) {
         {hasSteamGridDb() && (
           <MenuItem onSelected={() => tryDo(() => Navigation.Navigate(`/steamgriddb/${appid}`))}>{t.changeArtwork}</MenuItem>
         )}
-        <MenuItem onSelected={manage}>{t.manage}</MenuItem>
         <MenuItem onSelected={() => tryDo(() => SteamClient.Apps.OpenAppSettingsDialog(appid, "general"))}>
           {t.properties}
         </MenuItem>
@@ -695,17 +660,14 @@ export function Home() {
     setFocusedId(lastFocus[id] ?? nextGames[0]?.appid ?? 0);
     setShelf(id);
   };
-  // A link (the library, the store) opens its page; the home stays on the shelf it was on.
-  const step = (next: Shelf, slide: "vh-from-left" | "vh-from-right") => {
-    if (next.link) return next.id === "library" ? openLibrary() : openStore();
-    setSlide(slide);
-    show(next.id);
-  };
   const cycle = (dir: number) => {
     const i = shelves.findIndex((s) => s.id === shelf);
-    step(shelves[(i + dir + shelves.length) % shelves.length], dir < 0 ? "vh-from-left" : "vh-from-right");
+    if (shelves.length > 1) setSlide(dir < 0 ? "vh-from-left" : "vh-from-right");
+    show(shelves[(i + dir + shelves.length) % shelves.length].id);
   };
   // The shelf on show was turned off in the settings: move to the first one still on.
+  // On the library or store tab the row holds one tile that opens it, not games.
+  const link = !!shelves.find((s) => s.id === shelf)?.link;
   const shelfIds = shelves.map((s) => s.id).join("|");
   useEffect(() => {
     if (!shelves.some((s) => s.id === shelf)) show(shelves[0].id);
@@ -847,7 +809,8 @@ export function Home() {
             onClick={() => {
               const at = shelves.findIndex((x) => x.id === shelf);
               if (i === at) return;
-              step(s, i < at ? "vh-from-left" : "vh-from-right");
+              setSlide(i < at ? "vh-from-left" : "vh-from-right");
+              show(s.id);
             }}
           >
             {s.label}
@@ -867,7 +830,7 @@ export function Home() {
             onShow={onShow}
           />
         ))}
-        {games.length === 0 && (
+        {games.length === 0 && !link && (
           <div className="vh-empty">
             {shelf === "installed" ? t.noInstalledGames : t.emptyShelf}
           </div>
@@ -882,11 +845,11 @@ export function Home() {
             setFocusedId(null);
             centerInRow(e);
           }}
-          onActivate={openLibrary}
-          onOKActionDescription={t.openLibrary}
+          onActivate={shelf === "store" ? openStore : openLibrary}
+          onOKActionDescription={shelf === "store" ? t.openStore : t.openLibrary}
         >
           <LibraryIcon />
-          <span>{t.wholeLibrary}</span>
+          <span>{shelf === "store" ? t.storeShelf : t.wholeLibrary}</span>
         </Focusable>
       </Focusable>
     </Focusable>

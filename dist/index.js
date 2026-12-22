@@ -85,11 +85,6 @@ const es = {
     favorites: "Favoritos",
     properties: "Propiedades…",
     options: "Opciones",
-    uninstall: "Desinstalar",
-    manage: "Gestionar",
-    hideGame: "Ocultar este juego",
-    unhideGame: "Mostrar este juego",
-    uninstallAsk: (name) => `¿Desinstalar ${name}? Se borrarán los archivos del juego de este dispositivo.`,
     openLibrary: "Abrir la biblioteca",
     wholeLibrary: "Toda la biblioteca",
     // Keyboard keys that switch shelves (shown instead of L1/R1 while the keyboard is in use).
@@ -160,8 +155,9 @@ const es = {
     collectionDesc: "Colección de Steam.",
     libraryShelf: "Biblioteca",
     storeShelf: "Tienda",
-    libraryDesc: "Al llegar con L1/R1 abre la biblioteca de Steam.",
-    storeDesc: "Al llegar con L1/R1 abre la tienda de Steam.",
+    libraryDesc: "Una pestaña con un botón que abre la biblioteca de Steam.",
+    storeDesc: "Una pestaña con un botón que abre la tienda de Steam.",
+    openStore: "Abrir la tienda",
     lastShelf: "Siempre queda al menos una.",
     lookOff: "Tema apagado",
     progressOf: (a, b) => `${a} h de ~${b} h`,
@@ -265,11 +261,6 @@ const en = {
     favorites: "Favorites",
     properties: "Properties…",
     options: "Options",
-    uninstall: "Uninstall",
-    manage: "Manage",
-    hideGame: "Hide this game",
-    unhideGame: "Unhide this game",
-    uninstallAsk: (name) => `Uninstall ${name}? The game files will be removed from this device.`,
     openLibrary: "Open the library",
     wholeLibrary: "Full library",
     keyPrevShelf: "PgUp",
@@ -338,8 +329,9 @@ const en = {
     collectionDesc: "Steam collection.",
     libraryShelf: "Library",
     storeShelf: "Store",
-    libraryDesc: "Stepping onto it with L1/R1 opens the Steam library.",
-    storeDesc: "Stepping onto it with L1/R1 opens the Steam store.",
+    libraryDesc: "A tab with a tile that opens the Steam library.",
+    storeDesc: "A tab with a tile that opens the Steam store.",
+    openStore: "Open the store",
     lastShelf: "At least one stays on.",
     lookOff: "Theme off",
     progressOf: (a, b) => `${a} h of ~${b} h`,
@@ -3189,16 +3181,6 @@ function openGameMenu(game, running, e) {
         const all = [fav, ...cols.filter((c) => c.id !== "favorite")].filter(Boolean);
         tryDo(() => DFL.showContextMenu(SP_JSX.jsx(DFL.Menu, { label: t.addTo, children: all.map((c) => (SP_JSX.jsx(DFL.MenuItem, { onSelected: () => toggleIn(c, appid), children: (inCollection(c, appid) ? "✓ " : "") + (c.id === "favorite" ? t.favorites : c.displayName) }, c.id))) }), target));
     };
-    // Manage, as in Steam's own properties: hide the game, or uninstall it. Steam's own uninstall
-    // question did not show from here, so it is asked in our own window, and Steam is then told to
-    // go ahead without asking again.
-    const uninstall = () => tryDo(() => {
-        const modal = DFL.showModal(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t.uninstall, strDescription: t.uninstallAsk(game.name), strOKButtonText: t.uninstall, bDestructiveWarning: true, onOK: () => tryDo(() => SteamClient.Installs.OpenUninstallWizard([appid], true)), closeModal: () => modal.Close() }), target);
-    });
-    const manage = () => {
-        const hidden = !!tryGet(() => collectionStore.BIsHidden(appid));
-        tryDo(() => DFL.showContextMenu(SP_JSX.jsxs(DFL.Menu, { label: t.manage, children: [SP_JSX.jsx(DFL.MenuItem, { onSelected: () => tryDo(() => collectionStore.SetAppsAsHidden([appid], !hidden)), children: hidden ? t.unhideGame : t.hideGame }), game.steam && SP_JSX.jsx(DFL.MenuItem, { onSelected: uninstall, children: t.uninstall })] }), target));
-    };
     // The colour of this game's page: from its cover, one of a few, or one of a wider palette.
     const accentMenu = () => {
         const now = pickedAccent(appid)?.toLowerCase() ?? null;
@@ -3206,7 +3188,7 @@ function openGameMenu(game, running, e) {
         const more = () => tryDo(() => DFL.showContextMenu(SP_JSX.jsx(DFL.Menu, { label: t.accentMore, children: MORE_ACCENTS.map((c, i) => swatch(c, i < 12 ? t.accentHues[i] : t.accentDeep(t.accentHues[i - 12]))) }), target));
         tryDo(() => DFL.showContextMenu(SP_JSX.jsxs(DFL.Menu, { label: t.accentLabel, children: [SP_JSX.jsx(DFL.MenuItem, { onSelected: () => setAccent(appid, null), children: (now ? "" : "✓ ") + t.accentAuto }), ACCENTS.map((c, i) => swatch(c, t.accentNames[i])), SP_JSX.jsx(DFL.MenuItem, { onSelected: more, children: t.accentMore })] }), target));
     };
-    tryDo(() => DFL.showContextMenu(SP_JSX.jsxs(DFL.Menu, { label: game.name, children: [SP_JSX.jsx(DFL.MenuItem, { onSelected: () => (running ? openPage(appid) : launch(game)), children: running ? t.backToGame : t.play }), SP_JSX.jsx(DFL.MenuItem, { onSelected: addTo, children: t.addTo }), SP_JSX.jsx(DFL.MenuItem, { onSelected: accentMenu, children: t.accentLabel }), hasSteamGridDb() && (SP_JSX.jsx(DFL.MenuItem, { onSelected: () => tryDo(() => DFL.Navigation.Navigate(`/steamgriddb/${appid}`)), children: t.changeArtwork })), SP_JSX.jsx(DFL.MenuItem, { onSelected: manage, children: t.manage }), SP_JSX.jsx(DFL.MenuItem, { onSelected: () => tryDo(() => SteamClient.Apps.OpenAppSettingsDialog(appid, "general")), children: t.properties })] }), target));
+    tryDo(() => DFL.showContextMenu(SP_JSX.jsxs(DFL.Menu, { label: game.name, children: [SP_JSX.jsx(DFL.MenuItem, { onSelected: () => (running ? openPage(appid) : launch(game)), children: running ? t.backToGame : t.play }), SP_JSX.jsx(DFL.MenuItem, { onSelected: addTo, children: t.addTo }), SP_JSX.jsx(DFL.MenuItem, { onSelected: accentMenu, children: t.accentLabel }), hasSteamGridDb() && (SP_JSX.jsx(DFL.MenuItem, { onSelected: () => tryDo(() => DFL.Navigation.Navigate(`/steamgriddb/${appid}`)), children: t.changeArtwork })), SP_JSX.jsx(DFL.MenuItem, { onSelected: () => tryDo(() => SteamClient.Apps.OpenAppSettingsDialog(appid, "general")), children: t.properties })] }), target));
 }
 function tryGet(fn) {
     try {
@@ -3310,18 +3292,15 @@ function Home() {
         setFocusedId(lastFocus[id] ?? nextGames[0]?.appid ?? 0);
         setShelf(id);
     };
-    // A link (the library, the store) opens its page; the home stays on the shelf it was on.
-    const step = (next, slide) => {
-        if (next.link)
-            return next.id === "library" ? openLibrary() : openStore();
-        setSlide(slide);
-        show(next.id);
-    };
     const cycle = (dir) => {
         const i = shelves.findIndex((s) => s.id === shelf);
-        step(shelves[(i + dir + shelves.length) % shelves.length], dir < 0 ? "vh-from-left" : "vh-from-right");
+        if (shelves.length > 1)
+            setSlide(dir < 0 ? "vh-from-left" : "vh-from-right");
+        show(shelves[(i + dir + shelves.length) % shelves.length].id);
     };
     // The shelf on show was turned off in the settings: move to the first one still on.
+    // On the library or store tab the row holds one tile that opens it, not games.
+    const link = !!shelves.find((s) => s.id === shelf)?.link;
     const shelfIds = shelves.map((s) => s.id).join("|");
     SP_REACT.useEffect(() => {
         if (!shelves.some((s) => s.id === shelf))
@@ -3412,14 +3391,15 @@ function Home() {
                             const at = shelves.findIndex((x) => x.id === shelf);
                             if (i === at)
                                 return;
-                            step(s, i < at ? "vh-from-left" : "vh-from-right");
-                        }, children: s.label }, s.id))), SP_JSX.jsx("span", { className: "vh-glyph", onClick: () => cycle(1), children: keyboard ? t.keyNextShelf : "R1" })] }), SP_JSX.jsxs(DFL.Focusable, { className: `vh-row ${slide}`, "flow-children": "row", children: [games.map((g, i) => (SP_JSX.jsx(Cover, { game: g, first: i === startAt, running: running.has(g.appid), aOpensPage: aOpensPage, onShow: onShow }, g.appid))), games.length === 0 && (SP_JSX.jsx("div", { className: "vh-empty", children: shelf === "installed" ? t.noInstalledGames : t.emptyShelf })), SP_JSX.jsxs(DFL.Focusable, { className: "vh-cover vh-library", noFocusRing: true, 
+                            setSlide(i < at ? "vh-from-left" : "vh-from-right");
+                            show(s.id);
+                        }, children: s.label }, s.id))), SP_JSX.jsx("span", { className: "vh-glyph", onClick: () => cycle(1), children: keyboard ? t.keyNextShelf : "R1" })] }), SP_JSX.jsxs(DFL.Focusable, { className: `vh-row ${slide}`, "flow-children": "row", children: [games.map((g, i) => (SP_JSX.jsx(Cover, { game: g, first: i === startAt, running: running.has(g.appid), aOpensPage: aOpensPage, onShow: onShow }, g.appid))), games.length === 0 && !link && (SP_JSX.jsx("div", { className: "vh-empty", children: shelf === "installed" ? t.noInstalledGames : t.emptyShelf })), SP_JSX.jsxs(DFL.Focusable, { className: "vh-cover vh-library", noFocusRing: true, 
                         // An empty shelf has no cover to take the selection: without this nothing is selected
                         // after the switch, and L1/R1 (or the keyboard) can no longer leave it.
                         autoFocus: games.length === 0, onGamepadFocus: (e) => {
                             setFocusedId(null);
                             centerInRow(e);
-                        }, onActivate: openLibrary, onOKActionDescription: t.openLibrary, children: [SP_JSX.jsx(LibraryIcon, {}), SP_JSX.jsx("span", { children: t.wholeLibrary })] })] }, shelf)] }));
+                        }, onActivate: shelf === "store" ? openStore : openLibrary, onOKActionDescription: shelf === "store" ? t.openStore : t.openLibrary, children: [SP_JSX.jsx(LibraryIcon, {}), SP_JSX.jsx("span", { children: shelf === "store" ? t.storeShelf : t.wholeLibrary })] })] }, shelf)] }));
 }
 
 const NAME = "Vistazo +HLTB";

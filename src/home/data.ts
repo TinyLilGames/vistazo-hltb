@@ -16,8 +16,8 @@ export interface Game {
 }
 
 // A shelf is "installed" or one of the user's Steam collections, by its id. The settings say which
-// ones show, in this order. "library" and "store" are not shelves but links: on the tab bar like the
-// others, and stepping onto one opens Steam's library or store instead of showing games.
+// ones show, in this order. "library" and "store" are not shelves of games but links: on the tab bar
+// like the others, each with one tile that opens Steam's library or store.
 export type ShelfId = string;
 export interface Shelf {
   id: ShelfId;
