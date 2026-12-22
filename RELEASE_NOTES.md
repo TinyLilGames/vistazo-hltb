@@ -1,4 +1,3 @@
 ## What's new
 
-- **Store tab:** wishlist deals now load the way Game Glance does it, through Decky's own web requests from the interface (the old way, through the plugin's backend, was what failed). Credit to Game Glance by Michael Palma in the notices
-- The backend no longer does any web lookups, only installs the theme
+- **Store tab:** it now shows every wishlist game that is on sale (deepest discount first), not only the first 8. The Library tab still shows 8

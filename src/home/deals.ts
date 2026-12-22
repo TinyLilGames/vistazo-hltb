@@ -18,7 +18,7 @@ export interface DealsState {
   reason?: string; // why it failed, when it did
 }
 
-const MAX_DEALS = 8; // the tab shows the deepest discounts only
+const NAME_BATCH = 5; // names are looked up one game at a time, a few at once
 const CHUNK = 100; // apps per price request
 const MAX_CHUNKS = 10;
 const TIMEOUT_MS = 10000;
@@ -71,18 +71,24 @@ async function lookup(id: string): Promise<DealsState> {
   }
   if (failed === chunks) throw new Error("prices unavailable");
 
-  const top = found.sort((a, b) => b.percent - a.percent).slice(0, MAX_DEALS);
-  const named = await Promise.all(
-    top.map(async (d) => {
-      try {
-        const info = await getJson(`https://store.steampowered.com/api/appdetails?appids=${d.appid}&filters=basic`);
-        const name = info?.[String(d.appid)]?.data?.name;
-        return typeof name === "string" && name ? { ...d, name } : null;
-      } catch {
-        return null;
-      }
-    }),
-  );
+  // Every wishlist game on sale, the deepest discount first.
+  const top = found.sort((a, b) => b.percent - a.percent);
+  const named: (Deal | null)[] = [];
+  for (let i = 0; i < top.length; i += NAME_BATCH) {
+    named.push(
+      ...(await Promise.all(
+        top.slice(i, i + NAME_BATCH).map(async (d) => {
+          try {
+            const info = await getJson(`https://store.steampowered.com/api/appdetails?appids=${d.appid}&filters=basic`);
+            const name = info?.[String(d.appid)]?.data?.name;
+            return typeof name === "string" && name ? { ...d, name } : null;
+          } catch {
+            return null;
+          }
+        }),
+      )),
+    );
+  }
   return { status: "ready", deals: named.filter((d): d is Deal => d !== null), count: ids.length };
 }
 

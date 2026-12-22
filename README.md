@@ -21,7 +21,7 @@ built for a handheld running Armada OS but usable anywhere Decky runs.
 
 **Home screen**
 - **Larger capsules**: normal, large (default) or extra large.
-- **Library and Store tabs** (on by default, each with its own switch): Library starts on a capsule that opens the Steam library, then 8 games to play next (installed ones first, then games you started and games you never opened). Store starts on a capsule that opens the Steam store, then your wishlist games that are on sale, with the discount on the capsule; A opens the game's store page. Needs a public wishlist.
+- **Library and Store tabs** (on by default, each with its own switch): Library starts on a capsule that opens the Steam library, then 8 games to play next (installed ones first, then games you started and games you never opened). Store starts on a capsule that opens the Steam store, then all your wishlist games that are on sale, with the discount on the capsule; A opens the game's store page. Needs a public wishlist.
 - **Start (or Y) on a capsule** opens a short menu: Play, Add to…, Page color…, Change artwork… (only with the SteamGridDB plugin), Properties.
 - The add-ons section and the retro / add-on shelves are removed.
 
