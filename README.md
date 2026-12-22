@@ -5,6 +5,7 @@ built for a handheld running Armada OS but usable anywhere Decky runs.
 
 ![Home screen](Main.png)
 ![Game page](Page2.png)
+![Store tab](Page3.png)
 
 ## What's different from Vistazo
 
