@@ -184,6 +184,43 @@ ${page} ${c(ps.CloudStatusRow)}${busyCloud ? `:not(:has(${busyCloud}))` : ""} {
 }
 .vz-cols.vz-solo { grid-template-columns: minmax(0, 1fr); }
 
+/* The news bar: across the bottom of the page, the latest posts from the game's developers. */
+.vz-news {
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--vz-faint);
+}
+.vz-news-cap {
+  align-self: center;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--vz-muted);
+}
+.vz-news-item {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  outline: none;
+}
+.vz-news-date { font-size: 12px; color: var(--vz-muted); }
+.vz-news-title {
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vz-news-item.gpfocus { background: #fff; color: #000; }
+.vz-news-item.gpfocus .vz-news-date { color: rgba(0, 0, 0, 0.6); }
+
 /* Achievements: ring and count, then what to go for next underneath. No box: at rest the ring is
    gold (the achievements color) and the count white; with the focus they light up in the accent,
    the same signal as the home's covers. */

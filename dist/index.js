@@ -67,6 +67,11 @@ const es = {
     playedToday: "Jugado hoy",
     playedYesterday: "Jugado ayer",
     playedDaysAgo: (d) => `Jugado hace ${d} días`,
+    newsLabel: "NOVEDADES",
+    newsRead: "Leer",
+    newsAgo: (d) => (d < 1 ? "Hoy" : d < 14 ? `Hace ${d} d` : d < 60 ? `Hace ${Math.round(d / 7)} sem` : `Hace ${Math.round(d / 30)} meses`),
+    newsShowLabel: "Barra de noticias",
+    newsShowDesc: "Las últimas novedades de los desarrolladores bajo los logros. A abre la entrada.",
     playedOn: (date) => `Jugado el ${date}`,
     playedIn: (month) => `Jugado en ${month}`,
     playingNow: "Jugando ahora",
@@ -150,6 +155,9 @@ const es = {
     playersResetSettings: "Restablecer los ajustes",
     aOpensPageLabel: "Intercambiar A y X",
     aOpensPageDesc: "A abre la ficha y X juega.",
+    hub: "Hub",
+    hubLabel: "Y abre el Hub",
+    hubDesc: "En la página de un juego de Steam, Y abre su Hub de la comunidad (actividad, guías, capturas, debates).",
     shelvesSection: "Estanterías",
     installedDesc: "Juegos de Steam instalados.",
     collectionDesc: "Colección de Steam.",
@@ -248,6 +256,11 @@ const en = {
     playedToday: "Played today",
     playedYesterday: "Played yesterday",
     playedDaysAgo: (d) => `Played ${d} days ago`,
+    newsLabel: "NEWS",
+    newsRead: "Read",
+    newsAgo: (d) => (d < 1 ? "Today" : d < 14 ? `${d}d ago` : d < 60 ? `${Math.round(d / 7)}w ago` : `${Math.round(d / 30)}mo ago`),
+    newsShowLabel: "News bar",
+    newsShowDesc: "The latest posts from the game's developers under the achievements. A opens one.",
     playedOn: (date) => `Played on ${date}`,
     playedIn: (month) => `Played in ${month}`,
     playingNow: "Playing now",
@@ -329,6 +342,9 @@ const en = {
     playersResetSettings: "Reset Settings to Default",
     aOpensPageLabel: "Swap A and X",
     aOpensPageDesc: "A opens the page and X plays.",
+    hub: "Hub",
+    hubLabel: "Y opens the Hub",
+    hubDesc: "On a Steam game page, Y opens its Community Hub (activity, guides, screenshots, discussions).",
     shelvesSection: "Shelves",
     installedDesc: "Installed Steam games.",
     collectionDesc: "Steam collection.",
@@ -528,7 +544,7 @@ const CAPSULES = ["normal", "large", "xl"];
 const CAPSULE_H = { normal: 150, large: 210, xl: 260 };
 const AVATARS = ["round", "rounded", "steam"];
 const KEY$1 = "vistazo:settings";
-const DEFAULTS = { aOpensPage: false, shelves: ["installed"], shelfLibrary: true, shelfStore: true, avatar: "round", capsule: "large", accentAuto: true, hltbShow: true, progressShow: true, statsX: 50, statsY: 100,
+const DEFAULTS = { aOpensPage: false, shelves: ["installed"], shelfLibrary: true, shelfStore: true, avatar: "round", capsule: "large", accentAuto: true, hubButton: true, newsShow: true, hltbShow: true, progressShow: true, statsX: 50, statsY: 100,
     hltbMain: true, hltbMainPlus: true, hltbComplete: true, hltbAllStyles: true, hltbDetails: true,
     hltbCustom: false, hltbTextShadow: false, hltbTextScale: 100, hltbX: 50, hltbY: 45,
     players: true, playersIcon: "dot", playersAnimate: true, playersSize: 1, playersHideOnline: false, playersX: 50, playersY: 0,
@@ -1451,7 +1467,7 @@ function needsUpdate(cache, steamAppId) {
         return ageH > (recent ? WEEK_H : MONTH_H);
     return ageH > (hasRelease && !recent ? WEEK_H : 12);
 }
-const pending$1 = new Map();
+const pending$2 = new Map();
 const memo = new Map();
 async function load$1(appId, appName, isSteamGame) {
     const steamAppId = isSteamGame ? appId : undefined;
@@ -1484,7 +1500,7 @@ async function load$1(appId, appName, isSteamGame) {
     }
 }
 function getHltbStats(appId, appName, isSteamGame) {
-    const running = pending$1.get(appId);
+    const running = pending$2.get(appId);
     if (running)
         return running;
     const p = load$1(appId, appName, isSteamGame)
@@ -1493,8 +1509,8 @@ function getHltbStats(appId, appName, isSteamGame) {
             memo.set(appId, s);
         return s;
     })
-        .finally(() => pending$1.delete(appId));
-    pending$1.set(appId, p);
+        .finally(() => pending$2.delete(appId));
+    pending$2.set(appId, p);
     return p;
 }
 // What the game page shows: the placeholder dashes until the stats arrive.
@@ -1523,19 +1539,19 @@ const BADGE = { veryHigh: "#e80e0e", high: "#CFB53B", medium: "#A6A6A6", low: "#
 const badgeColor = (n) => (n > 50000 ? BADGE.veryHigh : n > 10000 ? BADGE.high : n > 5000 ? BADGE.medium : n > 1000 ? BADGE.low : BADGE.normal);
 const formatCount = (n) => new Intl.NumberFormat("en-US").format(n);
 const chartsUrl = (appid) => `https://steamcharts.com/app/${appid}`;
-const cache = new Map();
+const cache$1 = new Map();
 const clearPlayerCache = () => {
-    cache.clear();
+    cache$1.clear();
 };
 async function fetchPlayerCount(appid, force = false) {
-    const hit = cache.get(appid);
+    const hit = cache$1.get(appid);
     if (hit && !force && Date.now() - hit.at < TTL)
         return hit.count;
     try {
         const response = await fetchNoCors(`${API}?appid=${appid}`, { method: "GET", headers: { Accept: "application/json" } });
         const data = JSON.parse(await response.text());
         if (data?.response?.result === 1 && typeof data.response.player_count === "number") {
-            cache.set(appid, { at: Date.now(), count: data.response.player_count });
+            cache$1.set(appid, { at: Date.now(), count: data.response.player_count });
             return data.response.player_count;
         }
     }
@@ -1546,10 +1562,10 @@ async function fetchPlayerCount(appid, force = false) {
 }
 // undefined while it loads; null when Steam has no number for this game.
 function usePlayerCount(appid, enabled) {
-    const [count, set] = SP_REACT.useState(cache.get(appid)?.count);
+    const [count, set] = SP_REACT.useState(cache$1.get(appid)?.count);
     SP_REACT.useEffect(() => {
         let alive = true;
-        set(cache.get(appid)?.count);
+        set(cache$1.get(appid)?.count);
         if (!enabled)
             return;
         const tick = (force) => fetchPlayerCount(appid, force).then((c) => alive && set(c));
@@ -1687,6 +1703,62 @@ function PlayersBlock({ appid }) {
                 opacity: loading ? 0.6 : 1,
                 transition: "all 0.2s ease",
             }, children: [SP_JSX.jsx("span", { style: { display: "flex", alignItems: "center", marginRight: `${6 * s.playersSize}px` }, children: SP_JSX.jsx(Icon, { color: iconColor, size: iconSize, style: { filter: shadow(iconColor), minWidth: `${iconSize}px` } }) }), SP_JSX.jsxs("span", { style: { display: "inline-flex", gap: 4 }, children: [loading ? "…" : s.playersAnimate ? SP_JSX.jsx(Counter, { value: count }) : SP_JSX.jsx("span", { children: formatCount(count) }), !s.playersHideOnline && !loading && SP_JSX.jsx("span", { children: t.playersOnline })] })] }) }));
+}
+
+const COUNT = 3;
+const MAX_AGE_DAYS = 180; // a game that has been quiet longer than this shows no bar
+const KEEP_MS$1 = 30 * 60 * 1000;
+const cache = new Map();
+const pending$1 = new Map();
+const cachedNews = (appid) => {
+    const c = cache.get(appid);
+    return c && Date.now() - c.at < KEEP_MS$1 ? c.posts : undefined;
+};
+const newsUrl = (appid, gid) => `https://store.steampowered.com/news/app/${appid}/view/${gid}`;
+async function fetchNews(appid) {
+    const res = await fetchNoCors(`https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=${appid}&count=${COUNT}&maxlength=1&feeds=steam_community_announcements`);
+    if (res.status !== 200)
+        throw new Error(`http ${res.status}`);
+    const items = (await res.json())?.appnews?.newsitems ?? [];
+    const since = Date.now() / 1000 - MAX_AGE_DAYS * 86400;
+    return items
+        .map((i) => ({ gid: String(i?.gid ?? ""), title: String(i?.title ?? "").trim(), date: Number(i?.date) || 0 }))
+        .filter((p) => p.gid && p.title && p.date >= since)
+        .slice(0, COUNT);
+}
+// Never rejects: a failed lookup is "no news", not cached so the next visit tries again.
+function loadNews(appid) {
+    const hit = cachedNews(appid);
+    if (hit)
+        return Promise.resolve(hit);
+    let p = pending$1.get(appid);
+    if (!p) {
+        p = fetchNews(appid)
+            .then((posts) => {
+            cache.set(appid, { at: Date.now(), posts });
+            return posts;
+        })
+            .catch(() => [])
+            .finally(() => pending$1.delete(appid));
+        pending$1.set(appid, p);
+    }
+    return p;
+}
+
+// A bar across the bottom of the game page: the latest posts from the game's developers. A opens one.
+function NewsBar({ appid }) {
+    const [posts, setPosts] = SP_REACT.useState(() => cachedNews(appid) ?? []);
+    SP_REACT.useEffect(() => {
+        let live = true;
+        setPosts(cachedNews(appid) ?? []);
+        loadNews(appid).then((p) => live && setPosts(p));
+        return () => {
+            live = false;
+        };
+    }, [appid]);
+    if (!posts.length)
+        return null;
+    return (SP_JSX.jsxs(DFL.Focusable, { className: "vz-news", "flow-children": "row", children: [SP_JSX.jsx("span", { className: "vz-news-cap", children: t.newsLabel }), posts.map((p) => (SP_JSX.jsxs(DFL.Focusable, { className: "vz-news-item", noFocusRing: true, onActivate: () => safe(() => DFL.Navigation.NavigateToSteamWeb(newsUrl(appid, p.gid)), undefined), onOKActionDescription: t.newsRead, children: [SP_JSX.jsx("span", { className: "vz-news-date", children: t.newsAgo(Math.max(0, Math.floor((Date.now() / 1000 - p.date) / 86400))) }), SP_JSX.jsx("span", { className: "vz-news-title", children: p.title })] }, p.gid)))] }));
 }
 
 // Steam's class names are hashed per build; Decky exposes the current ones by their stable names.
@@ -1858,6 +1930,43 @@ ${page} ${c(ps.CloudStatusRow)}${busyCloud ? `:not(:has(${busyCloud}))` : ""} {
   align-items: start;
 }
 .vz-cols.vz-solo { grid-template-columns: minmax(0, 1fr); }
+
+/* The news bar: across the bottom of the page, the latest posts from the game's developers. */
+.vz-news {
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--vz-faint);
+}
+.vz-news-cap {
+  align-self: center;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--vz-muted);
+}
+.vz-news-item {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  outline: none;
+}
+.vz-news-date { font-size: 12px; color: var(--vz-muted); }
+.vz-news-title {
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vz-news-item.gpfocus { background: #fff; color: #000; }
+.vz-news-item.gpfocus .vz-news-date { color: rgba(0, 0, 0, 0.6); }
 
 /* Achievements: ring and count, then what to go for next underneath. No box: at rest the ring is
    gold (the achievements color) and the count white; with the focus they light up in the accent,
@@ -2099,7 +2208,9 @@ function fitPanel(el) {
     const items = Array.from(list.querySelectorAll(".vz-next-item"));
     for (const item of items)
         item.style.removeProperty("display");
-    const limit = el.getBoundingClientRect().top + height;
+    // The news bar sits at the bottom: the list stops above it.
+    const bar = el.querySelector(".vz-news");
+    const limit = el.getBoundingClientRect().top + height - (bar ? bar.offsetHeight + 10 : 0);
     let shown = items.length;
     for (const item of items) {
         if (item.getBoundingClientRect().bottom > limit) {
@@ -2121,6 +2232,7 @@ const Panel = SP_REACT.memo(function Panel({ appid }) {
     const [ach, setAch] = SP_REACT.useState(cachedAchievements(appid));
     const [achFailed, setAchFailed] = SP_REACT.useState(false);
     const facts = getFacts(appid);
+    const { newsShow } = useSettings();
     const root = SP_REACT.useRef(null);
     const accent = useAccent(appid);
     // Re-fit when what we show changes (achievements arrive later) and when the page resizes.
@@ -2197,7 +2309,7 @@ const Panel = SP_REACT.memo(function Panel({ appid }) {
     const left = ach ? ach.total - ach.achieved : 0;
     // Two columns: the player's achievements on the left, the game on the right. A game without
     // achievements gives the whole width to the game.
-    return (SP_JSX.jsxs("div", { className: `vz-root${accent ? " vz-tinted" : ""}`, ref: root, style: accentStyle(accent), children: [SP_JSX.jsx("style", { children: pageCss() }), SP_JSX.jsxs(DFL.Focusable, { className: `vz-cols${ach === null ? " vz-solo" : ""}`, "flow-children": "row", children: [ach ? (SP_JSX.jsxs(DFL.Focusable, { className: `vz-ach vz-${medal(ach.achieved, ach.total) ?? "none"}`, noFocusRing: true, onActivate: () => DFL.Navigation.Navigate(`/library/app/${appid}/achievements/my/individual`), onOKActionDescription: t.seeAllAchievements, children: [SP_JSX.jsxs("div", { className: "vz-ach-head", children: [SP_JSX.jsx(Ring, { share: share }), SP_JSX.jsxs("div", { className: "vz-ach-sum", children: [SP_JSX.jsxs("div", { className: "vz-ach-count", children: [SP_JSX.jsx("span", { className: "vz-ach-n", children: ach.achieved }), SP_JSX.jsxs("span", { className: "vz-ach-of", children: ["/", ach.total] })] }), SP_JSX.jsx("div", { className: "vz-ach-label", children: ach.achieved === ach.total ? t.platinum : t.achievements })] })] }), next.length === 0 && (SP_JSX.jsx("div", { className: "vz-ach-note", children: left > 0 ? t.hiddenLeft(left) : t.allEarned })), (ach.recent ?? ach.rarest) && (SP_JSX.jsx(AchList, { caption: ach.recent ? t.mostRecent : t.rarest, items: [(ach.recent ?? ach.rarest)] })), next.length > 0 && SP_JSX.jsx(AchList, { caption: t.upNext, items: next.slice(0, 1) })] })) : ach === null ? null : (SP_JSX.jsx("div", { className: "vz-ach vz-ach-quiet", children: achFailed ? t.achievementsUnavailable : t.loadingAchievements })), SP_JSX.jsxs("div", { className: "vz-about", children: [SP_JSX.jsx(GameBox, { appid: appid, name: facts.name }), ach === null && SP_JSX.jsx("div", { className: "vz-ach-quiet", children: t.noAchievements })] })] })] }));
+    return (SP_JSX.jsxs("div", { className: `vz-root${accent ? " vz-tinted" : ""}`, ref: root, style: accentStyle(accent), children: [SP_JSX.jsx("style", { children: pageCss() }), SP_JSX.jsxs(DFL.Focusable, { className: `vz-cols${ach === null ? " vz-solo" : ""}`, "flow-children": "row", children: [ach ? (SP_JSX.jsxs(DFL.Focusable, { className: `vz-ach vz-${medal(ach.achieved, ach.total) ?? "none"}`, noFocusRing: true, onActivate: () => DFL.Navigation.Navigate(`/library/app/${appid}/achievements/my/individual`), onOKActionDescription: t.seeAllAchievements, children: [SP_JSX.jsxs("div", { className: "vz-ach-head", children: [SP_JSX.jsx(Ring, { share: share }), SP_JSX.jsxs("div", { className: "vz-ach-sum", children: [SP_JSX.jsxs("div", { className: "vz-ach-count", children: [SP_JSX.jsx("span", { className: "vz-ach-n", children: ach.achieved }), SP_JSX.jsxs("span", { className: "vz-ach-of", children: ["/", ach.total] })] }), SP_JSX.jsx("div", { className: "vz-ach-label", children: ach.achieved === ach.total ? t.platinum : t.achievements })] })] }), next.length === 0 && (SP_JSX.jsx("div", { className: "vz-ach-note", children: left > 0 ? t.hiddenLeft(left) : t.allEarned })), (ach.recent ?? ach.rarest) && (SP_JSX.jsx(AchList, { caption: ach.recent ? t.mostRecent : t.rarest, items: [(ach.recent ?? ach.rarest)] })), next.length > 0 && SP_JSX.jsx(AchList, { caption: t.upNext, items: next.slice(0, 1) })] })) : ach === null ? null : (SP_JSX.jsx("div", { className: "vz-ach vz-ach-quiet", children: achFailed ? t.achievementsUnavailable : t.loadingAchievements })), SP_JSX.jsxs("div", { className: "vz-about", children: [SP_JSX.jsx(GameBox, { appid: appid, name: facts.name }), ach === null && SP_JSX.jsx("div", { className: "vz-ach-quiet", children: t.noAchievements })] })] }), newsShow && SP_JSX.jsx(NewsBar, { appid: appid })] }));
 });
 // A captioned list of achievements: the badge (in color when earned), the name and the share of players.
 function AchList({ caption, items }) {
@@ -3954,7 +4066,7 @@ function SettingsPanel() {
         : "";
     const PARENT = { hltb: "page", players: "page", layout: "page" };
     const back = () => open(group ? PARENT[group] ?? null : null);
-    const pageMenu = (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.PanelSection, { title: t.boxItemsSection, children: [toggle("players", t.playersShowLabel, t.playersShowDesc), toggle("hltbShow", t.hltbShowLabel, t.hltbShowDesc), toggle("progressShow", t.progressLabel, t.progressDesc)] }), SP_JSX.jsxs(DFL.PanelSection, { title: t.accentLabel, children: [toggle("accentAuto", t.accentAutoLabel, t.accentAutoDesc), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ButtonItem, { layout: "below", onClick: clearAccents, children: t.accentReset }) })] }), SP_JSX.jsxs(DFL.PanelSection, { title: t.groupBoxTitle, children: [row("hltb", t.hltbSection, hltbSummary), row("players", t.playersSection, s.players ? t.playersIconNames[s.playersIcon] : ""), row("layout", t.layoutSection, "")] })] }));
+    const pageMenu = (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.PanelSection, { title: t.hub, children: toggle("hubButton", t.hubLabel, t.hubDesc) }), SP_JSX.jsxs(DFL.PanelSection, { title: t.boxItemsSection, children: [toggle("players", t.playersShowLabel, t.playersShowDesc), toggle("hltbShow", t.hltbShowLabel, t.hltbShowDesc), toggle("progressShow", t.progressLabel, t.progressDesc), toggle("newsShow", t.newsShowLabel, t.newsShowDesc)] }), SP_JSX.jsxs(DFL.PanelSection, { title: t.accentLabel, children: [toggle("accentAuto", t.accentAutoLabel, t.accentAutoDesc), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ButtonItem, { layout: "below", onClick: clearAccents, children: t.accentReset }) })] }), SP_JSX.jsxs(DFL.PanelSection, { title: t.groupBoxTitle, children: [row("hltb", t.hltbSection, hltbSummary), row("players", t.playersSection, s.players ? t.playersIconNames[s.playersIcon] : ""), row("layout", t.layoutSection, "")] })] }));
     const body = group === "home" ? home : group === "look" ? look : group === "page" ? pageMenu : group === "layout" ? SP_JSX.jsx(LayoutSettings, {}) : group === "hltb" ? SP_JSX.jsx(HltbSettings, {}) : group === "players" ? SP_JSX.jsx(PlayersSettings, {}) : null;
     if (body)
         return (SP_JSX.jsxs(DFL.Focusable, { onCancelButton: back, children: [SP_JSX.jsx(DFL.PanelSection, { children: SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.Field, { focusable: true, highlightOnFocus: true, onActivate: back, onClick: back, label: `‹  ${group && PARENT[group] ? t.groupPage : t.settingsBack}`, bottomSeparator: "none" }) }) }), body] }));
@@ -4267,6 +4379,16 @@ class Guard extends SP_REACT.Component {
     }
 }
 
+// Y on a Steam game page opens the game's Community Hub (activity, guides, screenshots, discussions)
+// in Steam's web view: with the page locked in place, Steam's own way down to it is out of reach.
+// It wraps the page body without drawing anything itself, so every button on the page counts.
+function HubKey({ appid, children }) {
+    const { hubButton } = useSettings();
+    if (!hubButton)
+        return SP_JSX.jsx(SP_JSX.Fragment, { children: children });
+    return (SP_JSX.jsx(DFL.Focusable, { noFocusRing: true, style: { display: "contents" }, onSecondaryButton: () => safe(() => DFL.Navigation.NavigateToSteamWeb(`https://steamcommunity.com/app/${appid}`), undefined), onSecondaryActionDescription: t.hub, children: children }));
+}
+
 const ROUTE = "/library/app/:appid";
 const HOME = "/library/home";
 // Steam store games only: shortcuts (Tender/RomM and other non-Steam apps) keep their own page untouched.
@@ -4419,7 +4541,8 @@ function afterBody(props, out) {
             key: "vistazo-tabs", appid: overview.appid, sticky: !!props.bStickyHeader,
         }, children[idx]);
     }
-    return out;
+    // Y anywhere on the page (the Play button included) opens the game's Community Hub.
+    return SP_REACT.createElement(HubKey, { appid: overview.appid }, out);
 }
 function afterDetails(props, out) {
     if (!isSteamGame(props?.overview))

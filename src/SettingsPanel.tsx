@@ -118,10 +118,14 @@ export function SettingsPanel() {
   const back = () => open(group ? PARENT[group] ?? null : null);
   const pageMenu = (
     <>
+    <PanelSection title={t.hub}>
+      {toggle("hubButton", t.hubLabel, t.hubDesc)}
+    </PanelSection>
     <PanelSection title={t.boxItemsSection}>
       {toggle("players", t.playersShowLabel, t.playersShowDesc)}
       {toggle("hltbShow", t.hltbShowLabel, t.hltbShowDesc)}
       {toggle("progressShow", t.progressLabel, t.progressDesc)}
+      {toggle("newsShow", t.newsShowLabel, t.newsShowDesc)}
     </PanelSection>
     <PanelSection title={t.accentLabel}>
       {toggle("accentAuto", t.accentAutoLabel, t.accentAutoDesc)}

@@ -13,6 +13,8 @@ import {
   loadAchievements,
 } from "./data";
 import { GameBox } from "./GameBox";
+import { NewsBar } from "./NewsBar";
+import { useSettings } from "./settings";
 import { pageCss } from "./styles";
 
 const footerReserve = 44; // Steam's button-hint bar overlays the bottom of the page.
@@ -108,7 +110,9 @@ export function fitPanel(el: HTMLElement) {
   list.style.removeProperty("display");
   const items = Array.from(list.querySelectorAll<HTMLElement>(".vz-next-item"));
   for (const item of items) item.style.removeProperty("display");
-  const limit = el.getBoundingClientRect().top + height;
+  // The news bar sits at the bottom: the list stops above it.
+  const bar = el.querySelector<HTMLElement>(".vz-news");
+  const limit = el.getBoundingClientRect().top + height - (bar ? bar.offsetHeight + 10 : 0);
   let shown = items.length;
   for (const item of items) {
     if (item.getBoundingClientRect().bottom > limit) {
@@ -133,6 +137,7 @@ export const Panel = memo(function Panel({ appid }: { appid: number }) {
   );
   const [achFailed, setAchFailed] = useState(false);
   const facts = getFacts(appid);
+  const { newsShow } = useSettings();
   const root = useRef<HTMLDivElement>(null);
   const accent = useAccent(appid);
   // Re-fit when what we show changes (achievements arrive later) and when the page resizes.
@@ -254,6 +259,8 @@ export const Panel = memo(function Panel({ appid }: { appid: number }) {
           {ach === null && <div className="vz-ach-quiet">{t.noAchievements}</div>}
         </div>
       </Focusable>
+
+      {newsShow && <NewsBar appid={appid} />}
     </div>
   );
 });
