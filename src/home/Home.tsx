@@ -930,7 +930,7 @@ export function Home() {
               {deals.status === "loading"
                 ? t.dealsLoading
                 : deals.status === "error"
-                  ? t.dealsError
+                  ? t.dealsError + (deals.reason ? ` (${deals.reason})` : "")
                   : deals.count === 0
                     ? t.dealsEmptyWishlist
                     : t.dealsNone}

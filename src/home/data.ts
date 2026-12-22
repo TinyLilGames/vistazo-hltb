@@ -83,14 +83,15 @@ export function loadShelf(id: ShelfId): Game[] {
 // What to play next, from the whole library: installed games first, then the ones started and not
 // far in, then the ones never opened, favouring what was played lately. Steam offers no such list,
 // so this is worked out from the playtimes and dates the client already has.
-const RECOMMENDED = 8;
+const RECOMMENDED = 8
+const MAX_INSTALLED = 5;
 function playNext(): Game[] {
   const now = Date.now() / 1000;
   const installed = new Set<number>(
     (collectionStore.localGamesCollection?.allApps ?? []).map((o: any) => o.appid),
   );
   const score = (g: Game) => {
-    let n = installed.has(g.appid) ? 50 : 0;
+    let n = 0;
     if (g.minutes === 0) n += 35;
     else if (g.minutes <= 600) n += 45;
     else if (g.minutes <= 3000) n += 15;
@@ -100,11 +101,31 @@ function playNext(): Game[] {
     else if (g.lastPlayed && days <= 180) n += 10;
     return n;
   };
-  return (collectionStore.allGamesCollection?.allApps ?? [])
-    .filter((o: any) => isSteamApp(o) && !collectionStore.BIsHidden?.(o))
+  // The whole library, best first. Installed games make up at most 5 of the 8, so what you haven't
+  // installed gets a place too; if there aren't enough of those, installed ones fill the rest.
+  // Only games released in the last 5 years, so old ones don't come up. (If Steam gives no release
+  // dates at all, the filter is skipped rather than leaving the shelf empty.)
+  const apps = (collectionStore.allGamesCollection?.allApps ?? []).filter(
+    (o: any) => isSteamApp(o) && !collectionStore.BIsHidden?.(o),
+  );
+  const released = (o: any): number => Number(o.rt_original_release_date || o.rt_steam_release_date || 0);
+  const since = now - 5 * 365.25 * 86400;
+  const recent = apps.some(released) ? apps.filter((o: any) => released(o) >= since) : apps;
+  const ranked = recent
     .map((o: any) => toGame(o, true))
-    .sort((a: Game, b: Game) => score(b) - score(a) || byRecent(a, b))
-    .slice(0, RECOMMENDED);
+    .sort((a: Game, b: Game) => score(b) - score(a) || byRecent(a, b));
+  const pick: Game[] = [];
+  let have = 0;
+  for (const g of ranked) {
+    if (pick.length >= RECOMMENDED) break;
+    if (installed.has(g.appid)) {
+      if (have >= MAX_INSTALLED) continue;
+      have++;
+    }
+    pick.push(g);
+  }
+  for (const g of ranked) if (pick.length < RECOMMENDED && !pick.includes(g)) pick.push(g);
+  return pick;
 }
 
 function readShelf(id: ShelfId): Game[] {

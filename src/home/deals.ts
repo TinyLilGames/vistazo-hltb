@@ -13,6 +13,7 @@ export interface DealsState {
   status: "loading" | "ready" | "error";
   deals: Deal[];
   count: number; // games on the wishlist, on sale or not
+  reason?: string; // why it failed, when it did
 }
 
 const lookup = callable<[string], DealsState>("wishlist_deals");
@@ -37,15 +38,14 @@ export const dealsNow = (): DealsState => (last && Date.now() - last.at < KEEP_M
 
 export function loadDeals(): Promise<DealsState> {
   if (last && Date.now() - last.at < KEEP_MS) return Promise.resolve(last.state);
-  const id = steamId();
-  if (!id) return Promise.resolve({ ...LOADING, status: "error" });
-  pending ??= lookup(id)
+  // Without an id from the UI the backend reads Steam's own login file.
+  pending ??= lookup(steamId() ?? "")
     .then((r) => {
-      const state: DealsState = r?.status === "ready" ? r : { ...LOADING, status: "error" };
+      const state: DealsState = r?.status === "ready" ? r : { ...LOADING, status: "error", reason: r?.reason };
       if (state.status === "ready") last = { at: Date.now(), state };
       return state;
     })
-    .catch(() => ({ ...LOADING, status: "error" }) as DealsState)
+    .catch((e) => ({ ...LOADING, status: "error", reason: String(e?.message ?? e).slice(0, 80) }) as DealsState)
     .finally(() => (pending = null));
   return pending;
 }
