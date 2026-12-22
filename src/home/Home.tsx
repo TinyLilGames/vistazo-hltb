@@ -1,5 +1,4 @@
 import { ACCENTS, MORE_ACCENTS, pickedAccent, setAccent, useAccent } from "../accent";
-import { pickCustomColor } from "../ColorPicker";
 import { safe } from "../safe";
 import { focusedByMouse, followMouse, navFocus, wakeNavigation } from "../focus";
 import { locale, num, t } from "../i18n";
@@ -465,7 +464,7 @@ function openGameMenu(game: Game, running: boolean, e: any) {
       ),
     );
   };
-  // The colour of this game's page: from its cover, one of a few, one of a wider palette, or the player's own.
+  // The colour of this game's page: from its cover, one of a few, or one of a wider palette.
   const accentMenu = () => {
     const now = pickedAccent(appid)?.toLowerCase() ?? null;
     const swatch = (c: string, name: string) => (
@@ -473,7 +472,6 @@ function openGameMenu(game: Game, running: boolean, e: any) {
         <span style={{ color: c }}>●</span> {(now === c.toLowerCase() ? "✓ " : "") + name}
       </MenuItem>
     );
-    const known = [...ACCENTS, ...MORE_ACCENTS].some((c) => c.toLowerCase() === now);
     const more = () =>
       tryDo(() =>
         showContextMenu(
@@ -489,9 +487,6 @@ function openGameMenu(game: Game, running: boolean, e: any) {
           <MenuItem onSelected={() => setAccent(appid, null)}>{(now ? "" : "✓ ") + t.accentAuto}</MenuItem>
           {ACCENTS.map((c, i) => swatch(c, t.accentNames[i]))}
           <MenuItem onSelected={more}>{t.accentMore}</MenuItem>
-          <MenuItem onSelected={() => pickCustomColor(appid, pickedAccent(appid), target)}>
-            {(now && !known ? "✓ " : "") + t.accentCustom}
-          </MenuItem>
         </Menu>,
         target,
       ),

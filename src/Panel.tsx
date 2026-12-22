@@ -67,8 +67,6 @@ export const pageOf = (el: HTMLElement) =>
 
 // The panel fills the first screen exactly, whatever rows Steam adds above (family library, cloud…):
 // the page is that one screen, with nothing below it to scroll to.
-// Returns whether the description doesn't fit (so it can be opened to read it whole).
-// `reserve`: room kept at the bottom of the screen for something under the columns.
 // The game page can carry a "From your Steam library" line, and with family sharing a "preferred copy" option. It takes a row of room the achievements need,
 // so it is hidden: found by its words (Steam's class for it is not known), and only a short element that holds
 // them is hidden, never a big container.
@@ -85,10 +83,12 @@ function hidePreferredCopy(page: HTMLElement) {
   }
 }
 
-export function fitPanel(el: HTMLElement, open: boolean, reserve = 0): boolean {
+export function fitPanel(el: HTMLElement) {
   const page = pageOf(el);
-  if (!page) return open;
+  if (!page) return;
   hidePreferredCopy(page);
+  page.style.setProperty("--vz-page-h", `${page.clientHeight}px`);
+  page.scrollTop = 0;
   const top =
     el.getBoundingClientRect().top -
     page.getBoundingClientRect().top +
@@ -104,37 +104,19 @@ export function fitPanel(el: HTMLElement, open: boolean, reserve = 0): boolean {
   // The "up next" achievements that would run past the screen step aside (a row Steam adds above,
   // such as the family library notice, takes the room of one); the list goes when none fits.
   const list = el.querySelector(".vz-next") as HTMLElement | null;
-  if (list) {
-    list.style.removeProperty("display");
-    const items = Array.from(list.querySelectorAll<HTMLElement>(".vz-next-item"));
-    for (const item of items) item.style.removeProperty("display");
-    const limit = el.getBoundingClientRect().top + height - reserve;
-    let shown = items.length;
-    for (const item of items) {
-      if (item.getBoundingClientRect().bottom > limit) {
-        item.style.display = "none";
-        shown--;
-      }
+  if (!list) return;
+  list.style.removeProperty("display");
+  const items = Array.from(list.querySelectorAll<HTMLElement>(".vz-next-item"));
+  for (const item of items) item.style.removeProperty("display");
+  const limit = el.getBoundingClientRect().top + height;
+  let shown = items.length;
+  for (const item of items) {
+    if (item.getBoundingClientRect().bottom > limit) {
+      item.style.display = "none";
+      shown--;
     }
-    if (items.length && !shown) list.style.display = "none";
   }
-  // As many description lines as the screen has room for (1 to 6), never a half-cut line.
-  const desc = el.querySelector(".vz-desc") as HTMLElement | null;
-  if (!desc) return false;
-  // Opened to be read whole: no limit, and it stays openable so it can be folded again.
-  if (open) {
-    desc.style.removeProperty("-webkit-line-clamp");
-    return true;
-  }
-  {
-    const line = parseFloat(getComputedStyle(desc).lineHeight) || 20;
-    const lines = Math.min(
-      6,
-      Math.max(1, Math.floor((height - reserve - desc.offsetTop - 12) / line)),
-    );
-    desc.style.setProperty("-webkit-line-clamp", String(lines));
-  }
-  return desc.scrollHeight - desc.clientHeight > 2;
+  if (items.length && !shown) list.style.display = "none";
 }
 
 // The page and the panel's parent get marker attributes, so the page CSS needs no :has() lookups.
@@ -153,20 +135,12 @@ export const Panel = memo(function Panel({ appid }: { appid: number }) {
   const facts = getFacts(appid);
   const root = useRef<HTMLDivElement>(null);
   const accent = useAccent(appid);
-  // The description shows as many lines as fit. When some are left out it can be opened in place
-  // to read it whole, and folded again.
-  const [, setClipped] = useState(false);
-  const [open] = useState(false);
-  const openRef = useRef(open);
-  openRef.current = open;
-  const fit = (el: HTMLElement) => setClipped(fitPanel(el, openRef.current));
-
-  // Re-fit when what we show changes (achievements and ProtonDB arrive later) and when the page resizes.
+  // Re-fit when what we show changes (achievements arrive later) and when the page resizes.
   useLayoutEffect(() => {
     if (!root.current) return;
     markPage(root.current, true);
-    fit(root.current);
-  }, [ach, achFailed, open]);
+    fitPanel(root.current);
+  }, [ach, achFailed]);
   // The play button sits outside the panel: the page carries the accent too, for it.
   useEffect(() => {
     const page = root.current ? pageOf(root.current) : null;
@@ -184,37 +158,24 @@ export const Panel = memo(function Panel({ appid }: { appid: number }) {
     const host = root.current?.closest<HTMLElement>("[data-vz-host]");
     return host ? followMouse(host) : undefined;
   }, []);
-  // Opened, the panel grows past the first screen: scroll just enough to show all of it above
-  // Steam's button hints, and go back to where the page was when it is folded again.
-  const scrolledFrom = useRef<number | null>(null);
-  useEffect(() => {
-    const el = root.current;
-    const page = el && pageOf(el);
-    if (!el || !page) return;
-    if (open) {
-      const over =
-        el.getBoundingClientRect().bottom - (page.getBoundingClientRect().bottom - footerReserve);
-      if (over > 0) {
-        scrolledFrom.current = page.scrollTop;
-        page.scrollBy({ top: over, behavior: "smooth" });
-      }
-    } else if (scrolledFrom.current !== null) {
-      page.scrollTo({ top: scrolledFrom.current, behavior: "smooth" });
-      scrolledFrom.current = null;
-    }
-  }, [open]);
   useLayoutEffect(() => {
     const el = root.current;
     const page = el && pageOf(el);
     if (!el || !page) return; // the effect above has already marked the page
-    const ro = new ResizeObserver(() => fit(el));
+    const ro = new ResizeObserver(() => fitPanel(el));
     ro.observe(page);
+    // Safety net: if the page ever does scroll, it goes straight back.
+    const snap = () => {
+      if (page.scrollTop) page.scrollTop = 0;
+    };
+    page.addEventListener("scroll", snap, { passive: true });
     const box = el.querySelector(".vz-box");
     if (box) ro.observe(box);
     if (el.parentElement?.firstElementChild)
       ro.observe(el.parentElement.firstElementChild);
     return () => {
       ro.disconnect();
+      page.removeEventListener("scroll", snap);
       markPage(el, false);
     };
   }, []);
@@ -243,7 +204,7 @@ export const Panel = memo(function Panel({ appid }: { appid: number }) {
   // Two columns: the player's achievements on the left, the game on the right. A game without
   // achievements gives the whole width to the game.
   return (
-    <div className={`vz-root${open ? " vz-reading" : ""}${accent ? " vz-tinted" : ""}`} ref={root} style={accentStyle(accent)}>
+    <div className={`vz-root${accent ? " vz-tinted" : ""}`} ref={root} style={accentStyle(accent)}>
       <style>{pageCss()}</style>
 
       {/* A row for the gamepad too: right from the achievements reaches the description. */}

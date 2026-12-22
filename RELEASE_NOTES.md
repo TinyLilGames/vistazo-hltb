@@ -1,8 +1,11 @@
 ## What's new
 
-### More page colors
-- Press Y on a game, then **Page color**: besides Automatic and the eight quick colors there is now **More colors…** with 24 more (twelve hues, each bright and deep)
-- **Custom color…** opens three sliders (hue, intensity, brightness) with a live swatch, so any color is possible
+### Game page
+- The game page no longer scrolls: the page is locked to one screen, so it can't slide up and show empty space below
+
+### Page colors
+- The player-count badge keeps its own colors again (set them under Player count in settings)
+- The custom color picker is gone; the 8 quick colors and the 24 more stay
 
 ### Cleanup
-- The color code shares one set of helpers instead of two copies
+- Removed the old description code that was left over (reading mode, line clamping and their styles)

@@ -48,13 +48,17 @@ export function pageCss(): string {
 ${page} ${c(backdrop)} {
   display: none !important;
 }
+/* "clip", not "hidden": hidden still lets Steam scroll the page by code when focus moves. */
+${page} {
+  overflow: clip !important;
+}
 
 /* Art bleeds behind the first screen: the sharp hero on top, fading to OLED black so the panel reads
    on plain black. Steam's blurred copy of the art is dropped (a full-screen filtered layer for nothing). */
 ${art} {
   position: absolute !important;
   inset: 0 0 auto 0;
-  height: 100vh !important;
+  height: var(--vz-page-h, 100vh) !important;
   overflow: hidden;
   z-index: 0;
 }
@@ -324,49 +328,6 @@ ${page} ${c(ps.CloudStatusRow)}${busyCloud ? `:not(:has(${busyCloud}))` : ""} {
   min-width: 0;
   padding-top: 6px;
 }
-/* Focus is a fine ring in the theme's tone, a little apart from the element (the same as the
-   Obsidiana theme draws everywhere else); the text stays white. With motion on it fades in while
-   closing onto the element. The focused rule sets the whole outline again, not just its color:
-   Steam's own "div:focus { outline: none }" outranks the resting rule. */
-.vz-desc-box {
-  outline: 1.5px solid transparent;
-  outline-offset: 4px;
-  transition: outline-color calc(260ms * var(--obs-motion, 0)) cubic-bezier(0.3, 0, 0.3, 1),
-    outline-offset 0s linear calc(260ms * var(--obs-motion, 0));
-}
-/* A description that doesn't fit can be chosen and opened in place. The box bleeds a little past
-   the text so the text itself stays aligned with the facts above. */
-.vz-desc-box {
-  margin: -6px -10px;
-  padding: 6px 10px;
-  border-radius: 12px;
-}
-/* Opened, the text may run under Steam's button hints: room below, so the page can scroll it clear. */
-.vz-root.vz-reading { margin-bottom: 44px; }
-/* The box already stands clear of the text, so its ring sits on the box's own edge. */
-.vz-desc-box.gpfocus {
-  outline: 1.5px solid var(--obs-ring, var(--vz-accent));
-  outline-offset: 0;
-  transition: outline-color calc(110ms * var(--obs-motion, 0)) ease-out,
-    outline-offset calc(200ms * var(--obs-motion, 0)) cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.vz-desc-box.gpfocus .vz-desc { color: var(--vz-text); }
-.vz-desc.vz-open {
-  display: block;
-  -webkit-line-clamp: unset;
-  overflow: visible;
-}
-.vz-desc {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.45;
-  color: var(--vz-muted);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
 /* The box: how long to beat, then the player count. */
 .vz-box { position: relative; height: 170px; width: 100%; }
 .vz-hltb { display: flex; flex-direction: column; gap: 6px; width: max-content; text-shadow: var(--hltb-text-shadow, none); }

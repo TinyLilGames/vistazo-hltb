@@ -165,14 +165,8 @@ const es = {
     accentAutoDesc: "Cada ficha toma el color principal de su portada. Con Y en un juego puedes elegir otro.",
     accentReset: "Quitar los colores elegidos",
     accentMore: "Más colores…",
-    accentCustom: "Color personalizado…",
     accentHues: ["Rojo", "Naranja", "Ámbar", "Amarillo", "Lima", "Verde", "Turquesa", "Cian", "Azul", "Índigo", "Violeta", "Rosa"],
     accentDeep: (name) => `${name} oscuro`,
-    accentHue: "Tono",
-    accentSat: "Intensidad",
-    accentBright: "Brillo",
-    accentSave: "Usar este color",
-    accentCancel: "Cancelar",
     progressNone: "Sin jugar todavía",
     boxItemsSection: "Qué mostrar en la caja",
     progressLabel: "Progreso",
@@ -341,14 +335,8 @@ const en = {
     accentAutoDesc: "Each game page takes the main color of its cover. Press Y on a game to pick another.",
     accentReset: "Clear chosen colors",
     accentMore: "More colors…",
-    accentCustom: "Custom color…",
     accentHues: ["Red", "Orange", "Amber", "Yellow", "Lime", "Green", "Teal", "Cyan", "Blue", "Indigo", "Violet", "Pink"],
     accentDeep: (name) => `Deep ${name.toLowerCase()}`,
-    accentHue: "Hue",
-    accentSat: "Intensity",
-    accentBright: "Brightness",
-    accentSave: "Use this color",
-    accentCancel: "Cancel",
     progressNone: "Not played yet",
     boxItemsSection: "What to show in the box",
     progressLabel: "Progress",
@@ -684,7 +672,6 @@ function fromHsv(h, s, v) {
     const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
     return [(r + m) * 255, (g + m) * 255, (b + m) * 255];
 }
-const hsvOf = (color) => rgbToHsv(...rgb(color).split(", ").map(Number));
 const hsvHex = (h, s, v) => hex(...fromHsv(h, s, v));
 const hex = (...c) => "#" + c.map((x) => Math.round(Math.min(255, Math.max(0, x))).toString(16).padStart(2, "0")).join("");
 // The wider palette of the Y menu: twelve hues around the wheel, each bright and then deep.
@@ -1660,11 +1647,10 @@ function PlayersBlock({ appid }) {
     const s = useSettings();
     const steam = isSteamId(appid);
     const count = usePlayerCount(appid, s.players && steam);
-    const accent = useAccent(appid);
     if (!s.players || !steam || count === null)
         return null; // no number from Steam: nothing to show
     const Icon = ICONS[s.playersIcon] ?? FaCircle;
-    const iconColor = s.playersCustomColors ? s.playersIconColor : (accent ?? "#4CAF50");
+    const iconColor = s.playersCustomColors ? s.playersIconColor : "#4CAF50";
     const iconSize = Math.floor(14 * s.playersSize);
     const loading = count === undefined;
     const color = s.playersCustomColors ? s.playersBadgeColor : loading ? "#686868" : badgeColor(count);
@@ -1719,13 +1705,17 @@ function pageCss() {
 ${page} ${c(backdrop)} {
   display: none !important;
 }
+/* "clip", not "hidden": hidden still lets Steam scroll the page by code when focus moves. */
+${page} {
+  overflow: clip !important;
+}
 
 /* Art bleeds behind the first screen: the sharp hero on top, fading to OLED black so the panel reads
    on plain black. Steam's blurred copy of the art is dropped (a full-screen filtered layer for nothing). */
 ${art} {
   position: absolute !important;
   inset: 0 0 auto 0;
-  height: 100vh !important;
+  height: var(--vz-page-h, 100vh) !important;
   overflow: hidden;
   z-index: 0;
 }
@@ -1995,49 +1985,6 @@ ${page} ${c(ps.CloudStatusRow)}${busyCloud ? `:not(:has(${busyCloud}))` : ""} {
   min-width: 0;
   padding-top: 6px;
 }
-/* Focus is a fine ring in the theme's tone, a little apart from the element (the same as the
-   Obsidiana theme draws everywhere else); the text stays white. With motion on it fades in while
-   closing onto the element. The focused rule sets the whole outline again, not just its color:
-   Steam's own "div:focus { outline: none }" outranks the resting rule. */
-.vz-desc-box {
-  outline: 1.5px solid transparent;
-  outline-offset: 4px;
-  transition: outline-color calc(260ms * var(--obs-motion, 0)) cubic-bezier(0.3, 0, 0.3, 1),
-    outline-offset 0s linear calc(260ms * var(--obs-motion, 0));
-}
-/* A description that doesn't fit can be chosen and opened in place. The box bleeds a little past
-   the text so the text itself stays aligned with the facts above. */
-.vz-desc-box {
-  margin: -6px -10px;
-  padding: 6px 10px;
-  border-radius: 12px;
-}
-/* Opened, the text may run under Steam's button hints: room below, so the page can scroll it clear. */
-.vz-root.vz-reading { margin-bottom: 44px; }
-/* The box already stands clear of the text, so its ring sits on the box's own edge. */
-.vz-desc-box.gpfocus {
-  outline: 1.5px solid var(--obs-ring, var(--vz-accent));
-  outline-offset: 0;
-  transition: outline-color calc(110ms * var(--obs-motion, 0)) ease-out,
-    outline-offset calc(200ms * var(--obs-motion, 0)) cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.vz-desc-box.gpfocus .vz-desc { color: var(--vz-text); }
-.vz-desc.vz-open {
-  display: block;
-  -webkit-line-clamp: unset;
-  overflow: visible;
-}
-.vz-desc {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.45;
-  color: var(--vz-muted);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
 /* The box: how long to beat, then the player count. */
 .vz-box { position: relative; height: 170px; width: 100%; }
 .vz-hltb { display: flex; flex-direction: column; gap: 6px; width: max-content; text-shadow: var(--hltb-text-shadow, none); }
@@ -2094,8 +2041,6 @@ function Ring({ share }) {
 const pageOf = (el) => el.closest(`.${ad.ScrollContainer}`);
 // The panel fills the first screen exactly, whatever rows Steam adds above (family library, cloud…):
 // the page is that one screen, with nothing below it to scroll to.
-// Returns whether the description doesn't fit (so it can be opened to read it whole).
-// `reserve`: room kept at the bottom of the screen for something under the columns.
 // The game page can carry a "From your Steam library" line, and with family sharing a "preferred copy" option. It takes a row of room the achievements need,
 // so it is hidden: found by its words (Steam's class for it is not known), and only a short element that holds
 // them is hidden, never a big container.
@@ -2112,11 +2057,13 @@ function hidePreferredCopy(page) {
         target.style.setProperty("display", "none", "important");
     }
 }
-function fitPanel(el, open, reserve = 0) {
+function fitPanel(el) {
     const page = pageOf(el);
     if (!page)
-        return open;
+        return;
     hidePreferredCopy(page);
+    page.style.setProperty("--vz-page-h", `${page.clientHeight}px`);
+    page.scrollTop = 0;
     const top = el.getBoundingClientRect().top -
         page.getBoundingClientRect().top +
         page.scrollTop;
@@ -2128,37 +2075,22 @@ function fitPanel(el, open, reserve = 0) {
     // The "up next" achievements that would run past the screen step aside (a row Steam adds above,
     // such as the family library notice, takes the room of one); the list goes when none fits.
     const list = el.querySelector(".vz-next");
-    if (list) {
-        list.style.removeProperty("display");
-        const items = Array.from(list.querySelectorAll(".vz-next-item"));
-        for (const item of items)
-            item.style.removeProperty("display");
-        const limit = el.getBoundingClientRect().top + height - reserve;
-        let shown = items.length;
-        for (const item of items) {
-            if (item.getBoundingClientRect().bottom > limit) {
-                item.style.display = "none";
-                shown--;
-            }
+    if (!list)
+        return;
+    list.style.removeProperty("display");
+    const items = Array.from(list.querySelectorAll(".vz-next-item"));
+    for (const item of items)
+        item.style.removeProperty("display");
+    const limit = el.getBoundingClientRect().top + height;
+    let shown = items.length;
+    for (const item of items) {
+        if (item.getBoundingClientRect().bottom > limit) {
+            item.style.display = "none";
+            shown--;
         }
-        if (items.length && !shown)
-            list.style.display = "none";
     }
-    // As many description lines as the screen has room for (1 to 6), never a half-cut line.
-    const desc = el.querySelector(".vz-desc");
-    if (!desc)
-        return false;
-    // Opened to be read whole: no limit, and it stays openable so it can be folded again.
-    if (open) {
-        desc.style.removeProperty("-webkit-line-clamp");
-        return true;
-    }
-    {
-        const line = parseFloat(getComputedStyle(desc).lineHeight) || 20;
-        const lines = Math.min(6, Math.max(1, Math.floor((height - reserve - desc.offsetTop - 12) / line)));
-        desc.style.setProperty("-webkit-line-clamp", String(lines));
-    }
-    return desc.scrollHeight - desc.clientHeight > 2;
+    if (items.length && !shown)
+        list.style.display = "none";
 }
 // The page and the panel's parent get marker attributes, so the page CSS needs no :has() lookups.
 // Attributes, not classes: Steam rewrites those elements' class lists as focus moves.
@@ -2173,20 +2105,13 @@ const Panel = SP_REACT.memo(function Panel({ appid }) {
     const facts = getFacts(appid);
     const root = SP_REACT.useRef(null);
     const accent = useAccent(appid);
-    // The description shows as many lines as fit. When some are left out it can be opened in place
-    // to read it whole, and folded again.
-    const [, setClipped] = SP_REACT.useState(false);
-    const [open] = SP_REACT.useState(false);
-    const openRef = SP_REACT.useRef(open);
-    openRef.current = open;
-    const fit = (el) => setClipped(fitPanel(el, openRef.current));
-    // Re-fit when what we show changes (achievements and ProtonDB arrive later) and when the page resizes.
+    // Re-fit when what we show changes (achievements arrive later) and when the page resizes.
     SP_REACT.useLayoutEffect(() => {
         if (!root.current)
             return;
         markPage(root.current, true);
-        fit(root.current);
-    }, [ach, achFailed, open]);
+        fitPanel(root.current);
+    }, [ach, achFailed]);
     // The play button sits outside the panel: the page carries the accent too, for it.
     SP_REACT.useEffect(() => {
         const page = root.current ? pageOf(root.current) : null;
@@ -2207,33 +2132,19 @@ const Panel = SP_REACT.memo(function Panel({ appid }) {
         const host = root.current?.closest("[data-vz-host]");
         return host ? followMouse(host) : undefined;
     }, []);
-    // Opened, the panel grows past the first screen: scroll just enough to show all of it above
-    // Steam's button hints, and go back to where the page was when it is folded again.
-    const scrolledFrom = SP_REACT.useRef(null);
-    SP_REACT.useEffect(() => {
-        const el = root.current;
-        const page = el && pageOf(el);
-        if (!el || !page)
-            return;
-        if (open) {
-            const over = el.getBoundingClientRect().bottom - (page.getBoundingClientRect().bottom - footerReserve);
-            if (over > 0) {
-                scrolledFrom.current = page.scrollTop;
-                page.scrollBy({ top: over, behavior: "smooth" });
-            }
-        }
-        else if (scrolledFrom.current !== null) {
-            page.scrollTo({ top: scrolledFrom.current, behavior: "smooth" });
-            scrolledFrom.current = null;
-        }
-    }, [open]);
     SP_REACT.useLayoutEffect(() => {
         const el = root.current;
         const page = el && pageOf(el);
         if (!el || !page)
             return; // the effect above has already marked the page
-        const ro = new ResizeObserver(() => fit(el));
+        const ro = new ResizeObserver(() => fitPanel(el));
         ro.observe(page);
+        // Safety net: if the page ever does scroll, it goes straight back.
+        const snap = () => {
+            if (page.scrollTop)
+                page.scrollTop = 0;
+        };
+        page.addEventListener("scroll", snap, { passive: true });
         const box = el.querySelector(".vz-box");
         if (box)
             ro.observe(box);
@@ -2241,6 +2152,7 @@ const Panel = SP_REACT.memo(function Panel({ appid }) {
             ro.observe(el.parentElement.firstElementChild);
         return () => {
             ro.disconnect();
+            page.removeEventListener("scroll", snap);
             markPage(el, false);
         };
     }, []);
@@ -2267,7 +2179,7 @@ const Panel = SP_REACT.memo(function Panel({ appid }) {
     const left = ach ? ach.total - ach.achieved : 0;
     // Two columns: the player's achievements on the left, the game on the right. A game without
     // achievements gives the whole width to the game.
-    return (SP_JSX.jsxs("div", { className: `vz-root${open ? " vz-reading" : ""}${accent ? " vz-tinted" : ""}`, ref: root, style: accentStyle(accent), children: [SP_JSX.jsx("style", { children: pageCss() }), SP_JSX.jsxs(DFL.Focusable, { className: `vz-cols${ach === null ? " vz-solo" : ""}`, "flow-children": "row", children: [ach ? (SP_JSX.jsxs(DFL.Focusable, { className: `vz-ach vz-${medal(ach.achieved, ach.total) ?? "none"}`, noFocusRing: true, onActivate: () => DFL.Navigation.Navigate(`/library/app/${appid}/achievements/my/individual`), onOKActionDescription: t.seeAllAchievements, children: [SP_JSX.jsxs("div", { className: "vz-ach-head", children: [SP_JSX.jsx(Ring, { share: share }), SP_JSX.jsxs("div", { className: "vz-ach-sum", children: [SP_JSX.jsxs("div", { className: "vz-ach-count", children: [SP_JSX.jsx("span", { className: "vz-ach-n", children: ach.achieved }), SP_JSX.jsxs("span", { className: "vz-ach-of", children: ["/", ach.total] })] }), SP_JSX.jsx("div", { className: "vz-ach-label", children: ach.achieved === ach.total ? t.platinum : t.achievements })] })] }), next.length === 0 && (SP_JSX.jsx("div", { className: "vz-ach-note", children: left > 0 ? t.hiddenLeft(left) : t.allEarned })), (ach.recent ?? ach.rarest) && (SP_JSX.jsx(AchList, { caption: ach.recent ? t.mostRecent : t.rarest, items: [(ach.recent ?? ach.rarest)] })), next.length > 0 && SP_JSX.jsx(AchList, { caption: t.upNext, items: next.slice(0, 1) })] })) : ach === null ? null : (SP_JSX.jsx("div", { className: "vz-ach vz-ach-quiet", children: achFailed ? t.achievementsUnavailable : t.loadingAchievements })), SP_JSX.jsxs("div", { className: "vz-about", children: [SP_JSX.jsx(GameBox, { appid: appid, name: facts.name }), ach === null && SP_JSX.jsx("div", { className: "vz-ach-quiet", children: t.noAchievements })] })] })] }));
+    return (SP_JSX.jsxs("div", { className: `vz-root${accent ? " vz-tinted" : ""}`, ref: root, style: accentStyle(accent), children: [SP_JSX.jsx("style", { children: pageCss() }), SP_JSX.jsxs(DFL.Focusable, { className: `vz-cols${ach === null ? " vz-solo" : ""}`, "flow-children": "row", children: [ach ? (SP_JSX.jsxs(DFL.Focusable, { className: `vz-ach vz-${medal(ach.achieved, ach.total) ?? "none"}`, noFocusRing: true, onActivate: () => DFL.Navigation.Navigate(`/library/app/${appid}/achievements/my/individual`), onOKActionDescription: t.seeAllAchievements, children: [SP_JSX.jsxs("div", { className: "vz-ach-head", children: [SP_JSX.jsx(Ring, { share: share }), SP_JSX.jsxs("div", { className: "vz-ach-sum", children: [SP_JSX.jsxs("div", { className: "vz-ach-count", children: [SP_JSX.jsx("span", { className: "vz-ach-n", children: ach.achieved }), SP_JSX.jsxs("span", { className: "vz-ach-of", children: ["/", ach.total] })] }), SP_JSX.jsx("div", { className: "vz-ach-label", children: ach.achieved === ach.total ? t.platinum : t.achievements })] })] }), next.length === 0 && (SP_JSX.jsx("div", { className: "vz-ach-note", children: left > 0 ? t.hiddenLeft(left) : t.allEarned })), (ach.recent ?? ach.rarest) && (SP_JSX.jsx(AchList, { caption: ach.recent ? t.mostRecent : t.rarest, items: [(ach.recent ?? ach.rarest)] })), next.length > 0 && SP_JSX.jsx(AchList, { caption: t.upNext, items: next.slice(0, 1) })] })) : ach === null ? null : (SP_JSX.jsx("div", { className: "vz-ach vz-ach-quiet", children: achFailed ? t.achievementsUnavailable : t.loadingAchievements })), SP_JSX.jsxs("div", { className: "vz-about", children: [SP_JSX.jsx(GameBox, { appid: appid, name: facts.name }), ach === null && SP_JSX.jsx("div", { className: "vz-ach-quiet", children: t.noAchievements })] })] })] }));
 });
 // A captioned list of achievements: the badge (in color when earned), the name and the share of players.
 function AchList({ caption, items }) {
@@ -2370,21 +2282,6 @@ function watchHeader() {
             applyTo(doc, "");
         installed.clear();
     };
-}
-
-// A colour of the player's own for one game: hue, saturation and brightness on three sliders, a swatch
-// that shows the result as it moves. The sliders stop short of colours too dull or dark to show on the page.
-function Picker({ start, onSave, onClose }) {
-    const [h0, s0, v0] = hsvOf(start);
-    const [h, setH] = SP_REACT.useState(Math.round(h0));
-    const [s, setS] = SP_REACT.useState(Math.round(Math.min(1, Math.max(0.25, s0)) * 100));
-    const [v, setV] = SP_REACT.useState(Math.round(Math.min(1, Math.max(0.5, v0)) * 100));
-    const color = hsvHex(h, s / 100, v / 100);
-    const slider = (label, value, min, max, set) => (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.SliderField, { label: label, value: value, min: min, max: max, step: 1, showValue: false, onChange: set }) }));
-    return (SP_JSX.jsx(DFL.ModalRoot, { onCancel: onClose, closeModal: onClose, children: SP_JSX.jsxs(DFL.PanelSection, { title: t.accentCustom, children: [SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.Field, { label: color.toUpperCase(), bottomSeparator: "none", children: SP_JSX.jsx("div", { style: { width: 120, height: 28, borderRadius: 8, background: color } }) }) }), slider(t.accentHue, h, 0, 359, setH), slider(t.accentSat, s, 25, 100, setS), slider(t.accentBright, v, 50, 100, setV), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ButtonItem, { layout: "below", onClick: () => (onSave(color), onClose()), children: t.accentSave }) }), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ButtonItem, { layout: "below", onClick: onClose, children: t.accentCancel }) })] }) }));
-}
-function pickCustomColor(appid, current, target) {
-    const modal = DFL.showModal(SP_JSX.jsx(Picker, { start: current ?? ACCENTS[2], onSave: (c) => setAccent(appid, c), onClose: () => modal.Close() }), target);
 }
 
 const isRomm = (c) => /^RomM:/.test(String(c?.displayName ?? ""));
@@ -3274,13 +3171,12 @@ function openGameMenu(game, running, e) {
         const all = [fav, ...cols.filter((c) => c.id !== "favorite")].filter(Boolean);
         tryDo(() => DFL.showContextMenu(SP_JSX.jsx(DFL.Menu, { label: t.addTo, children: all.map((c) => (SP_JSX.jsx(DFL.MenuItem, { onSelected: () => toggleIn(c, appid), children: (inCollection(c, appid) ? "✓ " : "") + (c.id === "favorite" ? t.favorites : c.displayName) }, c.id))) }), target));
     };
-    // The colour of this game's page: from its cover, one of a few, one of a wider palette, or the player's own.
+    // The colour of this game's page: from its cover, one of a few, or one of a wider palette.
     const accentMenu = () => {
         const now = pickedAccent(appid)?.toLowerCase() ?? null;
         const swatch = (c, name) => (SP_JSX.jsxs(DFL.MenuItem, { onSelected: () => setAccent(appid, c), children: [SP_JSX.jsx("span", { style: { color: c }, children: "\u25CF" }), " ", (now === c.toLowerCase() ? "✓ " : "") + name] }, c));
-        const known = [...ACCENTS, ...MORE_ACCENTS].some((c) => c.toLowerCase() === now);
         const more = () => tryDo(() => DFL.showContextMenu(SP_JSX.jsx(DFL.Menu, { label: t.accentMore, children: MORE_ACCENTS.map((c, i) => swatch(c, i < 12 ? t.accentHues[i] : t.accentDeep(t.accentHues[i - 12]))) }), target));
-        tryDo(() => DFL.showContextMenu(SP_JSX.jsxs(DFL.Menu, { label: t.accentLabel, children: [SP_JSX.jsx(DFL.MenuItem, { onSelected: () => setAccent(appid, null), children: (now ? "" : "✓ ") + t.accentAuto }), ACCENTS.map((c, i) => swatch(c, t.accentNames[i])), SP_JSX.jsx(DFL.MenuItem, { onSelected: more, children: t.accentMore }), SP_JSX.jsx(DFL.MenuItem, { onSelected: () => pickCustomColor(appid, pickedAccent(appid), target), children: (now && !known ? "✓ " : "") + t.accentCustom })] }), target));
+        tryDo(() => DFL.showContextMenu(SP_JSX.jsxs(DFL.Menu, { label: t.accentLabel, children: [SP_JSX.jsx(DFL.MenuItem, { onSelected: () => setAccent(appid, null), children: (now ? "" : "✓ ") + t.accentAuto }), ACCENTS.map((c, i) => swatch(c, t.accentNames[i])), SP_JSX.jsx(DFL.MenuItem, { onSelected: more, children: t.accentMore })] }), target));
     };
     tryDo(() => DFL.showContextMenu(SP_JSX.jsxs(DFL.Menu, { label: game.name, children: [SP_JSX.jsx(DFL.MenuItem, { onSelected: () => (running ? openPage(appid) : launch(game)), children: running ? t.backToGame : t.play }), SP_JSX.jsx(DFL.MenuItem, { onSelected: addTo, children: t.addTo }), SP_JSX.jsx(DFL.MenuItem, { onSelected: accentMenu, children: t.accentLabel }), hasSteamGridDb() && (SP_JSX.jsx(DFL.MenuItem, { onSelected: () => tryDo(() => DFL.Navigation.Navigate(`/steamgriddb/${appid}`)), children: t.changeArtwork })), game.steam && (SP_JSX.jsx(DFL.MenuItem, { onSelected: () => tryDo(() => SteamClient.Installs.OpenUninstallWizard([appid], false)), children: t.uninstall })), SP_JSX.jsx(DFL.MenuItem, { onSelected: () => tryDo(() => SteamClient.Apps.OpenAppSettingsDialog(appid, "general")), children: t.properties })] }), target));
 }

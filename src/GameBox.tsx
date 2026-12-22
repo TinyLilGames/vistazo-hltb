@@ -3,7 +3,6 @@ import { CSSProperties, useEffect, useRef, useState } from "react";
 import { FaCircle, FaGamepad, FaGlobe, FaPowerOff, FaSignal, FaUsers, FaWifi } from "react-icons/fa";
 import { t } from "./i18n";
 import { useHltb } from "./hltb";
-import { useAccent } from "./accent";
 import { badgeColor, chartsUrl, formatCount, usePlayerCount } from "./players";
 import { useSettings } from "./settings";
 
@@ -163,10 +162,9 @@ function PlayersBlock({ appid }: { appid: number }) {
   const s = useSettings();
   const steam = isSteamId(appid);
   const count = usePlayerCount(appid, s.players && steam);
-  const accent = useAccent(appid);
   if (!s.players || !steam || count === null) return null; // no number from Steam: nothing to show
   const Icon = ICONS[s.playersIcon] ?? FaCircle;
-  const iconColor = s.playersCustomColors ? s.playersIconColor : (accent ?? "#4CAF50");
+  const iconColor = s.playersCustomColors ? s.playersIconColor : "#4CAF50";
   const iconSize = Math.floor(14 * s.playersSize);
   const loading = count === undefined;
   const color = s.playersCustomColors ? s.playersBadgeColor : loading ? "#686868" : badgeColor(count);

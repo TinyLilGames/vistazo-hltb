@@ -81,7 +81,7 @@ function lift(r: number, g: number, b: number): [number, number, number] {
 }
 
 // Colour as hue (0-360), saturation and value (0-1), and back.
-export function rgbToHsv(r: number, g: number, b: number): [number, number, number] {
+function rgbToHsv(r: number, g: number, b: number): [number, number, number] {
   const max = Math.max(r, g, b);
   const d = max - Math.min(r, g, b);
   let h = 0;
@@ -89,7 +89,7 @@ export function rgbToHsv(r: number, g: number, b: number): [number, number, numb
   return [(h * 60 + 360) % 360, max ? d / max : 0, max / 255];
 }
 
-export function fromHsv(h: number, s: number, v: number): [number, number, number] {
+function fromHsv(h: number, s: number, v: number): [number, number, number] {
   const c = v * s;
   const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
   const m = v - c;
@@ -97,13 +97,12 @@ export function fromHsv(h: number, s: number, v: number): [number, number, numbe
   return [(r + m) * 255, (g + m) * 255, (b + m) * 255];
 }
 
-export const hsvOf = (color: string) => rgbToHsv(...(rgb(color).split(", ").map(Number) as [number, number, number]));
-export const hsvHex = (h: number, s: number, v: number) => hex(...fromHsv(h, s, v));
+const hsvHex = (h: number, s: number, v: number) => hex(...fromHsv(h, s, v));
 
 const hex = (...c: number[]) => "#" + c.map((x) => Math.round(Math.min(255, Math.max(0, x))).toString(16).padStart(2, "0")).join("");
 
 // The wider palette of the Y menu: twelve hues around the wheel, each bright and then deep.
-export const HUES = [0, 28, 42, 55, 85, 140, 170, 190, 212, 245, 275, 330];
+const HUES = [0, 28, 42, 55, 85, 140, 170, 190, 212, 245, 275, 330];
 export const MORE_ACCENTS: string[] = [
   ...HUES.map((h) => hsvHex(h, 0.7, 0.95)),
   ...HUES.map((h) => hsvHex(h, 0.85, 0.7)),
