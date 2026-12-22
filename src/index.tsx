@@ -8,7 +8,6 @@ import {
 import { createElement } from "react";
 import { Panel } from "./Panel";
 import { watchHeader } from "./header";
-import { watchBlur } from "./blur";
 import { Home } from "./home/Home";
 import { SettingsPanel } from "./SettingsPanel";
 import { setupTheme } from "./theme";
@@ -310,7 +309,6 @@ export default definePlugin(() => {
   const stopWatching = watchGames();
   const stopUpdates = watchUpdates();
   const stopHeader = watchHeader();
-  const stopBlur = watchBlur();
   const content = <SettingsPanel />;
   return {
     name: "Vistazo +HLTB",
@@ -324,7 +322,6 @@ export default definePlugin(() => {
       stopWatching();
       stopUpdates();
       stopHeader();
-      stopBlur();
       routerHook.removePatch(ROUTE, patch);
       routerHook.removePatch(HOME, homePatch);
       handOverPage(content);
