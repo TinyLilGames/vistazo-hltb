@@ -21,10 +21,10 @@ built for a handheld running Armada OS but usable anywhere Decky runs.
 
 **Home screen**
 - **Larger capsules**: normal, large (default) or extra large.
-- **Background blur**: Better Blur built in (strength and darkness in settings).
+- **Background blur**: Better Blur built in, also behind the quick access and Steam menus (strength and darkness in settings).
 - **Hub button**: press X on a Steam game page to open its Community Hub.
 - **News bar**: the latest 3 developer posts along the bottom of the game page; A opens one.
-- **Library and Store tabs** (on by default, each with its own switch): Library starts on a capsule that opens the Steam library, then 8 games to play next (installed ones first, then games you started and games you never opened). Store starts on a capsule that opens the Steam store, then all your wishlist games that are on sale, with the discount on the capsule; A opens the game's store page. Needs a public wishlist.
+- **Library and Store tabs** (on by default, each with its own switch): Library starts on a capsule that opens the Steam library, then 8 games to play next, picked from your whole library (installed or not, released in the last 5 years): games you never opened or barely played, and ones you played recently. Store starts on a capsule that opens the Steam store, then all your wishlist games that are on sale, with the discount on the capsule; A opens the game's store page. Needs a public wishlist.
 - **Start (or Y) on a capsule** opens a short menu: Play, Add to…, Page color…, Change artwork… (only with the SteamGridDB plugin), Properties.
 - The add-ons section and the retro / add-on shelves are removed.
 

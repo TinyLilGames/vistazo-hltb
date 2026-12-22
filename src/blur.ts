@@ -28,13 +28,59 @@ html .ModalOverlayContent.ModalOverlayBackground,
 html .ModalOverlayBackground {
   backdrop-filter: blur(${px}) !important;
   background: ${shade} !important;
+}
+/* The quick access menu and Steam's menu: Obsidiana paints them solid black, which leaves nothing to
+   blur, so with the blur on they take the same glass as the dialogs. */
+html [class*="quickaccessmenu_QuickAccessMenu_"],
+html [class*="mainmenu_Menu_"],
+html .cTzdmBsj0u8-,
+html ._xfZ18oWU_Menu {
+  background: ${shade} !important;
+  backdrop-filter: blur(${px}) !important;
+}
+html [class*="quickaccessmenu_Title_"],
+html ._xfZ18oWU_NavigationColumn,
+html ._xfZ18oWU_NavigationBox,
+html ._xfZ18oWU_AppColumn,
+html ._xfZ18oWU_ScrollMask {
+  background: transparent !important;
+  box-shadow: none !important;
 }`;
 }
 
-const mainDoc = (): Document | undefined => {
-  const doc = safe(() => SteamUIStore.WindowStore.GamepadUIMainWindowInstance?.BrowserWindow?.document, undefined);
-  return doc?.head ? doc : undefined;
-};
+declare const FocusNavController: any;
+
+// Steam's windows that draw its menus: the main one and every other with a navigation tree (the quick
+// access menu in game, for one).
+function documents(): Document[] {
+  const docs = new Set<Document>();
+  const main = safe(() => SteamUIStore.WindowStore.GamepadUIMainWindowInstance?.BrowserWindow?.document, undefined);
+  if (main?.head) docs.add(main);
+  const trees = safe(() => FocusNavController.m_ActiveContext?.m_rgGamepadNavigationTrees, []);
+  for (const tree of trees ?? []) {
+    const doc = tree.m_Root?.m_element?.ownerDocument;
+    if (doc?.head) docs.add(doc);
+  }
+  return [...docs];
+}
+
+// What the blur finds in each window right now, for the settings' check button: with a menu open,
+// the counts say whether Steam's backgrounds are there and whether the rules reached them.
+export function blurReport(): string {
+  const docs = documents();
+  if (!docs.length) return "No Steam window found";
+  const lines = docs.map((doc) => {
+    const view = doc.defaultView;
+    const glass = doc.querySelectorAll('[class*="backgroundglass_"]').length;
+    const overlay = doc.querySelectorAll(".ModalOverlayBackground").length;
+    const first = doc.querySelector('[class*="backgroundglass_Blur_"], .ModalOverlayBackground');
+    const filter = first && view ? view.getComputedStyle(first).backdropFilter : "-";
+    const mine = doc.getElementById(STYLE) ? "rules in" : "no rules";
+    return `${(doc.title || "window").slice(0, 18)}: ${mine}, glass ${glass}, dialog ${overlay}, filter ${filter}`;
+  });
+  const ok = safe(() => CSS.supports("backdrop-filter", "blur(4px)"), false);
+  return `${lines.join(" | ")} | blur supported: ${ok ? "yes" : "no"}`;
+}
 
 function applyTo(doc: Document, wanted: string) {
   let style = doc.getElementById(STYLE);
@@ -50,15 +96,17 @@ function applyTo(doc: Document, wanted: string) {
   if (style.textContent !== wanted) style.textContent = wanted;
 }
 
-// Keeps the rules in Steam's main window (it may not be there yet at start, and is made again after
+// Keeps the rules in Steam's windows (they may not be there yet at start, and are made again after
 // leaving desktop mode); returns what takes them away when Vistazo unloads.
 export function watchBlur(): () => void {
-  let applied: Document | undefined;
+  const applied = new Set<Document>();
   const apply = () => {
-    const doc = mainDoc();
-    if (applied && applied !== doc && applied.defaultView && !applied.defaultView.closed) applyTo(applied, "");
-    applied = doc;
-    if (doc) applyTo(doc, css());
+    const wanted = css();
+    for (const doc of applied) {
+      if (!doc.defaultView || doc.defaultView.closed) applied.delete(doc);
+    }
+    for (const doc of documents()) applied.add(doc);
+    for (const doc of applied) applyTo(doc, wanted);
   };
   apply();
   const stop = onSettings(apply);
@@ -66,7 +114,7 @@ export function watchBlur(): () => void {
   return () => {
     stop();
     window.clearInterval(again);
-    if (applied) applyTo(applied, "");
-    applied = undefined;
+    for (const doc of applied) applyTo(doc, "");
+    applied.clear();
   };
 }

@@ -1,6 +1,7 @@
 import { t } from "./i18n";
 import { ButtonItem, DropdownItem, Field, Focusable, PanelSection, PanelSectionRow, SliderField, ToggleField } from "@decky/ui";
 import { useState } from "react";
+import { blurReport } from "./blur";
 import { clearAccents } from "./accent";
 import { AVATARS, CAPSULES, Settings, setSetting, useSettings } from "./settings";
 import { availableShelves } from "./home/data";
@@ -84,6 +85,7 @@ export function SettingsPanel() {
     </>
   );
   const themeNow = useTheme();
+  const [blurInfo, setBlurInfo] = useState("");
   const look = (
     <>
       <PanelSection title={t.blurSection}>
@@ -114,6 +116,11 @@ export function SettingsPanel() {
                 resetValue={5}
                 onChange={(v: number) => setSetting("blurOpacity", v)}
               />
+            </PanelSectionRow>
+            <PanelSectionRow>
+              <ButtonItem layout="below" description={blurInfo || t.blurCheckDesc} onClick={() => setBlurInfo(blurReport())}>
+                {t.blurCheck}
+              </ButtonItem>
             </PanelSectionRow>
           </>
         )}
