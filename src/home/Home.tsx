@@ -793,8 +793,7 @@ export function Home() {
   const achievements = useAchievements(focused);
   const gameAccent = useAccent(focused?.appid ?? 0);
   useAchievementFill(games);
-  // Each fact keeps its meaning's color: mint while the game is running; achievements take the
-  // color of the medal they have reached, and all of them become a platinum emblem.
+  // Mint while the game is running; achievements are white, and all of them become a platinum emblem.
   const won = achievements ? medal(achievements.achieved, achievements.total) : null;
   type Fact = { text: string; tone?: "playing" | Medal };
   const meta: Fact[] = focused
@@ -845,7 +844,7 @@ export function Home() {
       className="vh-root"
       flow-children="column"
       onButtonDown={onButtonDown}
-      style={{ ["--vh-cover-h" as any]: `${CAPSULE_H[capsule]}px`, ["--vh-accent" as any]: gameAccent ?? (link ? ACCENTS[0] : "transparent") }}
+      style={{ ["--vh-cover-h" as any]: `${CAPSULE_H[capsule]}px`, ["--vh-accent" as any]: gameAccent ?? (link ? ACCENTS[0] : "transparent"), ["--vh-bar" as any]: gameAccent ?? "#fff" }}
     >
       <style>{homeCss}</style>
       <Friends />
@@ -889,7 +888,7 @@ export function Home() {
               </div>
             )}
             {!!achievements?.total && (
-              <div className={`vh-progress${won ? ` vh-${won}` : ""}`}>
+              <div className="vh-progress">
                 <i style={{ transform: `scaleX(${achievements.achieved / achievements.total})` }} />
               </div>
             )}

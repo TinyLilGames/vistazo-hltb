@@ -3260,13 +3260,13 @@ html[data-vh-home] ${topBar}::before { background: transparent !important; backd
   background: currentColor;
   vertical-align: 2px;
 }
-/* Achievements by medal: bronze up to a third, silver up to two thirds, gold beyond, platinum when
-   all are earned (with its gem). Fixed colors, the same in every theme hue. */
-.vh-meta span.vh-bronze { color: #e39463; }
-.vh-meta span.vh-silver { color: #b9c7d8; }
-.vh-meta span.vh-gold { color: var(--obs-reward, #f5cf5a); }
-/* A solid dot in the medal's color, like the playing dot: silver next to white text still reads
-   as a medal. */
+/* Achievements are always white, whatever the game: the number, the word and the dot beside them
+   (platinum, when all are earned, adds its gem). Only the bar below takes the accent. */
+.vh-meta span.vh-bronze,
+.vh-meta span.vh-silver,
+.vh-meta span.vh-gold,
+.vh-meta span.vh-platinum { color: #fff; }
+/* A solid dot before them, like the playing dot. */
 .vh-meta span.vh-bronze::before,
 .vh-meta span.vh-silver::before,
 .vh-meta span.vh-gold::before {
@@ -3279,15 +3279,15 @@ html[data-vh-home] ${topBar}::before { background: transparent !important; backd
   background: currentColor;
   vertical-align: 2px;
 }
-.vh-meta span.vh-platinum { color: #c4ecff; font-weight: 600; }
-/* How far the achievements have got, at a glance: a thin line in the medal's color. */
+.vh-meta span.vh-platinum { font-weight: 600; }
+/* How far the achievements have got, at a glance: a thin line in the game's accent (white without one). */
 .vh-progress {
   width: 176px;
   height: 3px;
   margin-top: 11px;
   border-radius: 2px;
   background: rgba(255, 255, 255, 0.16);
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--vh-bar, #fff);
   overflow: hidden;
 }
 .vh-progress i {
@@ -3297,10 +3297,6 @@ html[data-vh-home] ${topBar}::before { background: transparent !important; backd
   background: currentColor;
   transform-origin: left;
 }
-.vh-progress.vh-bronze { color: #e39463; }
-.vh-progress.vh-silver { color: #b9c7d8; }
-.vh-progress.vh-gold { color: var(--obs-reward, #f5cf5a); }
-.vh-progress.vh-platinum { color: #c4ecff; }
 .vz-gem {
   width: 16px;
   height: 16px;
@@ -4105,8 +4101,7 @@ function Home() {
     const achievements = useAchievements(focused);
     const gameAccent = useAccent(focused?.appid ?? 0);
     useAchievementFill(games);
-    // Each fact keeps its meaning's color: mint while the game is running; achievements take the
-    // color of the medal they have reached, and all of them become a platinum emblem.
+    // Mint while the game is running; achievements are white, and all of them become a platinum emblem.
     const won = achievements ? medal(achievements.achieved, achievements.total) : null;
     const meta = focused
         ? [
@@ -4131,7 +4126,7 @@ function Home() {
             setFocusedId(null);
             centerInRow(e);
         }, onActivate: shelf === "store" ? openStore : openLibrary, onOKActionDescription: shelf === "store" ? t.openStore : t.openLibrary, children: link ? (SP_JSX.jsx("img", { className: "vh-art", src: LINK_ART[shelf].capsule, alt: "" })) : (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(LibraryIcon, {}), SP_JSX.jsx("span", { children: t.wholeLibrary })] })) }));
-    return (SP_JSX.jsxs(DFL.Focusable, { className: "vh-root", "flow-children": "column", onButtonDown: onButtonDown, style: { ["--vh-cover-h"]: `${CAPSULE_H[capsule]}px`, ["--vh-accent"]: gameAccent ?? (link ? ACCENTS[0] : "transparent") }, children: [SP_JSX.jsx("style", { children: homeCss }), SP_JSX.jsx(Friends, {}), SP_JSX.jsxs("div", { className: "vh-stage", "aria-hidden": "true", children: [link ? (SP_JSX.jsx(Img, { className: "vh-hero", srcs: [LINK_ART[shelf].background] }, shelf)) : (SP_JSX.jsx(Hero, { game: focused })), SP_JSX.jsx("div", { className: "vh-fade" })] }), SP_JSX.jsxs("div", { className: "vh-title", ref: titleRef, children: [linkShelf && !focused && (SP_JSX.jsxs("div", { className: "vh-enter", children: [SP_JSX.jsx("div", { className: "vh-name", children: dealFocused?.name ?? linkShelf.label }), dealFocused && (SP_JSX.jsxs("div", { className: "vh-meta", children: [SP_JSX.jsxs("span", { className: "vh-playing", children: ["-", dealFocused.percent, "%"] }), SP_JSX.jsx("span", { children: dealFocused.price })] }))] }, dealFocused?.appid ?? shelf)), focused && (SP_JSX.jsxs("div", { className: "vh-enter", children: [SP_JSX.jsx(Img, { className: "vh-logo", srcs: logoUrls(focused), fallback: SP_JSX.jsx("div", { className: "vh-name", children: focused.name }) }), meta.length > 0 && (SP_JSX.jsx("div", { className: "vh-meta", children: meta.map((m, i) => (SP_JSX.jsxs("span", { className: m.tone ? `vh-${m.tone}` : undefined, children: [m.tone === "platinum" && SP_JSX.jsx(PlatinumIcon, {}), m.text] }, i))) })), !!achievements?.total && (SP_JSX.jsx("div", { className: `vh-progress${won ? ` vh-${won}` : ""}`, children: SP_JSX.jsx("i", { style: { transform: `scaleX(${achievements.achieved / achievements.total})` } }) }))] }, focused.appid))] }), SP_JSX.jsxs("div", { className: "vh-shelves", children: [SP_JSX.jsx("span", { className: "vh-glyph", onClick: () => cycle(-1), children: keyboard ? t.keyPrevShelf : "L1" }), shelves.map((s, i) => (SP_JSX.jsx("span", { className: `vh-shelf${s.id === shelf ? " vh-on" : ""}`, onClick: () => {
+    return (SP_JSX.jsxs(DFL.Focusable, { className: "vh-root", "flow-children": "column", onButtonDown: onButtonDown, style: { ["--vh-cover-h"]: `${CAPSULE_H[capsule]}px`, ["--vh-accent"]: gameAccent ?? (link ? ACCENTS[0] : "transparent"), ["--vh-bar"]: gameAccent ?? "#fff" }, children: [SP_JSX.jsx("style", { children: homeCss }), SP_JSX.jsx(Friends, {}), SP_JSX.jsxs("div", { className: "vh-stage", "aria-hidden": "true", children: [link ? (SP_JSX.jsx(Img, { className: "vh-hero", srcs: [LINK_ART[shelf].background] }, shelf)) : (SP_JSX.jsx(Hero, { game: focused })), SP_JSX.jsx("div", { className: "vh-fade" })] }), SP_JSX.jsxs("div", { className: "vh-title", ref: titleRef, children: [linkShelf && !focused && (SP_JSX.jsxs("div", { className: "vh-enter", children: [SP_JSX.jsx("div", { className: "vh-name", children: dealFocused?.name ?? linkShelf.label }), dealFocused && (SP_JSX.jsxs("div", { className: "vh-meta", children: [SP_JSX.jsxs("span", { className: "vh-playing", children: ["-", dealFocused.percent, "%"] }), SP_JSX.jsx("span", { children: dealFocused.price })] }))] }, dealFocused?.appid ?? shelf)), focused && (SP_JSX.jsxs("div", { className: "vh-enter", children: [SP_JSX.jsx(Img, { className: "vh-logo", srcs: logoUrls(focused), fallback: SP_JSX.jsx("div", { className: "vh-name", children: focused.name }) }), meta.length > 0 && (SP_JSX.jsx("div", { className: "vh-meta", children: meta.map((m, i) => (SP_JSX.jsxs("span", { className: m.tone ? `vh-${m.tone}` : undefined, children: [m.tone === "platinum" && SP_JSX.jsx(PlatinumIcon, {}), m.text] }, i))) })), !!achievements?.total && (SP_JSX.jsx("div", { className: "vh-progress", children: SP_JSX.jsx("i", { style: { transform: `scaleX(${achievements.achieved / achievements.total})` } }) }))] }, focused.appid))] }), SP_JSX.jsxs("div", { className: "vh-shelves", children: [SP_JSX.jsx("span", { className: "vh-glyph", onClick: () => cycle(-1), children: keyboard ? t.keyPrevShelf : "L1" }), shelves.map((s, i) => (SP_JSX.jsx("span", { className: `vh-shelf${s.id === shelf ? " vh-on" : ""}`, onClick: () => {
                             const at = shelves.findIndex((x) => x.id === shelf);
                             if (i === at)
                                 return;

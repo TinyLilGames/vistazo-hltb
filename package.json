@@ -1,6 +1,6 @@
 {
   "name": "vistazo-hltb",
-  "version": "0.39.2",
+  "version": "0.39.3",
   "description": "Calm OLED home screen and one-glance game pages for the Steam Deck, with quiet menu sounds.",
   "type": "module",
   "private": true,

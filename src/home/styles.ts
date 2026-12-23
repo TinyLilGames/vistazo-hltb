@@ -127,13 +127,13 @@ html[data-vh-home] ${topBar}::before { background: transparent !important; backd
   background: currentColor;
   vertical-align: 2px;
 }
-/* Achievements by medal: bronze up to a third, silver up to two thirds, gold beyond, platinum when
-   all are earned (with its gem). Fixed colors, the same in every theme hue. */
-.vh-meta span.vh-bronze { color: #e39463; }
-.vh-meta span.vh-silver { color: #b9c7d8; }
-.vh-meta span.vh-gold { color: var(--obs-reward, #f5cf5a); }
-/* A solid dot in the medal's color, like the playing dot: silver next to white text still reads
-   as a medal. */
+/* Achievements are always white, whatever the game: the number, the word and the dot beside them
+   (platinum, when all are earned, adds its gem). Only the bar below takes the accent. */
+.vh-meta span.vh-bronze,
+.vh-meta span.vh-silver,
+.vh-meta span.vh-gold,
+.vh-meta span.vh-platinum { color: #fff; }
+/* A solid dot before them, like the playing dot. */
 .vh-meta span.vh-bronze::before,
 .vh-meta span.vh-silver::before,
 .vh-meta span.vh-gold::before {
@@ -146,15 +146,15 @@ html[data-vh-home] ${topBar}::before { background: transparent !important; backd
   background: currentColor;
   vertical-align: 2px;
 }
-.vh-meta span.vh-platinum { color: #c4ecff; font-weight: 600; }
-/* How far the achievements have got, at a glance: a thin line in the medal's color. */
+.vh-meta span.vh-platinum { font-weight: 600; }
+/* How far the achievements have got, at a glance: a thin line in the game's accent (white without one). */
 .vh-progress {
   width: 176px;
   height: 3px;
   margin-top: 11px;
   border-radius: 2px;
   background: rgba(255, 255, 255, 0.16);
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--vh-bar, #fff);
   overflow: hidden;
 }
 .vh-progress i {
@@ -164,10 +164,6 @@ html[data-vh-home] ${topBar}::before { background: transparent !important; backd
   background: currentColor;
   transform-origin: left;
 }
-.vh-progress.vh-bronze { color: #e39463; }
-.vh-progress.vh-silver { color: #b9c7d8; }
-.vh-progress.vh-gold { color: var(--obs-reward, #f5cf5a); }
-.vh-progress.vh-platinum { color: #c4ecff; }
 .vz-gem {
   width: 16px;
   height: 16px;
