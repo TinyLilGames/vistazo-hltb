@@ -156,6 +156,16 @@ const es = {
     aOpensPageLabel: "Intercambiar A y X",
     aOpensPageDesc: "A abre la ficha y X juega.",
     hub: "Hub",
+    gfnSection: "GeForce NOW",
+    gfnLabel: "Complemento GeForce NOW",
+    gfnDesc: "Un botón de GeForce NOW junto a Jugar y los juegos que elijas como entradas en Steam con su estantería. Necesita el complemento «Vistazo GeForce NOW», un plugin de Decky aparte.",
+    gfnInstall: "Instalar el complemento",
+    gfnUpdate: "Buscar actualización",
+    gfnNotInstalled: "No está instalado.",
+    gfnInstalled: (v) => `Instalado: versión ${v}.`,
+    gfnAsked: "Decky te pedirá confirmar.",
+    gfnUpToDate: "Está al día.",
+    gfnFailed: "No se pudo consultar GitHub.",
     hubLabel: "Botón del Hub",
     hubDesc: "En la página de un juego de Steam, un botón junto al del mando abre su Hub de la comunidad (actividad, guías, capturas, debates). X hace lo mismo desde el panel.",
     shelvesSection: "Estanterías",
@@ -163,6 +173,7 @@ const es = {
     collectionDesc: "Colección de Steam.",
     libraryShelf: "Biblioteca",
     storeShelf: "Tienda",
+    addonShelfDesc: "De un complemento.",
     libraryDesc: "Abre la biblioteca de Steam, con 8 juegos para jugar a continuación.",
     storeDesc: "Abre la tienda de Steam, con los juegos de tu lista de deseos en oferta.",
     openStore: "Abrir la tienda",
@@ -343,6 +354,16 @@ const en = {
     aOpensPageLabel: "Swap A and X",
     aOpensPageDesc: "A opens the page and X plays.",
     hub: "Hub",
+    gfnSection: "GeForce NOW",
+    gfnLabel: "GeForce NOW add-on",
+    gfnDesc: "A GeForce NOW button beside Play, and the games you choose as entries in Steam with their own shelf. Needs the separate \"Vistazo GeForce NOW\" Decky plugin.",
+    gfnInstall: "Install the add-on",
+    gfnUpdate: "Check for update",
+    gfnNotInstalled: "Not installed.",
+    gfnInstalled: (v) => `Installed: version ${v}.`,
+    gfnAsked: "Decky will ask you to confirm.",
+    gfnUpToDate: "Up to date.",
+    gfnFailed: "Couldn't reach GitHub.",
     hubLabel: "Hub button",
     hubDesc: "On a Steam game page, a button beside the controller button opens its Community Hub (activity, guides, screenshots, discussions). X does the same from the panel.",
     shelvesSection: "Shelves",
@@ -350,6 +371,7 @@ const en = {
     collectionDesc: "Steam collection.",
     libraryShelf: "Library",
     storeShelf: "Store",
+    addonShelfDesc: "From an add-on.",
     libraryDesc: "Opens the Steam library, with 8 games to play next.",
     storeDesc: "Opens the Steam store, with your wishlist games that are on sale.",
     openStore: "Open the store",
@@ -544,7 +566,7 @@ const CAPSULES = ["normal", "large", "xl"];
 const CAPSULE_H = { normal: 150, large: 210, xl: 260 };
 const AVATARS = ["round", "rounded", "steam"];
 const KEY$1 = "vistazo:settings";
-const DEFAULTS = { aOpensPage: false, shelves: ["installed"], shelfLibrary: true, shelfStore: true, avatar: "round", capsule: "large", accentAuto: true, hubButton: true, newsShow: true, hltbShow: true, progressShow: true, statsX: 50, statsY: 100,
+const DEFAULTS = { aOpensPage: false, shelves: ["installed"], shelfLibrary: true, shelfStore: true, geforceNow: false, avatar: "round", capsule: "large", accentAuto: true, hubButton: true, newsShow: true, hltbShow: true, progressShow: true, statsX: 50, statsY: 100,
     hltbMain: true, hltbMainPlus: true, hltbComplete: true, hltbAllStyles: true, hltbDetails: true,
     hltbCustom: false, hltbTextShadow: false, hltbTextScale: 100, hltbX: 50, hltbY: 45,
     players: true, playersIcon: "dot", playersAnimate: true, playersSize: 1, playersHideOnline: false, playersX: 50, playersY: 0,
@@ -630,7 +652,7 @@ const save$1 = (key, v) => safe(() => localStorage.setItem(key, JSON.stringify(v
 let picked = load$2(PICKED);
 const found = load$2(FOUND);
 const listeners$2 = new Set();
-const changed = () => listeners$2.forEach((fn) => fn());
+const changed$1 = () => listeners$2.forEach((fn) => fn());
 const pickedAccent = (appid) => picked[appid] ?? null;
 function setAccent(appid, color) {
     picked = { ...picked };
@@ -639,12 +661,12 @@ function setAccent(appid, color) {
     else
         delete picked[appid];
     save$1(PICKED, picked);
-    changed();
+    changed$1();
 }
 function clearAccents() {
     picked = {};
     save$1(PICKED, picked);
-    changed();
+    changed$1();
 }
 // The page's colour variables for an accent: its colour, and as r, g, b for the rgba() uses.
 const accentStyle = (color) => color ? { "--vz-accent": color, "--vz-accent-rgb": rgb(color), "--vz-on-accent": onAccent(color) } : undefined;
@@ -975,6 +997,65 @@ function watchGames() {
         setTimeout(() => loadCount(n.unAppID, true), 5000);
     }), null);
     return () => safe(() => reg?.unregister(), undefined);
+}
+
+// Vistazo is the look; what it knows about games that are not Steam's comes from add-ons: other
+// Decky plugins, installed only by those who want them (GeForce NOW). An add-on
+// brings no screens of its own into Vistazo's pages: it hands over facts and things to do, and
+// Vistazo draws them like everything else. This file is the whole contract between the two.
+//
+// An add-on waits for `window.Vistazo` (Vistazo may load after it, and loads again on every
+// update: it announces itself with a "vistazo:ready" event on the window), checks
+// `Vistazo.contract >= its own`, and calls `Vistazo.register(addon)`. The call returns the
+// function that takes it out again, for when the add-on unloads.
+const CONTRACT = 1;
+const addons = new Map();
+const watchers = new Set();
+const changed = () => watchers.forEach((fn) => fn());
+const allAddons = () => [...addons.values()];
+// Re-renders whoever uses it when add-ons come, go or say their games changed.
+function useAddons() {
+    const [round, set] = SP_REACT.useState(0);
+    SP_REACT.useEffect(() => {
+        const fn = () => set((n) => n + 1);
+        watchers.add(fn);
+        return () => {
+            watchers.delete(fn);
+        };
+    }, []);
+    return round;
+}
+// Puts the contract on the window; returns what takes it away when Vistazo unloads.
+function openAddons() {
+    const api = {
+        contract: CONTRACT,
+        register(addon) {
+            // Only something that says who it is and was written for a contract Vistazo has.
+            if (!addon || typeof addon.id !== "string" || !/^[a-z0-9-]{2,32}$/.test(addon.id))
+                return () => undefined;
+            if (typeof addon.contract !== "number" || addon.contract > CONTRACT) {
+                console.warn(`[Vistazo] add-on ${addon.id} needs a newer Vistazo`);
+                return () => undefined;
+            }
+            addons.set(addon.id, addon);
+            changed();
+            return () => {
+                if (addons.get(addon.id) === addon) {
+                    addons.delete(addon.id);
+                    changed();
+                }
+            };
+        },
+        changed,
+    };
+    window.Vistazo = api;
+    window.dispatchEvent(new Event("vistazo:ready"));
+    return () => {
+        if (window.Vistazo === api)
+            delete window.Vistazo;
+        addons.clear();
+        changed();
+    };
 }
 
 var DefaultContext = {
@@ -2332,7 +2413,103 @@ function markPage(el, on) {
     page?.toggleAttribute("data-vz-page", on);
     el.parentElement?.toggleAttribute("data-vz-host", on);
 }
+// What add-ons offer to do with this game ("play on …"): quiet buttons beside Steam's play button.
+function useActions(appid, also = "") {
+    const [actions, setActions] = SP_REACT.useState([]);
+    const round = useAddons();
+    SP_REACT.useEffect(() => {
+        let alive = true;
+        Promise.all(allAddons().map((a) => Promise.resolve()
+            .then(() => a.actions?.(appid) ?? [])
+            .catch(() => []))).then((lists) => {
+            const all = lists.flat().filter((x) => x && typeof x.label === "string" && typeof x.run === "function");
+            if (alive)
+                setActions(all.slice(0, 3));
+        });
+        return () => {
+            alive = false;
+        };
+    }, [appid, round, also]);
+    return actions;
+}
+const ACTIONS_CSS = `
+.vz-acts { display: flex; gap: 12px; margin: 0 0 16px; }
+/* In Steam's play row, right after the play button: as tall as it, and as quiet as the row's own
+   small buttons. The row's play times give way when there is more than one. */
+.vz-acts.vz-acts-row { flex: none; gap: 8px; margin: 0; }
+.vz-acts-row .vz-act {
+  box-sizing: border-box; height: 48px; padding: 0 16px; line-height: 48px; max-width: 220px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+/* One that brings its own mark is a square, like the row's controller and settings buttons. */
+.vz-acts-row .vz-act.vz-act-icon { width: 48px; padding: 0; display: flex; align-items: center; justify-content: center; }
+.vz-act-icon svg { width: 26px; height: 26px; display: block; }
+.vz-acts-row.vz-acts-2 .vz-act { max-width: 150px; padding: 0 14px; }
+.vz-acts-row.vz-acts-3 .vz-act { max-width: 136px; padding: 0 12px; font-size: 14px; }
+.vz-acts-row.vz-acts-2.vz-acts-wide + div .tool-tip-source { display: none; }
+.vz-acts-row.vz-acts-3.vz-acts-wide + div { visibility: hidden; }
+/* At the foot of the first screen, for what is seldom done (uninstalling). */
+.vz-acts.vz-acts-end { margin: auto 0 0; padding-top: 12px; justify-content: flex-end; }
+.vz-acts-end .vz-act { padding: 7px 14px; font-size: 14px; font-weight: 500; background: transparent; color: rgba(255, 255, 255, 0.6); }
+.vz-acts-end .vz-act.gpfocus { color: #f4f4f4; }
+.vz-act {
+  padding: 10px 18px; border-radius: 12px; background: rgba(255, 255, 255, 0.08); color: #f4f4f4;
+  font-size: 15px; font-weight: 600; outline: 1.5px solid transparent; outline-offset: 2px;
+}
+.vz-act.gpfocus { outline: 1.5px solid var(--obs-ring, var(--vz-accent, var(--obs-accent, #B8F35A))); outline-offset: 2px; }
+`;
+// The mark an action brings, when it is one plain path and a plain colour; else none.
+function markOf(a) {
+    const path = a.icon?.path;
+    if (typeof path !== "string" || !/^[MmLlHhVvCcSsQqTtAaZz0-9\s.,eE+-]{1,4000}$/.test(path))
+        return null;
+    const tone = a.icon?.tone;
+    return { path, tone: typeof tone === "string" && /^#[0-9a-fA-F]{6}$/.test(tone) ? tone : "currentColor" };
+}
+function Actions({ actions, end, row }) {
+    if (!actions.length)
+        return null;
+    // In the play row a mark stands for the words; anywhere else there is room for them.
+    const marks = actions.map((a) => (row ? markOf(a) : null));
+    const wide = marks.filter((m) => !m).length > 1 || (marks.some((m) => !m) && actions.length > 2);
+    const place = end ? " vz-acts-end" : row ? ` vz-acts-row vz-acts-${Math.min(3, actions.length)}${wide ? " vz-acts-wide" : ""}` : "";
+    return (SP_JSX.jsx(DFL.Focusable, { className: `vz-acts${place}`, "flow-children": "row", children: actions.map((a, i) => (SP_JSX.jsx(DFL.Focusable, { className: `vz-act${marks[i] ? " vz-act-icon" : ""}`, noFocusRing: true, onActivate: () => Promise.resolve().then(() => a.run()).catch((e) => console.warn("[Vistazo] action", e)), onOKActionDescription: a.label, children: marks[i] ? (SP_JSX.jsx("svg", { viewBox: "0 0 24 24", role: "img", "aria-label": a.label, children: SP_JSX.jsx("path", { d: marks[i].path, fill: marks[i].tone }) })) : (a.label) }, a.id))) }));
+}
+// The play rows that carry the actions of their game. Should Steam's page change shape and the
+// row not be found, the panel shows them above itself, as it used to.
+const rows = new Map();
+const rowWatchers = new Set();
+function useRowTaken(appid) {
+    const [, turn] = SP_REACT.useState(0);
+    SP_REACT.useEffect(() => {
+        const fn = () => turn((n) => n + 1);
+        rowWatchers.add(fn);
+        return () => {
+            rowWatchers.delete(fn);
+        };
+    }, []);
+    return (rows.get(appid) ?? 0) > 0;
+}
+// The actions inside Steam's play row, between the play button and the play times: reached with
+// left and right like the rest of the row.
+function RowActions({ appid }) {
+    const actions = useActions(appid);
+    SP_REACT.useLayoutEffect(() => {
+        rows.set(appid, (rows.get(appid) ?? 0) + 1);
+        rowWatchers.forEach((fn) => fn());
+        return () => {
+            rows.set(appid, (rows.get(appid) ?? 1) - 1);
+            rowWatchers.forEach((fn) => fn());
+        };
+    }, [appid]);
+    if (!actions.length)
+        return null;
+    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("style", { children: ACTIONS_CSS }), SP_JSX.jsx(Actions, { actions: actions, row: true })] }));
+}
 const Panel = SP_REACT.memo(function Panel({ appid }) {
+    const inRow = useRowTaken(appid);
+    const loose = useActions(appid);
+    const actions = inRow ? [] : loose;
     const [ach, setAch] = SP_REACT.useState(cachedAchievements(appid));
     const [achFailed, setAchFailed] = SP_REACT.useState(false);
     const facts = getFacts(appid);
@@ -2355,7 +2532,7 @@ const Panel = SP_REACT.memo(function Panel({ appid }) {
             return;
         markPage(root.current, true);
         fitPanel(root.current);
-    }, [ach, achFailed]);
+    }, [ach, achFailed, actions.length]);
     // The play button sits outside the panel: the page carries the accent too, for it.
     SP_REACT.useEffect(() => {
         const page = root.current ? pageOf(root.current) : null;
@@ -2424,7 +2601,7 @@ const Panel = SP_REACT.memo(function Panel({ appid }) {
     const left = ach ? ach.total - ach.achieved : 0;
     // Two columns: the player's achievements on the left, the game on the right. A game without
     // achievements gives the whole width to the game.
-    return (SP_JSX.jsxs("div", { className: `vz-root${accent ? " vz-tinted" : ""}`, ref: root, style: accentStyle(accent), children: [SP_JSX.jsx("style", { children: pageCss() }), SP_JSX.jsxs(DFL.Focusable, { className: `vz-cols${ach === null ? " vz-solo" : ""}`, "flow-children": "row", ...hub, children: [ach ? (SP_JSX.jsxs(DFL.Focusable, { className: `vz-ach vz-${medal(ach.achieved, ach.total) ?? "none"}`, noFocusRing: true, onActivate: () => DFL.Navigation.Navigate(`/library/app/${appid}/achievements/my/individual`), onOKActionDescription: t.seeAllAchievements, children: [SP_JSX.jsxs("div", { className: "vz-ach-head", children: [SP_JSX.jsx(Ring, { share: share }), SP_JSX.jsxs("div", { className: "vz-ach-sum", children: [SP_JSX.jsxs("div", { className: "vz-ach-count", children: [SP_JSX.jsx("span", { className: "vz-ach-n", children: ach.achieved }), SP_JSX.jsxs("span", { className: "vz-ach-of", children: ["/", ach.total] })] }), SP_JSX.jsx("div", { className: "vz-ach-label", children: ach.achieved === ach.total ? t.platinum : t.achievements })] })] }), next.length === 0 && (SP_JSX.jsx("div", { className: "vz-ach-note", children: left > 0 ? t.hiddenLeft(left) : t.allEarned })), (ach.recent ?? ach.rarest) && (SP_JSX.jsx(AchList, { caption: ach.recent ? t.mostRecent : t.rarest, items: [(ach.recent ?? ach.rarest)] })), next.length > 0 && SP_JSX.jsx(AchList, { caption: t.upNext, items: next.slice(0, 1) })] })) : ach === null ? null : (SP_JSX.jsx("div", { className: "vz-ach vz-ach-quiet", children: achFailed ? t.achievementsUnavailable : t.loadingAchievements })), SP_JSX.jsxs("div", { className: "vz-about", children: [SP_JSX.jsx(GameBox, { appid: appid, name: facts.name }), ach === null && SP_JSX.jsx("div", { className: "vz-ach-quiet", children: t.noAchievements })] })] }), newsShow && SP_JSX.jsx(NewsBar, { appid: appid, hub: hub }), hubButton && pageEl && SP_JSX.jsx(HubIcon, { page: pageEl, appid: appid })] }));
+    return (SP_JSX.jsxs("div", { className: `vz-root${accent ? " vz-tinted" : ""}`, ref: root, style: accentStyle(accent), children: [SP_JSX.jsx("style", { children: pageCss() + ACTIONS_CSS }), SP_JSX.jsx(Actions, { actions: actions }), SP_JSX.jsxs(DFL.Focusable, { className: `vz-cols${ach === null ? " vz-solo" : ""}`, "flow-children": "row", ...hub, children: [ach ? (SP_JSX.jsxs(DFL.Focusable, { className: `vz-ach vz-${medal(ach.achieved, ach.total) ?? "none"}`, noFocusRing: true, onActivate: () => DFL.Navigation.Navigate(`/library/app/${appid}/achievements/my/individual`), onOKActionDescription: t.seeAllAchievements, children: [SP_JSX.jsxs("div", { className: "vz-ach-head", children: [SP_JSX.jsx(Ring, { share: share }), SP_JSX.jsxs("div", { className: "vz-ach-sum", children: [SP_JSX.jsxs("div", { className: "vz-ach-count", children: [SP_JSX.jsx("span", { className: "vz-ach-n", children: ach.achieved }), SP_JSX.jsxs("span", { className: "vz-ach-of", children: ["/", ach.total] })] }), SP_JSX.jsx("div", { className: "vz-ach-label", children: ach.achieved === ach.total ? t.platinum : t.achievements })] })] }), next.length === 0 && (SP_JSX.jsx("div", { className: "vz-ach-note", children: left > 0 ? t.hiddenLeft(left) : t.allEarned })), (ach.recent ?? ach.rarest) && (SP_JSX.jsx(AchList, { caption: ach.recent ? t.mostRecent : t.rarest, items: [(ach.recent ?? ach.rarest)] })), next.length > 0 && SP_JSX.jsx(AchList, { caption: t.upNext, items: next.slice(0, 1) })] })) : ach === null ? null : (SP_JSX.jsx("div", { className: "vz-ach vz-ach-quiet", children: achFailed ? t.achievementsUnavailable : t.loadingAchievements })), SP_JSX.jsxs("div", { className: "vz-about", children: [SP_JSX.jsx(GameBox, { appid: appid, name: facts.name }), ach === null && SP_JSX.jsx("div", { className: "vz-ach-quiet", children: t.noAchievements })] })] }), newsShow && SP_JSX.jsx(NewsBar, { appid: appid, hub: hub }), hubButton && pageEl && SP_JSX.jsx(HubIcon, { page: pageEl, appid: appid })] }));
 });
 // A captioned list of achievements: the badge (in color when earned), the name and the share of players.
 function AchList({ caption, items }) {
@@ -2901,11 +3078,27 @@ function loadDeals() {
 }
 
 const isLink = (id) => id === "library" || id === "store";
+// The GeForce NOW add-on's shelves (its games, as entries in Steam), each under an id that cannot be
+// taken for a Steam collection's. None while the add-on is off or not installed.
+const addonShelves = () => allAddons().flatMap((a) => {
+    try {
+        return (a.shelves?.() ?? [])
+            .filter((s) => s && /^[a-z0-9-]{2,32}$/.test(String(s.id)) && typeof s.label === "string" && Array.isArray(s.apps))
+            .map((s) => ({ id: `addon:${a.id}:${s.id}`, label: s.label.slice(0, 30), apps: s.apps.map(Number).filter((n) => n > 0) }));
+    }
+    catch {
+        return [];
+    }
+});
 const isRomm = (c) => /^RomM:/.test(String(c?.displayName ?? ""));
 // Read from this Deck's own Steam collections every time, so each person sees theirs.
 function availableShelves() {
     const collections = safe(() => collectionStore.userCollections, []);
     const out = [{ id: "installed", label: t.installed }];
+    // Shelves the add-on brings, while they have something on them.
+    for (const s of addonShelves())
+        if (s.apps.length)
+            out.push({ id: s.id, label: s.label });
     // Favourites and collections the user made (or a tool such as Steam ROM Manager made for them);
     // Steam's built-in ones (installed, soundtracks, uncategorised…) and Tender's RomM ones are left out.
     for (const c of collections) {
@@ -3007,6 +3200,14 @@ function readShelf(id) {
             return (collectionStore.localGamesCollection?.allApps ?? [])
                 .filter(isSteamApp)
                 .map((o) => toGame(o, true))
+                .sort(byRecent);
+        }
+        if (id.startsWith("addon:")) {
+            const shelf = addonShelves().find((s) => s.id === id);
+            return (shelf?.apps ?? [])
+                .map((appid) => overview(appid))
+                .filter(Boolean)
+                .map((o) => toGame(o, false))
                 .sort(byRecent);
         }
         const c = (collectionStore.userCollections ?? []).find((x) => x.id === id);
@@ -3935,6 +4136,7 @@ const DealCover = SP_REACT.memo(function DealCover({ deal, onShow }) {
 }, (a, b) => a.deal.appid === b.deal.appid && a.deal.percent === b.deal.percent && a.onShow === b.onShow);
 function Home() {
     const settings = useSettings();
+    const addonsRound = useAddons(); // the add-on's shelf comes and goes
     const shelves = activeShelves(settings.shelves, settings);
     const [shelf, setShelf] = SP_REACT.useState(() => shelves.some((s) => s.id === lastShelf) ? lastShelf : shelves[0].id);
     const [games, setGames] = SP_REACT.useState(() => loadShelf(shelf));
@@ -3975,7 +4177,7 @@ function Home() {
             timers.forEach(clearTimeout);
             doc.removeEventListener("visibilitychange", onVisible);
         };
-    }, [shelf]);
+    }, [shelf, addonsRound]);
     // The cover a shelf opens on: the one it was left on. Worked out when the shelf is read, not on
     // every move, so moving doesn't hand the "start here" mark from cover to cover.
     const startAt = SP_REACT.useMemo(() => Math.max(0, games.findIndex((g) => g.appid === lastFocus[shelf])), [games, shelf]);
@@ -4146,7 +4348,7 @@ const NAME = "Vistazo +HLTB";
 const LATEST = "https://api.github.com/repos/TinyLilGames/vistazo-hltb/releases/latest";
 // Only a zip from this project's own releases is ever handed to the installer.
 const DOWNLOADS = "https://github.com/TinyLilGames/vistazo-hltb/releases/download/";
-const UPDATE = 2; // Decky's PluginInstallType.UPDATE
+const UPDATE$1 = 2; // Decky's PluginInstallType.UPDATE
 const DAY = 24 * 60 * 60 * 1000;
 const KEY = "vistazo:update";
 const installed = () => safe(() => String(DeckyPluginLoader.plugins.find((p) => p.name === NAME).version ?? ""), "");
@@ -4235,7 +4437,7 @@ function installUpdate() {
     if (!s.available || !s.latest || Date.now() - asked < 5000)
         return;
     asked = Date.now();
-    Promise.resolve(DeckyBackend.call("utilities/install_plugin", s.latest.url, NAME, s.latest.version, s.latest.hash, UPDATE)).catch((e) => console.warn("[Vistazo] update", e));
+    Promise.resolve(DeckyBackend.call("utilities/install_plugin", s.latest.url, NAME, s.latest.version, s.latest.hash, UPDATE$1)).catch((e) => console.warn("[Vistazo] update", e));
 }
 // Once a day, a while after Steam starts, and one notification per new version. The settings screen
 // can always ask by hand.
@@ -4394,6 +4596,79 @@ function useTheme() {
     return s;
 }
 
+const GFN = {
+    plugin: "Vistazo GeForce NOW", // its name in Decky
+    owner: "m4rz3r0",
+    repo: "vistazo-geforcenow",
+    zip: "VistazoGeForceNOW.zip",
+};
+const INSTALL = 0; // Decky's PluginInstallType.INSTALL
+const UPDATE = 2;
+// The version on the Deck, "" when it is not installed.
+const installedVersion = () => safe(() => String(DeckyPluginLoader.plugins.find((p) => p.name === GFN.plugin)?.version ?? ""), "");
+// The add-on's latest release: only its own zip, at its own repository's address, with its sum.
+async function latest() {
+    const reply = await fetch(`https://api.github.com/repos/${GFN.owner}/${GFN.repo}/releases/latest`, {
+        headers: { Accept: "application/vnd.github+json" },
+    });
+    if (!reply.ok)
+        return null;
+    const data = await reply.json();
+    const version = /^v(\d+(\.\d+)*)$/.exec(String(data?.tag_name ?? ""))?.[1];
+    const asset = (Array.isArray(data?.assets) ? data.assets : []).find((a) => a?.name === GFN.zip);
+    const url = String(asset?.browser_download_url ?? "");
+    const hash = /^sha256:([0-9a-f]{64})$/.exec(String(asset?.digest ?? ""))?.[1];
+    if (!version || !hash || url !== `https://github.com/${GFN.owner}/${GFN.repo}/releases/download/v${version}/${GFN.zip}`)
+        return null;
+    return { version, url, hash };
+}
+// Opens Decky's own dialog to install the add-on, or to update it. "none": nothing newer;
+// "failed": GitHub could not be asked or has no release to trust.
+async function installGfn() {
+    try {
+        const release = await latest();
+        if (!release)
+            return "failed";
+        const have = installedVersion();
+        if (have && !isNewer(release.version, have))
+            return "none";
+        await DeckyBackend.call("utilities/install_plugin", release.url, GFN.plugin, release.version, release.hash, have ? UPDATE : INSTALL);
+        return "asked";
+    }
+    catch (e) {
+        console.warn("[Vistazo] GeForce NOW install", e);
+        return "failed";
+    }
+}
+// The installed version, looked at again now and then (it changes when Decky installs the plugin).
+function useGfnVersion() {
+    const [v, set] = SP_REACT.useState(installedVersion);
+    SP_REACT.useEffect(() => {
+        const timer = setInterval(() => set(installedVersion()), 3000);
+        return () => clearInterval(timer);
+    }, []);
+    return v;
+}
+
+// A Steam update can rename something our screens read while rendering. Without this, the error
+// reaches Steam's own boundary and the whole home or game page is replaced by an error screen;
+// with it, only our part goes away and `fallback` (Steam's own content, or nothing) shows instead.
+class Guard extends SP_REACT.Component {
+    constructor() {
+        super(...arguments);
+        this.state = { failed: false };
+    }
+    static getDerivedStateFromError() {
+        return { failed: true };
+    }
+    componentDidCatch(error) {
+        console.error(`[Vistazo] ${this.props.name}`, error);
+    }
+    render() {
+        return this.state.failed ? (this.props.fallback ?? null) : this.props.children;
+    }
+}
+
 function HltbSettings() {
     const s = useSettings();
     const toggle = (key, label, description) => (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ToggleField, { label: label, description: description, checked: s[key], onChange: (v) => setSetting(key, v) }) }));
@@ -4436,7 +4711,7 @@ function LayoutSettings() {
                         }, children: t.layoutReset }) }) })] }));
 }
 
-const shelfDesc = (id) => (id === "installed" ? t.installedDesc : t.collectionDesc);
+const shelfDesc = (id) => id === "installed" ? t.installedDesc : id.startsWith("addon:") ? t.addonShelfDesc : t.collectionDesc;
 function SettingsPanel() {
     const s = useSettings();
     // A setting that depends on another says why it is off instead of its usual line.
@@ -4471,7 +4746,7 @@ function SettingsPanel() {
         return (SP_JSX.jsxs(DFL.Focusable, { onCancelButton: back, children: [SP_JSX.jsx(DFL.PanelSection, { children: SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.Field, { focusable: true, highlightOnFocus: true, onActivate: back, onClick: back, label: `‹  ${group && PARENT[group] ? t.groupPage : t.settingsBack}`, bottomSeparator: "none" }) }) }), body] }));
     const obsidiana = themeNow?.loader && themeNow.theme?.enabled ? `Obsidiana · ${t.colorNames[themeNow.theme.color] ?? ""}` : t.lookOff;
     // Three groups and the version: nothing to scroll through, each row says how its group stands.
-    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.PanelSection, { children: [row("home", t.groupHome, `${t.shelvesCount(shelvesOn + Number(s.shelfLibrary) + Number(s.shelfStore))} · ${t.capsuleNames[s.capsule]}`), row("page", t.groupPage, [s.players ? t.playersSection : "", s.hltbShow && hltbSummary ? t.hltbSection : "", s.progressShow ? t.progressLabel : ""].filter(Boolean).join(" · ")), row("look", t.groupLook, obsidiana)] }), SP_JSX.jsx(DFL.PanelSection, { title: t.updateSection, children: SP_JSX.jsx(UpdateRows, {}) })] }));
+    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.PanelSection, { children: [row("home", t.groupHome, `${t.shelvesCount(shelvesOn + Number(s.shelfLibrary) + Number(s.shelfStore))} · ${t.capsuleNames[s.capsule]}`), row("page", t.groupPage, [s.players ? t.playersSection : "", s.hltbShow && hltbSummary ? t.hltbSection : "", s.progressShow ? t.progressLabel : ""].filter(Boolean).join(" · ")), row("look", t.groupLook, obsidiana)] }), SP_JSX.jsx(GfnSection, {}), SP_JSX.jsx(DFL.PanelSection, { title: t.updateSection, children: SP_JSX.jsx(UpdateRows, {}) })] }));
 }
 // The group that was open stays open while Steam runs (coming back from a dialog, say).
 let lastGroup = null;
@@ -4498,24 +4773,15 @@ function ThemeSection({ status }) {
     const on = !!theme?.enabled;
     return (SP_JSX.jsxs(DFL.PanelSection, { title: t.themeSection, children: [SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ToggleField, { label: t.themeLabel, description: blockedBy ?? t.themeDesc, checked: on, disabled: !!blockedBy, onChange: setThemeEnabled }) }), theme && on && (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.DropdownItem, { label: t.colorLabel, description: t.colorDesc, rgOptions: COLORS.map((c) => ({ data: c, label: t.colorNames[c] })), selectedOption: theme.color, onChange: (o) => setThemeOption(COLOR, o.data) }) }), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ToggleField, { label: t.largeTextLabel, description: t.largeTextDesc, checked: theme.largeText, onChange: (v) => setThemeOption(TEXT, v ? "Grande" : "Normal") }) }), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ToggleField, { label: t.motionLabel, description: t.motionDesc, checked: theme.motion, onChange: (v) => setThemeOption(MOTION, v ? "Yes" : "No") }) })] }))] }));
 }
-
-// A Steam update can rename something our screens read while rendering. Without this, the error
-// reaches Steam's own boundary and the whole home or game page is replaced by an error screen;
-// with it, only our part goes away and `fallback` (Steam's own content, or nothing) shows instead.
-class Guard extends SP_REACT.Component {
-    constructor() {
-        super(...arguments);
-        this.state = { failed: false };
-    }
-    static getDerivedStateFromError() {
-        return { failed: true };
-    }
-    componentDidCatch(error) {
-        console.error(`[Vistazo] ${this.props.name}`, error);
-    }
-    render() {
-        return this.state.failed ? (this.props.fallback ?? null) : this.props.children;
-    }
+// The GeForce NOW add-on: a switch, and while it is on, the add-on's install or update button and the
+// rows the add-on itself brings.
+function GfnSection() {
+    const s = useSettings();
+    const version = useGfnVersion();
+    const [said, say] = SP_REACT.useState();
+    useAddons(); // the add-on's own rows come when it registers
+    const Rows = allAddons().find((a) => a.id === "geforcenow")?.Settings;
+    return (SP_JSX.jsxs(DFL.PanelSection, { title: t.gfnSection, children: [SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ToggleField, { label: t.gfnLabel, description: t.gfnDesc, checked: s.geforceNow, onChange: (v) => setSetting("geforceNow", v) }) }), s.geforceNow && (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ButtonItem, { layout: "below", description: said ?? (version ? t.gfnInstalled(version) : t.gfnNotInstalled), onClick: () => installGfn().then((r) => say(r === "asked" ? t.gfnAsked : r === "none" ? t.gfnUpToDate : t.gfnFailed)), children: version ? t.gfnUpdate : t.gfnInstall }) })), s.geforceNow && Rows && (SP_JSX.jsx(Guard, { name: "GeForce NOW settings", children: SP_JSX.jsx(Rows, {}) }))] }));
 }
 
 const ROUTE = "/library/app/:appid";
@@ -4649,6 +4915,25 @@ const isTabsHost = (x) => x?.props?.fnOnCancelFromTabHeader !== undefined && x?.
 const isBody = (x) => x?.props?.onGameInfoToggle !== undefined &&
     x?.props?.setSections &&
     x?.props?.overview;
+// Steam's play row: [play button, last session and play time, controller and settings buttons].
+// What an add-on offers to do with the game (play on GeForce NOW) goes right after the play button,
+// inside the row. Only while the GeForce NOW setting is on.
+const isPlayStats = (x) => x?.props?.statusPanelType !== undefined && x?.props?.overview;
+function afterPlayBar(props, out) {
+    if (!isSteamGame(props?.overview) || !settings().geforceNow)
+        return out;
+    const row = DFL.findInReactTree(out, (x) => Array.isArray(x?.props?.children) && x.props.children.some(isPlayStats));
+    if (!row) {
+        // The row is drawn a component or two deeper (same props); follow them.
+        for (const inner of findAll(out, isBody))
+            wrapType(inner, "play-bar", afterPlayBar);
+        return out;
+    }
+    const kids = row.props.children;
+    if (!kids.some((c) => c?.key === "vistazo-acts"))
+        kids.splice(kids.findIndex(isPlayStats), 0, SP_REACT.createElement(RowSwitch, { key: "vistazo-acts", appid: props.overview.appid }));
+    return out;
+}
 function afterBody(props, out) {
     const overview = props?.overview;
     if (!isSteamGame(overview))
@@ -4662,6 +4947,9 @@ function afterBody(props, out) {
         return out;
     }
     const children = list.props.children;
+    for (const c of children)
+        if (isBody(c))
+            wrapType(c, "play-bar", afterPlayBar);
     const idx = children.findIndex((c) => c && DFL.findInReactTree(c, isTabsHost));
     // Keep the original tabs in the same boundary as the replacement. If the panel
     // cannot render, the player can still navigate Steam's own page.
@@ -4714,6 +5002,9 @@ const isHomeFrame = (x) => x?.props?.headerVisibility !== undefined && x?.props?
 // If our screen fails to draw (a Steam update moved something it reads), Steam's own shows instead.
 function HomeSwitch({ steam }) {
     return SP_REACT.createElement(Guard, { name: "home", fallback: steam }, SP_REACT.createElement(Home));
+}
+function RowSwitch({ appid }) {
+    return SP_REACT.createElement(Guard, { name: "play row", key: appid }, SP_REACT.createElement(RowActions, { appid }));
 }
 function afterHome(_, out) {
     const frame = DFL.findInReactTree(out, isHomeFrame);
@@ -4773,6 +5064,18 @@ var index = definePlugin(() => {
     const stopWatching = watchGames();
     const stopUpdates = watchUpdates();
     const stopHeader = watchHeader();
+    // The GeForce NOW add-on talks to Vistazo through window.Vistazo, there only while the setting is on.
+    let closeAddons = null;
+    const syncAddons = (on) => {
+        if (on && !closeAddons)
+            closeAddons = openAddons();
+        else if (!on && closeAddons) {
+            closeAddons();
+            closeAddons = null;
+        }
+    };
+    syncAddons(settings().geforceNow);
+    const stopSettings = onSettings((s) => syncAddons(s.geforceNow));
     const content = SP_JSX.jsx(SettingsPanel, {});
     return {
         name: "Vistazo +HLTB",
@@ -4786,6 +5089,8 @@ var index = definePlugin(() => {
             stopWatching();
             stopUpdates();
             stopHeader();
+            stopSettings();
+            syncAddons(false);
             routerHook.removePatch(ROUTE, patch);
             routerHook.removePatch(HOME, homePatch);
             handOverPage(content);

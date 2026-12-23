@@ -1,4 +1,5 @@
 import { safe } from "../safe";
+import { allAddons } from "../addons";
 import { locale, t } from "../i18n";
 declare const collectionStore: any;
 declare const appStore: any;
@@ -26,12 +27,27 @@ export interface Shelf {
 }
 export const isLink = (id: ShelfId) => id === "library" || id === "store";
 
+// The GeForce NOW add-on's shelves (its games, as entries in Steam), each under an id that cannot be
+// taken for a Steam collection's. None while the add-on is off or not installed.
+const addonShelves = (): { id: string; label: string; apps: number[] }[] =>
+  allAddons().flatMap((a) => {
+    try {
+      return (a.shelves?.() ?? [])
+        .filter((s) => s && /^[a-z0-9-]{2,32}$/.test(String(s.id)) && typeof s.label === "string" && Array.isArray(s.apps))
+        .map((s) => ({ id: `addon:${a.id}:${s.id}`, label: s.label.slice(0, 30), apps: s.apps.map(Number).filter((n) => n > 0) }));
+    } catch {
+      return [];
+    }
+  });
+
 const isRomm = (c: any) => /^RomM:/.test(String(c?.displayName ?? ""));
 
 // Read from this Deck's own Steam collections every time, so each person sees theirs.
 export function availableShelves(): Shelf[] {
   const collections: any[] = safe(() => collectionStore.userCollections, []);
   const out: Shelf[] = [{ id: "installed", label: t.installed }];
+  // Shelves the add-on brings, while they have something on them.
+  for (const s of addonShelves()) if (s.apps.length) out.push({ id: s.id, label: s.label });
   // Favourites and collections the user made (or a tool such as Steam ROM Manager made for them);
   // Steam's built-in ones (installed, soundtracks, uncategorised…) and Tender's RomM ones are left out.
   for (const c of collections) {
@@ -136,6 +152,14 @@ function readShelf(id: ShelfId): Game[] {
       return (collectionStore.localGamesCollection?.allApps ?? [])
         .filter(isSteamApp)
         .map((o: any) => toGame(o, true))
+        .sort(byRecent);
+    }
+    if (id.startsWith("addon:")) {
+      const shelf = addonShelves().find((s) => s.id === id);
+      return (shelf?.apps ?? [])
+        .map((appid) => overview(appid))
+        .filter(Boolean)
+        .map((o: any) => toGame(o, false))
         .sort(byRecent);
     }
     const c = (collectionStore.userCollections ?? []).find((x: any) => x.id === id);

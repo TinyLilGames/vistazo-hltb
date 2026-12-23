@@ -2,6 +2,7 @@ import { ACCENTS, MORE_ACCENTS, pickedAccent, setAccent, useAccent } from "../ac
 import { LINK_ART } from "./linkArt";
 import { playUi } from "../sounds";
 import { dealsNow, loadDeals, type Deal, type DealsState } from "./deals";
+import { useAddons } from "../addons";
 import { safe } from "../safe";
 import { focusedByMouse, followMouse, navFocus, wakeNavigation } from "../focus";
 import { locale, num, t } from "../i18n";
@@ -618,6 +619,7 @@ const DealCover = memo(
 
 export function Home() {
   const settings = useSettings();
+  const addonsRound = useAddons(); // the add-on's shelf comes and goes
   const shelves = activeShelves(settings.shelves, settings);
   const [shelf, setShelf] = useState<ShelfId>(() =>
     shelves.some((s) => s.id === lastShelf) ? lastShelf : shelves[0].id,
@@ -661,7 +663,7 @@ export function Home() {
       timers.forEach(clearTimeout);
       doc.removeEventListener("visibilitychange", onVisible);
     };
-  }, [shelf]);
+  }, [shelf, addonsRound]);
   // The cover a shelf opens on: the one it was left on. Worked out when the shelf is read, not on
   // every move, so moving doesn't hand the "start here" mark from cover to cover.
   const startAt = useMemo(

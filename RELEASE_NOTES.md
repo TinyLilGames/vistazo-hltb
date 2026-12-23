@@ -1,6 +1,4 @@
 ## What's new
 
-- **Home screen achievements:** the bar under a game's logo now takes the game's accent colour (white when the accent is off), and the achievement count, its word and the dot beside it are always white instead of changing with the medal reached
-- **Hub button:** a round Hub icon (a hub with four spokes) now sits on the play bar of a Steam game page, left of the controller and menu buttons, with the same look. It sits in the play bar's own row, placed by that row's layout so it stays put, and the gamepad moves across it: right from Play reaches it, right again reaches the controller button, and left goes back. Pressing it (A or a tap) opens the game's Community Hub; X still does the same from the panel. It has its own switch in the game page settings
-- **Game page touch:** the touchscreen works on Steam game pages again. The cause was the layer the Hub button put around the whole page, which is gone
-- **Game page touch:** the big cover art behind the page no longer takes touches and clicks itself; they go through it to what is on top
+- **GeForce NOW (optional):** a new switch in the settings menu, off by default. When it is on, the GeForce NOW add-on can put its button beside Play on a Steam game page and bring its own shelf to the home screen (turn the shelf on with the others in Home settings). The add-on is a separate Decky plugin, "Vistazo GeForce NOW" by m4rz3r0, the author of Vistazo; the settings row installs or updates it through Decky's own installer, which asks you to confirm
+- With the switch off nothing changes: the connection to add-ons is not opened and no extra code runs on the game page or the home screen

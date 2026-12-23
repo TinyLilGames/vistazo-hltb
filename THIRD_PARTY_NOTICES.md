@@ -70,3 +70,9 @@ theme installer (`main.py`, `src/theme.ts`) were taken from Vistazo 0.21.4 by m4
 By Michael Palma, MIT License (Copyright (c) 2026 Michael Palma). The way the store tab finds wishlist games on sale
 (`src/home/deals.ts`: Steam's wishlist service, prices in chunks, names for the few shown, requests made with Decky's
 `fetchNoCors`) is adapted from Game Glance. Game Glance is a separate Decky plugin
+
+## Vistazo add-on connection (GeForce NOW)
+By m4rz3r0, as Vistazo 0.21.5. The add-on contract (`src/addons.ts`), the way an add-on's button is placed in the play row
+(`src/Panel.tsx`, `src/index.tsx`), its shelves on the home (`src/home/data.ts`) and the installer of the add-on from its GitHub
+release (`src/addonList.ts`) follow Vistazo's own, cut down to what the GeForce NOW add-on uses. The add-on itself is a separate
+plugin and is not part of this one.

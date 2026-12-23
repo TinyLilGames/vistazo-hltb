@@ -6,7 +6,9 @@ import {
   findInReactTree,
 } from "@decky/ui";
 import { createElement } from "react";
-import { Panel } from "./Panel";
+import { Panel, RowActions } from "./Panel";
+import { openAddons } from "./addons";
+import { onSettings, settings } from "./settings";
 import { watchHeader } from "./header";
 import { Home } from "./home/Home";
 import { SettingsPanel } from "./SettingsPanel";
@@ -154,6 +156,27 @@ const isBody = (x: any) =>
   x?.props?.setSections &&
   x?.props?.overview;
 
+// Steam's play row: [play button, last session and play time, controller and settings buttons].
+// What an add-on offers to do with the game (play on GeForce NOW) goes right after the play button,
+// inside the row. Only while the GeForce NOW setting is on.
+const isPlayStats = (x: any) => x?.props?.statusPanelType !== undefined && x?.props?.overview;
+function afterPlayBar(props: any, out: any) {
+  if (!isSteamGame(props?.overview) || !settings().geforceNow) return out;
+  const row = findInReactTree(
+    out,
+    (x: any) => Array.isArray(x?.props?.children) && x.props.children.some(isPlayStats),
+  );
+  if (!row) {
+    // The row is drawn a component or two deeper (same props); follow them.
+    for (const inner of findAll(out, isBody)) wrapType(inner, "play-bar", afterPlayBar);
+    return out;
+  }
+  const kids: any[] = row.props.children;
+  if (!kids.some((c: any) => c?.key === "vistazo-acts"))
+    kids.splice(kids.findIndex(isPlayStats), 0, createElement(RowSwitch, { key: "vistazo-acts", appid: props.overview.appid }));
+  return out;
+}
+
 function afterBody(props: any, out: any) {
   const overview = props?.overview;
   if (!isSteamGame(overview)) return out;
@@ -170,6 +193,7 @@ function afterBody(props: any, out: any) {
     return out;
   }
   const children: any[] = list.props.children;
+  for (const c of children) if (isBody(c)) wrapType(c, "play-bar", afterPlayBar);
   const idx = children.findIndex(
     (c: any) => c && findInReactTree(c, isTabsHost),
   );
@@ -233,6 +257,9 @@ const isHomeFrame = (x: any) =>
 // If our screen fails to draw (a Steam update moved something it reads), Steam's own shows instead.
 function HomeSwitch({ steam }: { steam: any }) {
   return createElement(Guard, { name: "home", fallback: steam }, createElement(Home));
+}
+function RowSwitch({ appid }: { appid: number }) {
+  return createElement(Guard, { name: "play row", key: appid }, createElement(RowActions, { appid }));
 }
 function afterHome(_: any, out: any) {
   const frame = findInReactTree(out, isHomeFrame);
@@ -307,6 +334,17 @@ export default definePlugin(() => {
   const stopWatching = watchGames();
   const stopUpdates = watchUpdates();
   const stopHeader = watchHeader();
+  // The GeForce NOW add-on talks to Vistazo through window.Vistazo, there only while the setting is on.
+  let closeAddons: (() => void) | null = null;
+  const syncAddons = (on: boolean) => {
+    if (on && !closeAddons) closeAddons = openAddons();
+    else if (!on && closeAddons) {
+      closeAddons();
+      closeAddons = null;
+    }
+  };
+  syncAddons(settings().geforceNow);
+  const stopSettings = onSettings((s) => syncAddons(s.geforceNow));
   const content = <SettingsPanel />;
   return {
     name: "Vistazo +HLTB",
@@ -320,6 +358,8 @@ export default definePlugin(() => {
       stopWatching();
       stopUpdates();
       stopHeader();
+      stopSettings();
+      syncAddons(false);
       routerHook.removePatch(ROUTE, patch);
       routerHook.removePatch(HOME, homePatch);
       handOverPage(content);

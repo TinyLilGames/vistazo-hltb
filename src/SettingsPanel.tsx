@@ -6,6 +6,9 @@ import { AVATARS, CAPSULES, Settings, setSetting, useSettings } from "./settings
 import { availableShelves } from "./home/data";
 import { checkForUpdate, installUpdate, useUpdate } from "./update";
 import { COLOR, COLORS, MOTION, TEXT, setThemeEnabled, setThemeOption, useTheme } from "./theme";
+import { installGfn, useGfnVersion } from "./addonList";
+import { allAddons, useAddons } from "./addons";
+import { Guard } from "./Guard";
 import { HltbSettings, LayoutSettings, PlayersSettings } from "./BoxSettings";
 
 // Vistazo's settings, in the quick access menu. Following the Apple, Android and Windows guidelines:
@@ -13,7 +16,8 @@ import { HltbSettings, LayoutSettings, PlayersSettings } from "./BoxSettings";
 // happens when the switch is on; a setting that depends on another says what it needs.
 type Flag = { [K in keyof Settings]: Settings[K] extends boolean ? K : never }[keyof Settings];
 
-const shelfDesc = (id: string) => (id === "installed" ? t.installedDesc : t.collectionDesc);
+const shelfDesc = (id: string) =>
+  id === "installed" ? t.installedDesc : id.startsWith("addon:") ? t.addonShelfDesc : t.collectionDesc;
 
 export function SettingsPanel() {
   const s = useSettings();
@@ -164,6 +168,7 @@ export function SettingsPanel() {
         {row("page", t.groupPage, [s.players ? t.playersSection : "", s.hltbShow && hltbSummary ? t.hltbSection : "", s.progressShow ? t.progressLabel : ""].filter(Boolean).join(" · "))}
         {row("look", t.groupLook, obsidiana)}
       </PanelSection>
+      <GfnSection />
       <PanelSection title={t.updateSection}>
         <UpdateRows />
       </PanelSection>
@@ -246,6 +251,41 @@ function ThemeSection({ status }: { status: ReturnType<typeof useTheme> }) {
             />
           </PanelSectionRow>
         </>
+      )}
+    </PanelSection>
+  );
+}
+
+// The GeForce NOW add-on: a switch, and while it is on, the add-on's install or update button and the
+// rows the add-on itself brings.
+function GfnSection() {
+  const s = useSettings();
+  const version = useGfnVersion();
+  const [said, say] = useState<string | undefined>();
+  useAddons(); // the add-on's own rows come when it registers
+  const Rows = allAddons().find((a) => a.id === "geforcenow")?.Settings;
+  return (
+    <PanelSection title={t.gfnSection}>
+      <PanelSectionRow>
+        <ToggleField label={t.gfnLabel} description={t.gfnDesc} checked={s.geforceNow} onChange={(v) => setSetting("geforceNow", v)} />
+      </PanelSectionRow>
+      {s.geforceNow && (
+        <PanelSectionRow>
+          <ButtonItem
+            layout="below"
+            description={said ?? (version ? t.gfnInstalled(version) : t.gfnNotInstalled)}
+            onClick={() =>
+              installGfn().then((r) => say(r === "asked" ? t.gfnAsked : r === "none" ? t.gfnUpToDate : t.gfnFailed))
+            }
+          >
+            {version ? t.gfnUpdate : t.gfnInstall}
+          </ButtonItem>
+        </PanelSectionRow>
+      )}
+      {s.geforceNow && Rows && (
+        <Guard name="GeForce NOW settings">
+          <Rows />
+        </Guard>
       )}
     </PanelSection>
   );
