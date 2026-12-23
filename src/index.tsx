@@ -15,7 +15,6 @@ import { watchGames } from "./data";
 import { watchUpdates } from "./update";
 import { installSounds } from "./sounds";
 import { Guard } from "./Guard";
-import { HubKey } from "./HubKey";
 import { markUnloaded } from "./lifecycle";
 
 const ROUTE = "/library/app/:appid";
@@ -181,8 +180,7 @@ function afterBody(props: any, out: any) {
       key: "vistazo-tabs", appid: overview.appid, sticky: !!props.bStickyHeader,
     }, children[idx]);
   }
-  // Y anywhere on the page (the Play button included) opens the game's Community Hub.
-  return createElement(HubKey, { appid: overview.appid }, out);
+  return out;
 }
 
 function afterDetails(props: any, out: any) {

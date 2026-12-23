@@ -156,8 +156,8 @@ const es = {
     aOpensPageLabel: "Intercambiar A y X",
     aOpensPageDesc: "A abre la ficha y X juega.",
     hub: "Hub",
-    hubLabel: "X abre el Hub",
-    hubDesc: "En la página de un juego de Steam, X abre su Hub de la comunidad (actividad, guías, capturas, debates).",
+    hubLabel: "Botón del Hub",
+    hubDesc: "En la página de un juego de Steam, un botón junto al del mando abre su Hub de la comunidad (actividad, guías, capturas, debates). X hace lo mismo desde el panel.",
     shelvesSection: "Estanterías",
     installedDesc: "Juegos de Steam instalados.",
     collectionDesc: "Colección de Steam.",
@@ -343,8 +343,8 @@ const en = {
     aOpensPageLabel: "Swap A and X",
     aOpensPageDesc: "A opens the page and X plays.",
     hub: "Hub",
-    hubLabel: "X opens the Hub",
-    hubDesc: "On a Steam game page, X opens its Community Hub (activity, guides, screenshots, discussions).",
+    hubLabel: "Hub button",
+    hubDesc: "On a Steam game page, a button beside the controller button opens its Community Hub (activity, guides, screenshots, discussions). X does the same from the panel.",
     shelvesSection: "Shelves",
     installedDesc: "Installed Steam games.",
     collectionDesc: "Steam collection.",
@@ -1705,6 +1705,59 @@ function PlayersBlock({ appid }) {
             }, children: [SP_JSX.jsx("span", { style: { display: "flex", alignItems: "center", marginRight: `${6 * s.playersSize}px` }, children: SP_JSX.jsx(Icon, { color: iconColor, size: iconSize, style: { filter: shadow(iconColor), minWidth: `${iconSize}px` } }) }), SP_JSX.jsxs("span", { style: { display: "inline-flex", gap: 4 }, children: [loading ? "…" : s.playersAnimate ? SP_JSX.jsx(Counter, { value: count }) : SP_JSX.jsx("span", { children: formatCount(count) }), !s.playersHideOnline && !loading && SP_JSX.jsx("span", { children: t.playersOnline })] })] }) }));
 }
 
+const ps$1 = DFL.playSectionClasses;
+const sel = (name) => (name ? "." + name.trim().split(/\s+/).join(".") : "");
+const open = (appid) => safe(() => DFL.Navigation.NavigateToSteamWeb(`https://steamcommunity.com/app/${appid}`), undefined);
+// A round Hub button on the play bar, left of the controller and menu buttons, with their look
+// (it takes their class, so size, colour and the focus ring follow them). It opens the game's Community
+// Hub. It is drawn into the page next to Steam's buttons but belongs to the panel, so the gamepad and
+// touch reach it like any other button, and nothing wraps the page.
+function HubIcon({ page, appid }) {
+    const [at, setAt] = SP_REACT.useState(null);
+    const place = () => {
+        const el = page.querySelector("[data-vz-hub]");
+        const refs = [sel(ps$1.ControllerConfigButton), sel(ps$1.MenuButton)]
+            .map((s) => (s ? page.querySelector(s + ":not([data-vz-hub])") : null))
+            .filter((x) => !!x && x.getBoundingClientRect().width > 0);
+        const parent = el?.offsetParent;
+        if (!el || !refs.length || !parent)
+            return setAt(null);
+        const rects = refs.map((r) => r.getBoundingClientRect());
+        const first = rects.reduce((a, b) => (b.left < a.left ? b : a));
+        const base = parent.getBoundingClientRect();
+        const svg = refs[0].querySelector("svg")?.getBoundingClientRect().width;
+        const next = {
+            left: Math.round(first.left - base.left - first.width - 8),
+            top: Math.round(first.top - base.top),
+            size: Math.round(first.width),
+            icon: Math.round(svg || first.width * 0.5),
+        };
+        setAt((old) => (old && old.left === next.left && old.top === next.top && old.size === next.size ? old : next));
+    };
+    SP_REACT.useLayoutEffect(() => {
+        place();
+        const ro = new ResizeObserver(place);
+        ro.observe(page);
+        // Steam lays the play bar out again as its state changes (running, downloading); look again now and then.
+        const timer = window.setInterval(place, 1500);
+        return () => {
+            ro.disconnect();
+            window.clearInterval(timer);
+        };
+    }, [page]);
+    SP_REACT.useEffect(place, [at === null]);
+    return SP_REACTDOM.createPortal(SP_JSX.jsx("div", { "data-vz-hub": "", style: {
+            position: "absolute",
+            left: at?.left ?? 0,
+            top: at?.top ?? 0,
+            width: at?.size,
+            height: at?.size,
+            margin: 0,
+            zIndex: 10,
+            visibility: at ? "visible" : "hidden",
+        }, children: SP_JSX.jsx(DFL.Focusable, { className: ps$1.MenuButton, noFocusRing: true, style: { width: "100%", height: "100%", margin: 0 }, onActivate: () => open(appid), onOKActionDescription: t.hub, children: SP_JSX.jsxs("svg", { width: at?.icon ?? 20, height: at?.icon ?? 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.8", strokeLinecap: "round", children: [SP_JSX.jsx("circle", { cx: "12", cy: "12", r: "9" }), SP_JSX.jsx("ellipse", { cx: "12", cy: "12", rx: "4", ry: "9" }), SP_JSX.jsx("path", { d: "M3 12h18" })] }) }) }), page);
+}
+
 const COUNT = 3;
 const MAX_AGE_DAYS = 180; // a game that has been quiet longer than this shows no bar
 const KEEP_MS$1 = 30 * 60 * 1000;
@@ -1746,7 +1799,7 @@ function loadNews(appid) {
 }
 
 // A bar across the bottom of the game page: the latest posts from the game's developers. A opens one.
-function NewsBar({ appid }) {
+function NewsBar({ appid, hub }) {
     const [posts, setPosts] = SP_REACT.useState(() => cachedNews(appid) ?? []);
     SP_REACT.useEffect(() => {
         let live = true;
@@ -1758,7 +1811,7 @@ function NewsBar({ appid }) {
     }, [appid]);
     if (!posts.length)
         return null;
-    return (SP_JSX.jsxs(DFL.Focusable, { className: "vz-news", "flow-children": "row", children: [SP_JSX.jsx("span", { className: "vz-news-cap", children: t.newsLabel }), posts.map((p) => (SP_JSX.jsxs(DFL.Focusable, { className: "vz-news-item", noFocusRing: true, onActivate: () => safe(() => DFL.Navigation.NavigateToSteamWeb(newsUrl(appid, p.gid)), undefined), onOKActionDescription: t.newsRead, children: [SP_JSX.jsx("span", { className: "vz-news-date", children: t.newsAgo(Math.max(0, Math.floor((Date.now() / 1000 - p.date) / 86400))) }), SP_JSX.jsx("span", { className: "vz-news-title", children: p.title })] }, p.gid)))] }));
+    return (SP_JSX.jsxs(DFL.Focusable, { className: "vz-news", "flow-children": "row", ...hub, children: [SP_JSX.jsx("span", { className: "vz-news-cap", children: t.newsLabel }), posts.map((p) => (SP_JSX.jsxs(DFL.Focusable, { className: "vz-news-item", noFocusRing: true, onActivate: () => safe(() => DFL.Navigation.NavigateToSteamWeb(newsUrl(appid, p.gid)), undefined), onOKActionDescription: t.newsRead, children: [SP_JSX.jsx("span", { className: "vz-news-date", children: t.newsAgo(Math.max(0, Math.floor((Date.now() / 1000 - p.date) / 86400))) }), SP_JSX.jsx("span", { className: "vz-news-title", children: p.title })] }, p.gid)))] }));
 }
 
 // Steam's class names are hashed per build; Decky exposes the current ones by their stable names.
@@ -1808,6 +1861,8 @@ ${art} {
   height: var(--vz-page-h, 100vh) !important;
   overflow: hidden;
   z-index: 0;
+  /* Only a picture: a finger or the pointer goes through it to the buttons and panel. */
+  pointer-events: none;
 }
 ${page} ${c(hd.ImgBlur)} {
   display: none !important;
@@ -2232,7 +2287,17 @@ const Panel = SP_REACT.memo(function Panel({ appid }) {
     const [ach, setAch] = SP_REACT.useState(cachedAchievements(appid));
     const [achFailed, setAchFailed] = SP_REACT.useState(false);
     const facts = getFacts(appid);
-    const { newsShow } = useSettings();
+    const { newsShow, hubButton } = useSettings();
+    const [pageEl, setPageEl] = SP_REACT.useState(null);
+    // X opens the game's Community Hub (activity, guides, screenshots, discussions) in Steam's web view.
+    // It sits on the panel's own rows, not on a layer around the page: a layer around it stopped the
+    // touchscreen from reaching the page's buttons.
+    const hub = hubButton
+        ? {
+            onSecondaryButton: () => safe(() => DFL.Navigation.NavigateToSteamWeb(`https://steamcommunity.com/app/${appid}`), undefined),
+            onSecondaryActionDescription: t.hub,
+        }
+        : {};
     const root = SP_REACT.useRef(null);
     const accent = useAccent(appid);
     // Re-fit when what we show changes (achievements arrive later) and when the page resizes.
@@ -2267,6 +2332,7 @@ const Panel = SP_REACT.memo(function Panel({ appid }) {
         const page = el && pageOf(el);
         if (!el || !page)
             return; // the effect above has already marked the page
+        setPageEl(page);
         const ro = new ResizeObserver(() => fitPanel(el));
         ro.observe(page);
         // Safety net: if the page ever does scroll, it goes straight back.
@@ -2309,7 +2375,7 @@ const Panel = SP_REACT.memo(function Panel({ appid }) {
     const left = ach ? ach.total - ach.achieved : 0;
     // Two columns: the player's achievements on the left, the game on the right. A game without
     // achievements gives the whole width to the game.
-    return (SP_JSX.jsxs("div", { className: `vz-root${accent ? " vz-tinted" : ""}`, ref: root, style: accentStyle(accent), children: [SP_JSX.jsx("style", { children: pageCss() }), SP_JSX.jsxs(DFL.Focusable, { className: `vz-cols${ach === null ? " vz-solo" : ""}`, "flow-children": "row", children: [ach ? (SP_JSX.jsxs(DFL.Focusable, { className: `vz-ach vz-${medal(ach.achieved, ach.total) ?? "none"}`, noFocusRing: true, onActivate: () => DFL.Navigation.Navigate(`/library/app/${appid}/achievements/my/individual`), onOKActionDescription: t.seeAllAchievements, children: [SP_JSX.jsxs("div", { className: "vz-ach-head", children: [SP_JSX.jsx(Ring, { share: share }), SP_JSX.jsxs("div", { className: "vz-ach-sum", children: [SP_JSX.jsxs("div", { className: "vz-ach-count", children: [SP_JSX.jsx("span", { className: "vz-ach-n", children: ach.achieved }), SP_JSX.jsxs("span", { className: "vz-ach-of", children: ["/", ach.total] })] }), SP_JSX.jsx("div", { className: "vz-ach-label", children: ach.achieved === ach.total ? t.platinum : t.achievements })] })] }), next.length === 0 && (SP_JSX.jsx("div", { className: "vz-ach-note", children: left > 0 ? t.hiddenLeft(left) : t.allEarned })), (ach.recent ?? ach.rarest) && (SP_JSX.jsx(AchList, { caption: ach.recent ? t.mostRecent : t.rarest, items: [(ach.recent ?? ach.rarest)] })), next.length > 0 && SP_JSX.jsx(AchList, { caption: t.upNext, items: next.slice(0, 1) })] })) : ach === null ? null : (SP_JSX.jsx("div", { className: "vz-ach vz-ach-quiet", children: achFailed ? t.achievementsUnavailable : t.loadingAchievements })), SP_JSX.jsxs("div", { className: "vz-about", children: [SP_JSX.jsx(GameBox, { appid: appid, name: facts.name }), ach === null && SP_JSX.jsx("div", { className: "vz-ach-quiet", children: t.noAchievements })] })] }), newsShow && SP_JSX.jsx(NewsBar, { appid: appid })] }));
+    return (SP_JSX.jsxs("div", { className: `vz-root${accent ? " vz-tinted" : ""}`, ref: root, style: accentStyle(accent), children: [SP_JSX.jsx("style", { children: pageCss() }), SP_JSX.jsxs(DFL.Focusable, { className: `vz-cols${ach === null ? " vz-solo" : ""}`, "flow-children": "row", ...hub, children: [ach ? (SP_JSX.jsxs(DFL.Focusable, { className: `vz-ach vz-${medal(ach.achieved, ach.total) ?? "none"}`, noFocusRing: true, onActivate: () => DFL.Navigation.Navigate(`/library/app/${appid}/achievements/my/individual`), onOKActionDescription: t.seeAllAchievements, children: [SP_JSX.jsxs("div", { className: "vz-ach-head", children: [SP_JSX.jsx(Ring, { share: share }), SP_JSX.jsxs("div", { className: "vz-ach-sum", children: [SP_JSX.jsxs("div", { className: "vz-ach-count", children: [SP_JSX.jsx("span", { className: "vz-ach-n", children: ach.achieved }), SP_JSX.jsxs("span", { className: "vz-ach-of", children: ["/", ach.total] })] }), SP_JSX.jsx("div", { className: "vz-ach-label", children: ach.achieved === ach.total ? t.platinum : t.achievements })] })] }), next.length === 0 && (SP_JSX.jsx("div", { className: "vz-ach-note", children: left > 0 ? t.hiddenLeft(left) : t.allEarned })), (ach.recent ?? ach.rarest) && (SP_JSX.jsx(AchList, { caption: ach.recent ? t.mostRecent : t.rarest, items: [(ach.recent ?? ach.rarest)] })), next.length > 0 && SP_JSX.jsx(AchList, { caption: t.upNext, items: next.slice(0, 1) })] })) : ach === null ? null : (SP_JSX.jsx("div", { className: "vz-ach vz-ach-quiet", children: achFailed ? t.achievementsUnavailable : t.loadingAchievements })), SP_JSX.jsxs("div", { className: "vz-about", children: [SP_JSX.jsx(GameBox, { appid: appid, name: facts.name }), ach === null && SP_JSX.jsx("div", { className: "vz-ach-quiet", children: t.noAchievements })] })] }), newsShow && SP_JSX.jsx(NewsBar, { appid: appid, hub: hub }), hubButton && pageEl && SP_JSX.jsx(HubIcon, { page: pageEl, appid: appid })] }));
 });
 // A captioned list of achievements: the badge (in color when earned), the name and the share of players.
 function AchList({ caption, items }) {
@@ -4408,16 +4474,6 @@ class Guard extends SP_REACT.Component {
     }
 }
 
-// X on a Steam game page opens the game's Community Hub (activity, guides, screenshots, discussions)
-// in Steam's web view: with the page locked in place, Steam's own way down to it is out of reach.
-// It wraps the page body without drawing anything itself, so every button on the page counts.
-function HubKey({ appid, children }) {
-    const { hubButton } = useSettings();
-    if (!hubButton)
-        return SP_JSX.jsx(SP_JSX.Fragment, { children: children });
-    return (SP_JSX.jsx(DFL.Focusable, { noFocusRing: true, style: { display: "contents" }, onSecondaryButton: () => safe(() => DFL.Navigation.NavigateToSteamWeb(`https://steamcommunity.com/app/${appid}`), undefined), onSecondaryActionDescription: t.hub, children: children }));
-}
-
 const ROUTE = "/library/app/:appid";
 const HOME = "/library/home";
 // Steam store games only: shortcuts (Tender/RomM and other non-Steam apps) keep their own page untouched.
@@ -4570,8 +4626,7 @@ function afterBody(props, out) {
             key: "vistazo-tabs", appid: overview.appid, sticky: !!props.bStickyHeader,
         }, children[idx]);
     }
-    // Y anywhere on the page (the Play button included) opens the game's Community Hub.
-    return SP_REACT.createElement(HubKey, { appid: overview.appid }, out);
+    return out;
 }
 function afterDetails(props, out) {
     if (!isSteamGame(props?.overview))

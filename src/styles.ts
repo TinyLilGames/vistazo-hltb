@@ -61,6 +61,8 @@ ${art} {
   height: var(--vz-page-h, 100vh) !important;
   overflow: hidden;
   z-index: 0;
+  /* Only a picture: a finger or the pointer goes through it to the buttons and panel. */
+  pointer-events: none;
 }
 ${page} ${c(hd.ImgBlur)} {
   display: none !important;

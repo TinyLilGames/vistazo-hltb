@@ -5,7 +5,7 @@ import { cachedNews, loadNews, newsUrl, type NewsPost } from "./news";
 import { safe } from "./safe";
 
 // A bar across the bottom of the game page: the latest posts from the game's developers. A opens one.
-export function NewsBar({ appid }: { appid: number }) {
+export function NewsBar({ appid, hub }: { appid: number; hub?: object }) {
   const [posts, setPosts] = useState<NewsPost[]>(() => cachedNews(appid) ?? []);
   useEffect(() => {
     let live = true;
@@ -17,7 +17,7 @@ export function NewsBar({ appid }: { appid: number }) {
   }, [appid]);
   if (!posts.length) return null;
   return (
-    <Focusable className="vz-news" flow-children="row">
+    <Focusable className="vz-news" flow-children="row" {...hub}>
       <span className="vz-news-cap">{t.newsLabel}</span>
       {posts.map((p) => (
         <Focusable
