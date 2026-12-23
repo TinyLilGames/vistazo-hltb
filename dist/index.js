@@ -171,6 +171,12 @@ const es = {
     gfnAsked: "Decky te pedirá confirmar.",
     gfnUpToDate: "Está al día.",
     gfnFailed: "No se pudo consultar GitHub.",
+    infoLabel: "Datos del juego",
+    infoDesc: "Año, desarrollador, género y una descripción en la página de un juego que no es de Steam, de Wikipedia. Se busca por el nombre del juego, así que puede fallar.",
+    infoCredit: "Texto de Wikipedia (CC BY-SA 4.0)",
+    lockSection: "Juegos que no son de Steam",
+    lockLabel: "Fijar páginas de juegos que no son de Steam",
+    lockDesc: "La página de un juego emulado o añadido a mano se queda quieta, sin deslizarse hacia arriba. Conserva la página de Steam.",
     hubLabel: "Botón del Hub",
     hubDesc: "En la página de un juego de Steam, un botón junto al del mando abre su Hub de la comunidad (actividad, guías, capturas, debates). X hace lo mismo desde el panel.",
     shelvesSection: "Estanterías",
@@ -374,6 +380,12 @@ const en = {
     gfnAsked: "Decky will ask you to confirm.",
     gfnUpToDate: "Up to date.",
     gfnFailed: "Couldn't reach GitHub.",
+    infoLabel: "Game info",
+    infoDesc: "Year, developer, genre and a description on a non-Steam game's page, from Wikipedia. It looks the game up by name, so it can miss.",
+    infoCredit: "Text from Wikipedia (CC BY-SA 4.0)",
+    lockSection: "Non-Steam games",
+    lockLabel: "Lock non-Steam game pages",
+    lockDesc: "The page of an emulated or manually added game stays put instead of sliding up. It keeps Steam's own page.",
     hubLabel: "Hub button",
     hubDesc: "On a Steam game page, a button beside the controller button opens its Community Hub (activity, guides, screenshots, discussions). X does the same from the panel.",
     shelvesSection: "Shelves",
@@ -575,15 +587,15 @@ const CAPSULES = ["normal", "large", "xl"];
 // Cover height in px (the width follows: 2:3). Stock Vistazo is 150.
 const CAPSULE_H = { normal: 150, large: 210, xl: 260 };
 const AVATARS = ["round", "rounded", "steam"];
-const KEY$2 = "vistazo:settings";
-const DEFAULTS = { aOpensPage: false, shelves: ["installed"], shelfLibrary: true, shelfStore: true, geforceNow: false, gfnPlay: false, avatar: "round", capsule: "large", accentAuto: true, hubButton: true, newsShow: true, hltbShow: true, progressShow: true, statsX: 50, statsY: 100,
+const KEY$3 = "vistazo:settings";
+const DEFAULTS = { aOpensPage: false, shelves: ["installed"], shelfLibrary: true, shelfStore: true, geforceNow: false, gfnPlay: false, avatar: "round", capsule: "large", accentAuto: true, hubButton: true, lockShortcuts: true, shortcutInfo: true, newsShow: true, hltbShow: true, progressShow: true, statsX: 50, statsY: 100,
     hltbMain: true, hltbMainPlus: true, hltbComplete: true, hltbAllStyles: true, hltbDetails: true,
     hltbCustom: false, hltbTextShadow: false, hltbTextScale: 100, hltbX: 50, hltbY: 45,
     players: true, playersIcon: "dot", playersAnimate: true, playersSize: 1, playersHideOnline: false, playersX: 50, playersY: 0,
     playersRounded: true, playersCustomColors: false, playersBadgeColor: "#4B9EEA", playersTextColor: "#FFFFFF", playersIconColor: "#4CAF50",
 };
 function read() {
-    const saved = safe(() => JSON.parse(localStorage.getItem(KEY$2) ?? "null"), {});
+    const saved = safe(() => JSON.parse(localStorage.getItem(KEY$3) ?? "null"), {});
     const out = { ...DEFAULTS };
     for (const k of Object.keys(DEFAULTS)) {
         const v = saved[k];
@@ -620,7 +632,7 @@ function setSetting(key, value) {
         return;
     current = { ...current, [key]: value };
     try {
-        localStorage.setItem(KEY$2, JSON.stringify(current));
+        localStorage.setItem(KEY$3, JSON.stringify(current));
     }
     catch {
         /* storage unavailable: the choice lasts until Steam restarts */
@@ -1630,19 +1642,19 @@ const BADGE = { veryHigh: "#e80e0e", high: "#CFB53B", medium: "#A6A6A6", low: "#
 const badgeColor = (n) => (n > 50000 ? BADGE.veryHigh : n > 10000 ? BADGE.high : n > 5000 ? BADGE.medium : n > 1000 ? BADGE.low : BADGE.normal);
 const formatCount = (n) => new Intl.NumberFormat("en-US").format(n);
 const chartsUrl = (appid) => `https://steamcharts.com/app/${appid}`;
-const cache$1 = new Map();
+const cache$2 = new Map();
 const clearPlayerCache = () => {
-    cache$1.clear();
+    cache$2.clear();
 };
 async function fetchPlayerCount(appid, force = false) {
-    const hit = cache$1.get(appid);
+    const hit = cache$2.get(appid);
     if (hit && !force && Date.now() - hit.at < TTL)
         return hit.count;
     try {
         const response = await fetchNoCors(`${API}?appid=${appid}`, { method: "GET", headers: { Accept: "application/json" } });
         const data = JSON.parse(await response.text());
         if (data?.response?.result === 1 && typeof data.response.player_count === "number") {
-            cache$1.set(appid, { at: Date.now(), count: data.response.player_count });
+            cache$2.set(appid, { at: Date.now(), count: data.response.player_count });
             return data.response.player_count;
         }
     }
@@ -1653,10 +1665,10 @@ async function fetchPlayerCount(appid, force = false) {
 }
 // undefined while it loads; null when Steam has no number for this game.
 function usePlayerCount(appid, enabled) {
-    const [count, set] = SP_REACT.useState(cache$1.get(appid)?.count);
+    const [count, set] = SP_REACT.useState(cache$2.get(appid)?.count);
     SP_REACT.useEffect(() => {
         let alive = true;
-        set(cache$1.get(appid)?.count);
+        set(cache$2.get(appid)?.count);
         if (!enabled)
             return;
         const tick = (force) => fetchPlayerCount(appid, force).then((c) => alive && set(c));
@@ -1903,10 +1915,10 @@ function HubIcon({ page, appid }) {
 const COUNT = 3;
 const MAX_AGE_DAYS = 180; // a game that has been quiet longer than this shows no bar
 const KEEP_MS = 30 * 60 * 1000;
-const cache = new Map();
+const cache$1 = new Map();
 const pending$1 = new Map();
 const cachedNews = (appid) => {
-    const c = cache.get(appid);
+    const c = cache$1.get(appid);
     return c && Date.now() - c.at < KEEP_MS ? c.posts : undefined;
 };
 const newsUrl = (appid, gid) => `https://store.steampowered.com/news/app/${appid}/view/${gid}`;
@@ -1930,7 +1942,7 @@ function loadNews(appid) {
     if (!p) {
         p = fetchNews(appid)
             .then((posts) => {
-            cache.set(appid, { at: Date.now(), posts });
+            cache$1.set(appid, { at: Date.now(), posts });
             return posts;
         })
             .catch(() => [])
@@ -2623,6 +2635,170 @@ function AchList({ caption, items }) {
                                 ? pct(a.globalPercent)
                                 : "" })] }, a.id)))] }));
 }
+
+// Keeps a non-Steam game's page (an emulated game, a shortcut) from sliding up and down: the page is
+// one screen, as Vistazo's own are. It draws nothing and wraps nothing, so touch and the gamepad
+// reach Steam's own buttons as before; it only fixes the page it sits in. (Steam may scroll the page
+// by code when focus moves; "clip" stops that, and the snap-back catches anything left.)
+function PageLock() {
+    const ref = SP_REACT.useRef(null);
+    SP_REACT.useLayoutEffect(() => {
+        const el = ref.current;
+        const page = el && pageOf(el);
+        if (!page)
+            return;
+        page.style.setProperty("overflow", "clip", "important");
+        page.scrollTop = 0;
+        const snap = () => {
+            if (page.scrollTop)
+                page.scrollTop = 0;
+        };
+        page.addEventListener("scroll", snap, { passive: true });
+        return () => {
+            page.removeEventListener("scroll", snap);
+            page.style.removeProperty("overflow");
+        };
+    }, []);
+    return SP_JSX.jsx("div", { ref: ref, style: { display: "none" } });
+}
+
+const KEY$2 = "vistazo:game-info";
+const FOUND_MS = 30 * 24 * 3600e3;
+const MISSED_MS = 3 * 24 * 3600e3; // a game that was not found is looked for again after a few days
+const TIMEOUT_MS$1 = 10000;
+let cache = safe(() => JSON.parse(localStorage.getItem(KEY$2) ?? "{}") ?? {}, {});
+const running = new Map();
+// "Chrono Trigger (USA).sfc" -> "Chrono Trigger": file endings and the (region) [tags] of a rom name.
+const cleanName = (raw) => raw
+    .replace(/\.[a-z0-9]{2,4}$/i, "")
+    .replace(/[([{][^)\]}]*[)\]}]/g, " ")
+    .replace(/_/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+async function getJson$1(url) {
+    const timeout = new Promise((_, no) => setTimeout(() => no(new Error("timeout")), TIMEOUT_MS$1));
+    const res = await Promise.race([fetchNoCors(url), timeout]);
+    if (res.status !== 200)
+        throw new Error(`http ${res.status}`);
+    return Promise.race([res.json(), timeout]);
+}
+const WIKI = "https://en.wikipedia.org/w/api.php?format=json&origin=*";
+const DATA = "https://www.wikidata.org/w/api.php?format=json&origin=*";
+// The best article for the name: one whose title is the name (maybe with "(video game)" after it) and
+// whose text says it is a game.
+function pick(pages, name) {
+    const want = norm(name);
+    const sorted = [...pages].sort((a, b) => (a.index ?? 99) - (b.index ?? 99));
+    return (sorted.find((p) => {
+        const title = norm(String(p.title ?? "").replace(/\s*\([^)]*\)\s*$/, ""));
+        return title === want && /game/i.test(String(p.extract ?? "") + String(p.title ?? ""));
+    }) ?? null);
+}
+const claimIds = (claims, prop) => (claims?.[prop] ?? []).map((c) => c?.mainsnak?.datavalue?.value?.id).filter(Boolean);
+async function lookup$1(name) {
+    const found = await getJson$1(`${WIKI}&action=query&generator=search&gsrsearch=${encodeURIComponent(name + " video game")}&gsrlimit=5` +
+        `&prop=extracts|pageprops&exintro=1&explaintext=1&exsentences=3&exlimit=5&ppprop=wikibase_item`);
+    const page = pick(Object.values(found?.query?.pages ?? {}), name);
+    if (!page)
+        return null;
+    const blurb = String(page.extract ?? "").replace(/\s+/g, " ").trim();
+    const info = { title: String(page.title), blurb, year: "", developer: "", genre: "", platform: "" };
+    const qid = page.pageprops?.wikibase_item;
+    if (qid && /^Q\d+$/.test(qid)) {
+        const entity = await getJson$1(`${DATA}&action=wbgetentities&ids=${qid}&props=claims`);
+        const claims = entity?.entities?.[qid]?.claims;
+        const years = (claims?.P577 ?? [])
+            .map((c) => /^\+(\d{4})/.exec(String(c?.mainsnak?.datavalue?.value?.time ?? ""))?.[1])
+            .filter(Boolean)
+            .map(Number);
+        if (years.length)
+            info.year = String(Math.min(...years));
+        const dev = claimIds(claims, "P178").slice(0, 2);
+        const genre = claimIds(claims, "P136").slice(0, 2);
+        const plat = claimIds(claims, "P400").slice(0, 3);
+        const ids = [...new Set([...dev, ...genre, ...plat])];
+        if (ids.length) {
+            const labels = await getJson$1(`${DATA}&action=wbgetentities&ids=${ids.join("|")}&props=labels&languages=en`);
+            const label = (id) => String(labels?.entities?.[id]?.labels?.en?.value ?? "");
+            info.developer = dev.map(label).filter(Boolean).join(", ");
+            info.genre = genre.map(label).filter(Boolean).join(", ");
+            info.platform = plat.map(label).filter(Boolean).join(", ");
+        }
+    }
+    return info.blurb || info.year || info.developer ? info : null;
+}
+// From the saved answer when it is recent, otherwise from the web (once at a time per game).
+function getGameInfo(rawName) {
+    const name = cleanName(rawName);
+    if (name.length < 2)
+        return Promise.resolve(null);
+    const key = norm(name);
+    const hit = cache[key];
+    if (hit && Date.now() - hit.at < (hit.info ? FOUND_MS : MISSED_MS))
+        return Promise.resolve(hit.info);
+    let p = running.get(key);
+    if (!p) {
+        p = lookup$1(name)
+            .then((info) => {
+            cache = { ...cache, [key]: { at: Date.now(), info } };
+            safe(() => localStorage.setItem(KEY$2, JSON.stringify(cache)), undefined);
+            return info;
+        })
+            .catch((e) => {
+            console.warn("[Vistazo] game info", e); // not saved: it is tried again the next time
+            return null;
+        })
+            .finally(() => running.delete(key));
+        running.set(key, p);
+    }
+    return p;
+}
+
+// A card on a non-Steam game's page (Steam shows nothing about those games): year, developer, genre and
+// platform, and a short description, in the bottom left of the first screen. It only shows; it takes
+// no focus and no touches, so Steam's own page works as before.
+function InfoCard({ name }) {
+    const marker = SP_REACT.useRef(null);
+    const [page, setPage] = SP_REACT.useState(null);
+    const [info, setInfo] = SP_REACT.useState(null);
+    SP_REACT.useLayoutEffect(() => {
+        const el = marker.current;
+        const p = el && pageOf(el);
+        if (!p)
+            return;
+        if (getComputedStyle(p).position === "static")
+            p.style.setProperty("position", "relative");
+        setPage(p);
+    }, []);
+    SP_REACT.useEffect(() => {
+        let alive = true;
+        getGameInfo(name).then((i) => alive && setInfo(i));
+        return () => void (alive = false);
+    }, [name]);
+    const facts = info ? [info.year, info.developer, info.genre, info.platform].filter(Boolean).join("  ·  ") : "";
+    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { ref: marker, style: { display: "none" } }), page &&
+                info &&
+                SP_REACTDOM.createPortal(SP_JSX.jsxs("div", { className: "vz-info", children: [SP_JSX.jsx("style", { children: CSS$1 }), facts && SP_JSX.jsx("div", { className: "vz-info-facts", children: facts }), info.blurb && SP_JSX.jsx("div", { className: "vz-info-blurb", children: info.blurb }), SP_JSX.jsx("div", { className: "vz-info-credit", children: t.infoCredit })] }), page)] }));
+}
+const CSS$1 = `
+.vz-info {
+  position: absolute;
+  left: 4vw;
+  bottom: 84px;
+  width: min(46vw, 640px);
+  z-index: 3;
+  pointer-events: none;
+  color: #fff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+}
+.vz-info-facts { font-size: 15px; font-weight: 600; opacity: 0.95; margin-bottom: 6px; }
+.vz-info-blurb {
+  font-size: 14px; line-height: 1.4; opacity: 0.85;
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+}
+.vz-info-credit { font-size: 11px; opacity: 0.45; margin-top: 6px; }
+`;
 
 // Recent clients inline the header classes instead of exporting a CSS module.
 // The search container and avatar markup still identify the bar in that case.
@@ -4827,7 +5003,7 @@ function SettingsPanel() {
         : "";
     const PARENT = { hltb: "page", players: "page", layout: "page" };
     const back = () => open(group ? PARENT[group] ?? null : null);
-    const pageMenu = (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.PanelSection, { title: t.hub, children: toggle("hubButton", t.hubLabel, t.hubDesc) }), SP_JSX.jsxs(DFL.PanelSection, { title: t.boxItemsSection, children: [toggle("players", t.playersShowLabel, t.playersShowDesc), toggle("hltbShow", t.hltbShowLabel, t.hltbShowDesc), toggle("progressShow", t.progressLabel, t.progressDesc), toggle("newsShow", t.newsShowLabel, t.newsShowDesc)] }), SP_JSX.jsxs(DFL.PanelSection, { title: t.accentLabel, children: [toggle("accentAuto", t.accentAutoLabel, t.accentAutoDesc), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ButtonItem, { layout: "below", onClick: clearAccents, children: t.accentReset }) })] }), SP_JSX.jsxs(DFL.PanelSection, { title: t.groupBoxTitle, children: [row("hltb", t.hltbSection, hltbSummary), row("players", t.playersSection, s.players ? t.playersIconNames[s.playersIcon] : ""), row("layout", t.layoutSection, "")] })] }));
+    const pageMenu = (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.PanelSection, { title: t.lockSection, children: [toggle("lockShortcuts", t.lockLabel, t.lockDesc), toggle("shortcutInfo", t.infoLabel, t.infoDesc)] }), SP_JSX.jsx(DFL.PanelSection, { title: t.hub, children: toggle("hubButton", t.hubLabel, t.hubDesc) }), SP_JSX.jsxs(DFL.PanelSection, { title: t.boxItemsSection, children: [toggle("players", t.playersShowLabel, t.playersShowDesc), toggle("hltbShow", t.hltbShowLabel, t.hltbShowDesc), toggle("progressShow", t.progressLabel, t.progressDesc), toggle("newsShow", t.newsShowLabel, t.newsShowDesc)] }), SP_JSX.jsxs(DFL.PanelSection, { title: t.accentLabel, children: [toggle("accentAuto", t.accentAutoLabel, t.accentAutoDesc), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ButtonItem, { layout: "below", onClick: clearAccents, children: t.accentReset }) })] }), SP_JSX.jsxs(DFL.PanelSection, { title: t.groupBoxTitle, children: [row("hltb", t.hltbSection, hltbSummary), row("players", t.playersSection, s.players ? t.playersIconNames[s.playersIcon] : ""), row("layout", t.layoutSection, "")] })] }));
     const body = group === "home" ? home : group === "look" ? look : group === "page" ? pageMenu : group === "layout" ? SP_JSX.jsx(LayoutSettings, {}) : group === "hltb" ? SP_JSX.jsx(HltbSettings, {}) : group === "players" ? SP_JSX.jsx(PlayersSettings, {}) : null;
     if (body)
         return (SP_JSX.jsxs(DFL.Focusable, { onCancelButton: back, children: [SP_JSX.jsx(DFL.PanelSection, { children: SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.Field, { focusable: true, highlightOnFocus: true, onActivate: back, onClick: back, label: `‹  ${group && PARENT[group] ? t.groupPage : t.settingsBack}`, bottomSeparator: "none" }) }) }), body] }));
@@ -5047,9 +5223,28 @@ function afterBody(props, out) {
     }
     return out;
 }
-function afterDetails(props, out) {
-    if (!isSteamGame(props?.overview))
+// A non-Steam game's body keeps Steam's own page; only a lock (nothing drawn) is added to it.
+function afterShortcutBody(props, out) {
+    const kids = out?.props?.children;
+    if (!out?.props || (Array.isArray(kids) && kids.some((c) => c?.key === "vistazo-lock")))
         return out;
+    const s = settings();
+    const name = String(props?.overview?.display_name ?? "");
+    const extra = [
+        s.lockShortcuts && SP_REACT.createElement(Guard, { name: "page lock", key: "vistazo-lock" }, SP_REACT.createElement(PageLock)),
+        s.shortcutInfo && name && SP_REACT.createElement(Guard, { name: "game info", key: "vistazo-info" }, SP_REACT.createElement(InfoCard, { name })),
+    ].filter(Boolean);
+    if (!extra.length)
+        return out;
+    return { ...out, props: { ...out.props, children: [...(Array.isArray(kids) ? kids : [kids]), ...extra] } };
+}
+function afterDetails(props, out) {
+    if (!isSteamGame(props?.overview)) {
+        if (props?.overview && (settings().lockShortcuts || settings().shortcutInfo))
+            for (const body of findAll(out, isBody))
+                wrapType(body, "lock", afterShortcutBody);
+        return out;
+    }
     for (const body of findAll(out, isBody))
         wrapType(body, "body", afterBody);
     return out;

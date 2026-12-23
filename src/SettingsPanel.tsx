@@ -122,6 +122,10 @@ export function SettingsPanel() {
   const back = () => open(group ? PARENT[group] ?? null : null);
   const pageMenu = (
     <>
+    <PanelSection title={t.lockSection}>
+      {toggle("lockShortcuts", t.lockLabel, t.lockDesc)}
+      {toggle("shortcutInfo", t.infoLabel, t.infoDesc)}
+    </PanelSection>
     <PanelSection title={t.hub}>
       {toggle("hubButton", t.hubLabel, t.hubDesc)}
     </PanelSection>

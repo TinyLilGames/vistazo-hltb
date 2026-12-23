@@ -76,3 +76,7 @@ By m4rz3r0, as Vistazo 0.21.5. The add-on contract (`src/addons.ts`), the way an
 (`src/Panel.tsx`, `src/index.tsx`), its shelves on the home (`src/home/data.ts`) and the installer of the add-on from its GitHub
 release (`src/addonList.ts`) follow Vistazo's own, cut down to what the GeForce NOW add-on uses. The add-on itself is a separate
 plugin and is not part of this one.
+
+## Wikipedia and Wikidata (game info)
+The year, developer, genre, platform and description shown on non-Steam game pages (`src/gameInfo.ts`) come from Wikipedia
+(text under CC BY-SA 4.0) and Wikidata (CC0), through their public APIs.

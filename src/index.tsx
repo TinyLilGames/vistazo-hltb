@@ -7,6 +7,8 @@ import {
 } from "@decky/ui";
 import { createElement } from "react";
 import { Panel, RowActions } from "./Panel";
+import { PageLock } from "./PageLock";
+import { InfoCard } from "./InfoCard";
 import { openAddons } from "./addons";
 import { onSettings, settings } from "./settings";
 import { watchHeader } from "./header";
@@ -207,8 +209,26 @@ function afterBody(props: any, out: any) {
   return out;
 }
 
+// A non-Steam game's body keeps Steam's own page; only a lock (nothing drawn) is added to it.
+function afterShortcutBody(props: any, out: any) {
+  const kids = out?.props?.children;
+  if (!out?.props || (Array.isArray(kids) && kids.some((c: any) => c?.key === "vistazo-lock"))) return out;
+  const s = settings();
+  const name = String(props?.overview?.display_name ?? "");
+  const extra = [
+    s.lockShortcuts && createElement(Guard, { name: "page lock", key: "vistazo-lock" }, createElement(PageLock)),
+    s.shortcutInfo && name && createElement(Guard, { name: "game info", key: "vistazo-info" }, createElement(InfoCard, { name })),
+  ].filter(Boolean);
+  if (!extra.length) return out;
+  return { ...out, props: { ...out.props, children: [...(Array.isArray(kids) ? kids : [kids]), ...extra] } };
+}
+
 function afterDetails(props: any, out: any) {
-  if (!isSteamGame(props?.overview)) return out;
+  if (!isSteamGame(props?.overview)) {
+    if (props?.overview && (settings().lockShortcuts || settings().shortcutInfo))
+      for (const body of findAll(out, isBody)) wrapType(body, "lock", afterShortcutBody);
+    return out;
+  }
   for (const body of findAll(out, isBody)) wrapType(body, "body", afterBody);
   return out;
 }
