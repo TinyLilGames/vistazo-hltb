@@ -1,5 +1,3 @@
 ## What's new
 
-- **Play with GeForce NOW (optional):** with the GeForce NOW switch on, a new "Play with GeForce NOW" switch makes the play button on the home screen start games through the add-on instead of Steam, when the add-on has a way to start that game; if it doesn't, the game starts through Steam as usual. It works on whichever button plays (A, or X when A opens the game page). Each game can differ: the capsule's Y menu has a "GeForce NOW by default" item that overrides the setting for that game, and the button hint reads "Play on GeForce NOW" when it applies
-- **Store tab keeps its capsules:** the wishlist sale capsules from the last check are saved and shown at once; a check in the background updates them only if the sales changed, and a failed check keeps them. The wishlist is also checked a few seconds after the home loads, and not again within 5 minutes
-- **GeForce NOW (optional):** a settings switch, off by default, that lets the separate "Vistazo GeForce NOW" add-on by m4rz3r0 add its button beside Play and its own shelf. The settings row installs or updates the add-on through Decky
+- **Hub button spacing:** the Hub button now sits exactly as far from the controller button as the controller button is from the settings button (measured from Steam's own row), so the three line up evenly

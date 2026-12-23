@@ -1830,15 +1830,17 @@ function leftOf(page, el) {
 function HubIcon({ page, appid }) {
     const [spot, setSpot] = SP_REACT.useState(null);
     const place = () => {
-        const ref = steamButtons(page)[0];
+        const [ref, next2] = steamButtons(page);
         const host = ref?.parentElement;
         if (!ref || !host)
             return setSpot(null);
         const size = ref.offsetWidth;
+        // The same space Steam leaves between its own two buttons, measured, so the row looks evenly spaced.
+        const gap = next2 && next2.parentElement === host ? Math.max(0, next2.offsetLeft - (ref.offsetLeft + ref.offsetWidth)) : 10;
         const svg = ref.querySelector("svg");
         const next = {
             host,
-            left: ref.offsetLeft - size - 8,
+            left: ref.offsetLeft - size - gap,
             top: ref.offsetTop,
             size,
             icon: Math.round(svg?.getBoundingClientRect().width || size * 0.5),
