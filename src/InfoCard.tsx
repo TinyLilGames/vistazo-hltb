@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { GameInfo, getGameInfo } from "./gameInfo";
-import { pageOf } from "./Panel";
+import { pageNear } from "./Panel";
 import { t } from "./i18n";
 
 // A card on a non-Steam game's page (Steam shows nothing about those games): year, developer, genre and
@@ -14,10 +14,17 @@ export function InfoCard({ name }: { name: string }) {
 
   useLayoutEffect(() => {
     const el = marker.current;
-    const p = el && pageOf(el);
-    if (!p) return;
-    if (getComputedStyle(p).position === "static") p.style.setProperty("position", "relative");
-    setPage(p);
+    if (!el) return;
+    const find = () => {
+      const p = pageNear(el);
+      if (!p) return false;
+      if (getComputedStyle(p).position === "static") p.style.setProperty("position", "relative");
+      setPage(p);
+      return true;
+    };
+    let tries = 0;
+    const timer = find() ? 0 : window.setInterval(() => (find() || ++tries > 10) && clearInterval(timer), 300);
+    return () => clearInterval(timer);
   }, []);
   useEffect(() => {
     let alive = true;

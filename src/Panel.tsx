@@ -70,6 +70,19 @@ export function Ring({ share }: { share: number }) {
 export const pageOf = (el: HTMLElement) =>
   el.closest(`.${ad.ScrollContainer}`) as HTMLElement | null;
 
+// The page next to an element that may sit beside it, not inside it (a non-Steam game's page, where
+// our pieces are added to the page's own parent): the page around it, else the first one in the nearest
+// parent that has one.
+export function pageNear(el: HTMLElement): HTMLElement | null {
+  const around = pageOf(el);
+  if (around) return around;
+  for (let p = el.parentElement; p; p = p.parentElement) {
+    const inside = p.querySelector<HTMLElement>(`.${ad.ScrollContainer}`);
+    if (inside) return inside;
+  }
+  return null;
+}
+
 // The panel fills the first screen exactly, whatever rows Steam adds above (family library, cloud…):
 // the page is that one screen, with nothing below it to scroll to.
 // The game page can carry a "From your Steam library" line, and with family sharing a "preferred copy" option. It takes a row of room the achievements need,

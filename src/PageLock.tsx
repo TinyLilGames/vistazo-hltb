@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
-import { pageOf } from "./Panel";
+import { pageNear } from "./Panel";
 
 // Keeps a non-Steam game's page (an emulated game, a shortcut) from sliding up and down: the page is
 // one screen, as Vistazo's own are. It draws nothing and wraps nothing, so touch and the gamepad
@@ -9,17 +9,26 @@ export function PageLock() {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const el = ref.current;
-    const page = el && pageOf(el);
-    if (!page) return;
-    page.style.setProperty("overflow", "clip", "important");
-    page.scrollTop = 0;
+    if (!el) return;
+    let page: HTMLElement | null = null;
     const snap = () => {
-      if (page.scrollTop) page.scrollTop = 0;
+      if (page?.scrollTop) page.scrollTop = 0;
     };
-    page.addEventListener("scroll", snap, { passive: true });
+    // The page may be drawn a moment after this piece: look again a few times.
+    const lock = () => {
+      page = pageNear(el);
+      if (!page) return false;
+      page.style.setProperty("overflow", "clip", "important");
+      page.scrollTop = 0;
+      page.addEventListener("scroll", snap, { passive: true });
+      return true;
+    };
+    let tries = 0;
+    const timer = lock() ? 0 : window.setInterval(() => (lock() || ++tries > 10) && clearInterval(timer), 300);
     return () => {
-      page.removeEventListener("scroll", snap);
-      page.style.removeProperty("overflow");
+      clearInterval(timer);
+      page?.removeEventListener("scroll", snap);
+      page?.style.removeProperty("overflow");
     };
   }, []);
   return <div ref={ref} style={{ display: "none" }} />;

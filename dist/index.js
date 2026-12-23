@@ -2375,6 +2375,20 @@ function Ring({ share }) {
     return (SP_JSX.jsxs("svg", { className: "vz-ring", viewBox: "0 0 54 54", "aria-hidden": "true", children: [SP_JSX.jsx("circle", { cx: "27", cy: "27", r: r, className: "vz-ring-track" }), share > 0 && (SP_JSX.jsx("circle", { cx: "27", cy: "27", r: r, className: "vz-ring-fill", strokeDasharray: `${(c * Math.min(100, share)) / 100} ${c}`, transform: "rotate(-90 27 27)" })), done ? (SP_JSX.jsx("g", { className: "vz-ring-gem", transform: "translate(10.2 10.2) scale(1.4)", children: SP_JSX.jsx(GemShape, {}) })) : (SP_JSX.jsx("text", { x: "27", y: "27", className: "vz-ring-text", dominantBaseline: "central", textAnchor: "middle", children: pct(Math.floor(share)) }))] }));
 }
 const pageOf = (el) => el.closest(`.${ad.ScrollContainer}`);
+// The page next to an element that may sit beside it, not inside it (a non-Steam game's page, where
+// our pieces are added to the page's own parent): the page around it, else the first one in the nearest
+// parent that has one.
+function pageNear(el) {
+    const around = pageOf(el);
+    if (around)
+        return around;
+    for (let p = el.parentElement; p; p = p.parentElement) {
+        const inside = p.querySelector(`.${ad.ScrollContainer}`);
+        if (inside)
+            return inside;
+    }
+    return null;
+}
 // The panel fills the first screen exactly, whatever rows Steam adds above (family library, cloud…):
 // the page is that one screen, with nothing below it to scroll to.
 // The game page can carry a "From your Steam library" line, and with family sharing a "preferred copy" option. It takes a row of room the achievements need,
@@ -2644,19 +2658,29 @@ function PageLock() {
     const ref = SP_REACT.useRef(null);
     SP_REACT.useLayoutEffect(() => {
         const el = ref.current;
-        const page = el && pageOf(el);
-        if (!page)
+        if (!el)
             return;
-        page.style.setProperty("overflow", "clip", "important");
-        page.scrollTop = 0;
+        let page = null;
         const snap = () => {
-            if (page.scrollTop)
+            if (page?.scrollTop)
                 page.scrollTop = 0;
         };
-        page.addEventListener("scroll", snap, { passive: true });
+        // The page may be drawn a moment after this piece: look again a few times.
+        const lock = () => {
+            page = pageNear(el);
+            if (!page)
+                return false;
+            page.style.setProperty("overflow", "clip", "important");
+            page.scrollTop = 0;
+            page.addEventListener("scroll", snap, { passive: true });
+            return true;
+        };
+        let tries = 0;
+        const timer = lock() ? 0 : window.setInterval(() => (lock() || ++tries > 10) && clearInterval(timer), 300);
         return () => {
-            page.removeEventListener("scroll", snap);
-            page.style.removeProperty("overflow");
+            clearInterval(timer);
+            page?.removeEventListener("scroll", snap);
+            page?.style.removeProperty("overflow");
         };
     }, []);
     return SP_JSX.jsx("div", { ref: ref, style: { display: "none" } });
@@ -2764,12 +2788,20 @@ function InfoCard({ name }) {
     const [info, setInfo] = SP_REACT.useState(null);
     SP_REACT.useLayoutEffect(() => {
         const el = marker.current;
-        const p = el && pageOf(el);
-        if (!p)
+        if (!el)
             return;
-        if (getComputedStyle(p).position === "static")
-            p.style.setProperty("position", "relative");
-        setPage(p);
+        const find = () => {
+            const p = pageNear(el);
+            if (!p)
+                return false;
+            if (getComputedStyle(p).position === "static")
+                p.style.setProperty("position", "relative");
+            setPage(p);
+            return true;
+        };
+        let tries = 0;
+        const timer = find() ? 0 : window.setInterval(() => (find() || ++tries > 10) && clearInterval(timer), 300);
+        return () => clearInterval(timer);
     }, []);
     SP_REACT.useEffect(() => {
         let alive = true;
@@ -5223,27 +5255,32 @@ function afterBody(props, out) {
     }
     return out;
 }
-// A non-Steam game's body keeps Steam's own page; only a lock (nothing drawn) is added to it.
-function afterShortcutBody(props, out) {
-    const kids = out?.props?.children;
-    if (!out?.props || (Array.isArray(kids) && kids.some((c) => c?.key === "vistazo-lock")))
-        return out;
+// A non-Steam game keeps Steam's own page. Two pieces that draw nothing over it are added next to the
+// page: the lock and the game info card. They sit in the details' own output, which is there whatever
+// the body of a shortcut's page looks like, and find the page from where they are.
+function shortcutExtras(overview) {
     const s = settings();
-    const name = String(props?.overview?.display_name ?? "");
-    const extra = [
+    const name = String(overview?.display_name ?? "");
+    return [
         s.lockShortcuts && SP_REACT.createElement(Guard, { name: "page lock", key: "vistazo-lock" }, SP_REACT.createElement(PageLock)),
         s.shortcutInfo && name && SP_REACT.createElement(Guard, { name: "game info", key: "vistazo-info" }, SP_REACT.createElement(InfoCard, { name })),
     ].filter(Boolean);
-    if (!extra.length)
-        return out;
-    return { ...out, props: { ...out.props, children: [...(Array.isArray(kids) ? kids : [kids]), ...extra] } };
 }
 function afterDetails(props, out) {
     if (!isSteamGame(props?.overview)) {
-        if (props?.overview && (settings().lockShortcuts || settings().shortcutInfo))
-            for (const body of findAll(out, isBody))
-                wrapType(body, "lock", afterShortcutBody);
-        return out;
+        const extra = props?.overview ? shortcutExtras(props.overview) : [];
+        if (extra.length && !reported.has("shortcut")) {
+            reported.add("shortcut");
+            console.info("[Vistazo] non-Steam page: lock and info added", props.overview.appid); // for a log, once
+        }
+        if (!extra.length || !out)
+            return out;
+        if (Array.isArray(out))
+            return [...out, ...extra];
+        const kids = out.props?.children;
+        if (!out.props || (Array.isArray(kids) && kids.some((c) => c?.key === "vistazo-lock" || c?.key === "vistazo-info")))
+            return out;
+        return { ...out, props: { ...out.props, children: [...(Array.isArray(kids) ? kids : kids == null ? [] : [kids]), ...extra] } };
     }
     for (const body of findAll(out, isBody))
         wrapType(body, "body", afterBody);
