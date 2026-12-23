@@ -282,6 +282,11 @@ function GfnSection() {
           </ButtonItem>
         </PanelSectionRow>
       )}
+      {s.geforceNow && (
+        <PanelSectionRow>
+          <ToggleField label={t.gfnPlayLabel} description={t.gfnPlayDesc} checked={s.gfnPlay} onChange={(v) => setSetting("gfnPlay", v)} />
+        </PanelSectionRow>
+      )}
       {s.geforceNow && Rows && (
         <Guard name="GeForce NOW settings">
           <Rows />

@@ -2,7 +2,8 @@ import { ACCENTS, MORE_ACCENTS, pickedAccent, setAccent, useAccent } from "../ac
 import { LINK_ART } from "./linkArt";
 import { playUi } from "../sounds";
 import { dealsNow, loadDeals, type Deal, type DealsState } from "./deals";
-import { useAddons } from "../addons";
+import { allAddons, useAddons } from "../addons";
+import { setCloudGame, useCloudPlay, wantsCloud } from "../gfnPlay";
 import { safe } from "../safe";
 import { focusedByMouse, followMouse, navFocus, wakeNavigation } from "../focus";
 import { locale, num, t } from "../i18n";
@@ -34,7 +35,7 @@ import {
 } from "./data";
 import { homeCss } from "./styles";
 import { topButton, topSearch } from "../topBar";
-import { CAPSULE_H, useSettings } from "../settings";
+import { CAPSULE_H, settings, useSettings } from "../settings";
 import { AchievementCount, DAY, Medal, loadCount, medal, runningAppIds, savedCount } from "../data";
 import { PlatinumIcon } from "../gem";
 
@@ -509,8 +510,13 @@ function openGameMenu(game: Game, running: boolean, e: any) {
     showContextMenu(
       <Menu label={game.name}>
         <MenuItem onSelected={() => (running ? openPage(appid) : launch(game))}>
-          {running ? t.backToGame : t.play}
+          {running ? t.backToGame : wantsCloud(appid) ? t.playCloud : t.play}
         </MenuItem>
+        {game.steam && settings().geforceNow && allAddons().some((a) => a.id === "geforcenow") && (
+          <MenuItem onSelected={() => setCloudGame(appid, !wantsCloud(appid))}>
+            {wantsCloud(appid) ? t.cloudOn : t.cloudOff}
+          </MenuItem>
+        )}
         <MenuItem onSelected={addTo}>{t.addTo}</MenuItem>
         <MenuItem onSelected={accentMenu}>{t.accentLabel}</MenuItem>
         {hasSteamGridDb() && (
@@ -541,19 +547,21 @@ const Cover = memo(
     game,
     first,
     running,
+    cloud,
     aOpensPage,
     onShow,
   }: {
     game: Game;
     first: boolean;
     running: boolean;
+    cloud: boolean;
     aOpensPage: boolean;
     onShow: (appid: number, e: any) => void;
   }) {
     const page = { run: () => openPage(game.appid), label: game.steam ? t.gamePage : t.open };
     const play = running
       ? { run: page.run, label: t.backToGame }
-      : { run: () => launch(game), label: t.play };
+      : { run: () => launch(game), label: cloud ? t.playCloud : t.play };
     const [a, x] = !game.steam ? [page, null] : aOpensPage ? [page, play] : [play, page];
     return (
       <Focusable
@@ -585,6 +593,7 @@ const Cover = memo(
     a.game.steam === b.game.steam &&
     a.first === b.first &&
     a.running === b.running &&
+    a.cloud === b.cloud &&
     a.aOpensPage === b.aOpensPage &&
     a.onShow === b.onShow,
 );
@@ -617,9 +626,12 @@ const DealCover = memo(
   (a, b) => a.deal.appid === b.deal.appid && a.deal.percent === b.deal.percent && a.onShow === b.onShow,
 );
 
+const sameDeals = (a: DealsState, b: DealsState) => a.status === b.status && JSON.stringify(a.deals) === JSON.stringify(b.deals);
+
 export function Home() {
   const settings = useSettings();
   const addonsRound = useAddons(); // the add-on's shelf comes and goes
+  useCloudPlay(); // a game's GeForce NOW choice changed
   const shelves = activeShelves(settings.shelves, settings);
   const [shelf, setShelf] = useState<ShelfId>(() =>
     shelves.some((s) => s.id === lastShelf) ? lastShelf : shelves[0].id,
@@ -634,11 +646,20 @@ export function Home() {
     if (shelf !== "store") return;
     let live = true;
     setDeals(dealsNow());
-    loadDeals().then((d) => live && setDeals(d));
+    // The saved capsules stay up while the store is asked; the row changes only if the sales did.
+    loadDeals().then((d) => live && setDeals((cur) => (sameDeals(cur, d) ? cur : d)));
     return () => {
       live = false;
     };
   }, [shelf]);
+
+  // With the store tab on, the wishlist is checked once the home has settled, so it is ready (and up to
+  // date) by the time the tab is opened.
+  useEffect(() => {
+    if (!settings.shelfStore) return;
+    const timer = setTimeout(() => void loadDeals(), 4000);
+    return () => clearTimeout(timer);
+  }, [settings.shelfStore]);
 
   const titleRef = useRef<HTMLDivElement>(null);
   // Which way the last L1/R1 went: the new shelf slides in from that side.
@@ -927,6 +948,7 @@ export function Home() {
             game={g}
             first={!link && i === startAt}
             running={running.has(g.appid)}
+            cloud={g.steam && wantsCloud(g.appid)}
             aOpensPage={aOpensPage}
             onShow={onShow}
           />

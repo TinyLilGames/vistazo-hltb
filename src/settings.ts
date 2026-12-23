@@ -9,6 +9,7 @@ export interface Settings {
   shelves: string[]; // home shelves on show, by id (see availableShelves)
   shelfLibrary: boolean; // the Library tab: the library capsule, then games to play next
   shelfStore: boolean; // the Store tab: the store capsule, then wishlist games on sale
+  gfnPlay: boolean; // GeForce NOW: start games through it from the home screen (a game can differ in its Y menu)
   geforceNow: boolean; // lets the GeForce NOW add-on (its own plugin) add its button and shelf
   avatar: Avatar; // the shape of the player's picture in the top bar
   capsule: Capsule; // size of the covers on the home shelves
@@ -54,7 +55,7 @@ export const AVATARS = ["round", "rounded", "steam"] as const;
 export type Avatar = (typeof AVATARS)[number];
 
 const KEY = "vistazo:settings";
-const DEFAULTS: Settings = { aOpensPage: false, shelves: ["installed"], shelfLibrary: true, shelfStore: true, geforceNow: false, avatar: "round", capsule: "large", accentAuto: true, hubButton: true, newsShow: true, hltbShow: true, progressShow: true, statsX: 50, statsY: 100,
+const DEFAULTS: Settings = { aOpensPage: false, shelves: ["installed"], shelfLibrary: true, shelfStore: true, geforceNow: false, gfnPlay: false, avatar: "round", capsule: "large", accentAuto: true, hubButton: true, newsShow: true, hltbShow: true, progressShow: true, statsX: 50, statsY: 100,
   hltbMain: true, hltbMainPlus: true, hltbComplete: true, hltbAllStyles: true, hltbDetails: true,
   hltbCustom: false, hltbTextShadow: false, hltbTextScale: 100, hltbX: 50, hltbY: 45,
   players: true, playersIcon: "dot", playersAnimate: true, playersSize: 1, playersHideOnline: false, playersX: 50, playersY: 0,

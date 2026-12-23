@@ -1,5 +1,6 @@
 import { safe } from "../safe";
 import { allAddons } from "../addons";
+import { playInCloud, wantsCloud } from "../gfnPlay";
 import { locale, t } from "../i18n";
 declare const collectionStore: any;
 declare const appStore: any;
@@ -203,6 +204,14 @@ export const heroUrls = (g: Game) => steamArt(g, "GetCustomHeroImageURLs", "libr
 export const logoUrls = (g: Game) => steamArt(g, "GetCustomLogoImageURLs", "logo.png");
 
 export function launch(g: Game) {
+  // A game set to start on GeForce NOW does, when the add-on has a way to; otherwise Steam starts it.
+  if (g.steam && wantsCloud(g.appid)) {
+    void playInCloud(g.appid).then((ok) => !ok && steamLaunch(g));
+    return;
+  }
+  steamLaunch(g);
+}
+function steamLaunch(g: Game) {
   try {
     SteamClient.Apps.RunGame(String(g.appid), "", -1, 100);
   } catch (e) {

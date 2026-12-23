@@ -22,10 +22,16 @@ const NAME_BATCH = 5; // names are looked up one game at a time, a few at once
 const CHUNK = 100; // apps per price request
 const MAX_CHUNKS = 10;
 const TIMEOUT_MS = 10000;
-const KEEP_MS = 30 * 60 * 1000;
+const FRESH_MS = 5 * 60 * 1000; // a check newer than this is not repeated
+const SAVED = "vistazo:deals"; // the last good answer, kept across restarts
 
 const LOADING: DealsState = { status: "loading", deals: [], count: 0 };
-let last: { at: number; state: DealsState } | null = null;
+// The last good answer, from this session or the one before: the store tab shows it at once, and a
+// new check only replaces it when that one succeeds.
+let last: { at: number; state: DealsState } | null = safe(() => {
+  const v = JSON.parse(localStorage.getItem(SAVED) ?? "null");
+  return v && v.state?.status === "ready" && Array.isArray(v.state.deals) ? { at: Number(v.at) || 0, state: v.state } : null;
+}, null);
 let pending: Promise<DealsState> | null = null;
 
 // The signed-in user's 64-bit Steam id.
@@ -92,19 +98,22 @@ async function lookup(id: string): Promise<DealsState> {
   return { status: "ready", deals: named.filter((d): d is Deal => d !== null), count: ids.length };
 }
 
-// What is known now: the last answer while it is fresh, otherwise "loading".
-export const dealsNow = (): DealsState => (last && Date.now() - last.at < KEEP_MS ? last.state : LOADING);
+// What is known now: the last good answer, however old, otherwise "loading".
+export const dealsNow = (): DealsState => last?.state ?? LOADING;
 
+// Checks the store (not again within a few minutes) and answers with the newest good list. A check that
+// fails keeps the list already there; only with none to show does the failure reach the screen.
 export function loadDeals(): Promise<DealsState> {
-  if (last && Date.now() - last.at < KEEP_MS) return Promise.resolve(last.state);
+  if (last && Date.now() - last.at < FRESH_MS) return Promise.resolve(last.state);
   const id = steamId();
-  if (!id) return Promise.resolve({ ...LOADING, status: "error", reason: "no Steam account found" });
+  if (!id) return Promise.resolve(last?.state ?? { ...LOADING, status: "error", reason: "no Steam account found" });
   pending ??= lookup(id)
     .then((state) => {
       last = { at: Date.now(), state };
+      safe(() => localStorage.setItem(SAVED, JSON.stringify(last)), undefined);
       return state;
     })
-    .catch((e): DealsState => ({ ...LOADING, status: "error", reason: String(e?.message ?? e).slice(0, 60) }))
+    .catch((e): DealsState => last?.state ?? { ...LOADING, status: "error", reason: String(e?.message ?? e).slice(0, 60) })
     .finally(() => (pending = null));
   return pending;
 }

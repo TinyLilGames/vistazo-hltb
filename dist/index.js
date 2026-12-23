@@ -157,6 +157,11 @@ const es = {
     aOpensPageDesc: "A abre la ficha y X juega.",
     hub: "Hub",
     gfnSection: "GeForce NOW",
+    playCloud: "Jugar en GeForce NOW",
+    cloudOn: "GeForce NOW por defecto: sí",
+    cloudOff: "GeForce NOW por defecto: no",
+    gfnPlayLabel: "Jugar con GeForce NOW",
+    gfnPlayDesc: "En la pantalla de inicio, el botón de jugar inicia los juegos con GeForce NOW cuando el complemento puede. Cada juego puede cambiarlo en su menú Y. Si no puede, se inicia con Steam.",
     gfnLabel: "Complemento GeForce NOW",
     gfnDesc: "Un botón de GeForce NOW junto a Jugar y los juegos que elijas como entradas en Steam con su estantería. Necesita el complemento «Vistazo GeForce NOW», un plugin de Decky aparte.",
     gfnInstall: "Instalar el complemento",
@@ -355,6 +360,11 @@ const en = {
     aOpensPageDesc: "A opens the page and X plays.",
     hub: "Hub",
     gfnSection: "GeForce NOW",
+    playCloud: "Play on GeForce NOW",
+    cloudOn: "GeForce NOW by default: on",
+    cloudOff: "GeForce NOW by default: off",
+    gfnPlayLabel: "Play with GeForce NOW",
+    gfnPlayDesc: "On the home screen, the play button starts games on GeForce NOW when the add-on can. Each game can change it in its Y menu. When it can't, the game starts through Steam.",
     gfnLabel: "GeForce NOW add-on",
     gfnDesc: "A GeForce NOW button beside Play, and the games you choose as entries in Steam with their own shelf. Needs the separate \"Vistazo GeForce NOW\" Decky plugin.",
     gfnInstall: "Install the add-on",
@@ -565,15 +575,15 @@ const CAPSULES = ["normal", "large", "xl"];
 // Cover height in px (the width follows: 2:3). Stock Vistazo is 150.
 const CAPSULE_H = { normal: 150, large: 210, xl: 260 };
 const AVATARS = ["round", "rounded", "steam"];
-const KEY$1 = "vistazo:settings";
-const DEFAULTS = { aOpensPage: false, shelves: ["installed"], shelfLibrary: true, shelfStore: true, geforceNow: false, avatar: "round", capsule: "large", accentAuto: true, hubButton: true, newsShow: true, hltbShow: true, progressShow: true, statsX: 50, statsY: 100,
+const KEY$2 = "vistazo:settings";
+const DEFAULTS = { aOpensPage: false, shelves: ["installed"], shelfLibrary: true, shelfStore: true, geforceNow: false, gfnPlay: false, avatar: "round", capsule: "large", accentAuto: true, hubButton: true, newsShow: true, hltbShow: true, progressShow: true, statsX: 50, statsY: 100,
     hltbMain: true, hltbMainPlus: true, hltbComplete: true, hltbAllStyles: true, hltbDetails: true,
     hltbCustom: false, hltbTextShadow: false, hltbTextScale: 100, hltbX: 50, hltbY: 45,
     players: true, playersIcon: "dot", playersAnimate: true, playersSize: 1, playersHideOnline: false, playersX: 50, playersY: 0,
     playersRounded: true, playersCustomColors: false, playersBadgeColor: "#4B9EEA", playersTextColor: "#FFFFFF", playersIconColor: "#4CAF50",
 };
 function read() {
-    const saved = safe(() => JSON.parse(localStorage.getItem(KEY$1) ?? "null"), {});
+    const saved = safe(() => JSON.parse(localStorage.getItem(KEY$2) ?? "null"), {});
     const out = { ...DEFAULTS };
     for (const k of Object.keys(DEFAULTS)) {
         const v = saved[k];
@@ -603,34 +613,34 @@ function read() {
     return out;
 }
 let current = read();
-const listeners$3 = new Set();
+const listeners$4 = new Set();
 const settings = () => current;
 function setSetting(key, value) {
     if (current[key] === value)
         return;
     current = { ...current, [key]: value };
     try {
-        localStorage.setItem(KEY$1, JSON.stringify(current));
+        localStorage.setItem(KEY$2, JSON.stringify(current));
     }
     catch {
         /* storage unavailable: the choice lasts until Steam restarts */
     }
-    for (const fn of listeners$3)
+    for (const fn of listeners$4)
         fn(current);
 }
 // For what is not a component: called with the settings every time one changes.
 function onSettings(fn) {
-    listeners$3.add(fn);
+    listeners$4.add(fn);
     return () => {
-        listeners$3.delete(fn);
+        listeners$4.delete(fn);
     };
 }
 function useSettings() {
     const [s, set] = SP_REACT.useState(current);
     SP_REACT.useEffect(() => {
-        listeners$3.add(set);
+        listeners$4.add(set);
         return () => {
-            listeners$3.delete(set);
+            listeners$4.delete(set);
         };
     }, []);
     return s;
@@ -651,8 +661,8 @@ const load$2 = (key) => safe(() => JSON.parse(localStorage.getItem(key) ?? "{}")
 const save$1 = (key, v) => safe(() => localStorage.setItem(key, JSON.stringify(v)), undefined);
 let picked = load$2(PICKED);
 const found = load$2(FOUND);
-const listeners$2 = new Set();
-const changed$1 = () => listeners$2.forEach((fn) => fn());
+const listeners$3 = new Set();
+const changed$1 = () => listeners$3.forEach((fn) => fn());
 const pickedAccent = (appid) => picked[appid] ?? null;
 function setAccent(appid, color) {
     picked = { ...picked };
@@ -785,8 +795,8 @@ function useAccent(appid) {
     const [auto, setAuto] = SP_REACT.useState(found[appid] || null);
     SP_REACT.useEffect(() => {
         const fn = () => again((n) => n + 1);
-        listeners$2.add(fn);
-        return () => void listeners$2.delete(fn);
+        listeners$3.add(fn);
+        return () => void listeners$3.delete(fn);
     }, []);
     SP_REACT.useEffect(() => {
         let alive = true;
@@ -1890,12 +1900,12 @@ function HubIcon({ page, appid }) {
 
 const COUNT = 3;
 const MAX_AGE_DAYS = 180; // a game that has been quiet longer than this shows no bar
-const KEEP_MS$1 = 30 * 60 * 1000;
+const KEEP_MS = 30 * 60 * 1000;
 const cache = new Map();
 const pending$1 = new Map();
 const cachedNews = (appid) => {
     const c = cache.get(appid);
-    return c && Date.now() - c.at < KEEP_MS$1 ? c.posts : undefined;
+    return c && Date.now() - c.at < KEEP_MS ? c.posts : undefined;
 };
 const newsUrl = (appid, gid) => `https://store.steampowered.com/news/app/${appid}/view/${gid}`;
 async function fetchNews(appid) {
@@ -2999,9 +3009,15 @@ const NAME_BATCH = 5; // names are looked up one game at a time, a few at once
 const CHUNK = 100; // apps per price request
 const MAX_CHUNKS = 10;
 const TIMEOUT_MS = 10000;
-const KEEP_MS = 30 * 60 * 1000;
+const FRESH_MS = 5 * 60 * 1000; // a check newer than this is not repeated
+const SAVED = "vistazo:deals"; // the last good answer, kept across restarts
 const LOADING = { status: "loading", deals: [], count: 0 };
-let last = null;
+// The last good answer, from this session or the one before: the store tab shows it at once, and a
+// new check only replaces it when that one succeeds.
+let last = safe(() => {
+    const v = JSON.parse(localStorage.getItem(SAVED) ?? "null");
+    return v && v.state?.status === "ready" && Array.isArray(v.state.deals) ? { at: Number(v.at) || 0, state: v.state } : null;
+}, null);
 let pending = null;
 // The signed-in user's 64-bit Steam id.
 const steamId = () => safe(() => {
@@ -3059,22 +3075,71 @@ async function lookup(id) {
     }
     return { status: "ready", deals: named.filter((d) => d !== null), count: ids.length };
 }
-// What is known now: the last answer while it is fresh, otherwise "loading".
-const dealsNow = () => (last && Date.now() - last.at < KEEP_MS ? last.state : LOADING);
+// What is known now: the last good answer, however old, otherwise "loading".
+const dealsNow = () => last?.state ?? LOADING;
+// Checks the store (not again within a few minutes) and answers with the newest good list. A check that
+// fails keeps the list already there; only with none to show does the failure reach the screen.
 function loadDeals() {
-    if (last && Date.now() - last.at < KEEP_MS)
+    if (last && Date.now() - last.at < FRESH_MS)
         return Promise.resolve(last.state);
     const id = steamId();
     if (!id)
-        return Promise.resolve({ ...LOADING, status: "error", reason: "no Steam account found" });
+        return Promise.resolve(last?.state ?? { ...LOADING, status: "error", reason: "no Steam account found" });
     pending ?? (pending = lookup(id)
         .then((state) => {
         last = { at: Date.now(), state };
+        safe(() => localStorage.setItem(SAVED, JSON.stringify(last)), undefined);
         return state;
     })
-        .catch((e) => ({ ...LOADING, status: "error", reason: String(e?.message ?? e).slice(0, 60) }))
+        .catch((e) => last?.state ?? { ...LOADING, status: "error", reason: String(e?.message ?? e).slice(0, 60) })
         .finally(() => (pending = null)));
     return pending;
+}
+
+// "Play on GeForce NOW" as the way a game starts from the home screen. A game follows the setting for
+// all games (settings), unless it was given its own choice in the Y menu. The launch itself is the
+// add-on's own "play" action for that game, so nothing here knows how GeForce NOW is started; with no
+// such action (add-on missing, game not carried) the game starts through Steam as always.
+const KEY$1 = "vistazo:gfn-games"; // appid -> true (cloud) or false (Steam), only the ones chosen
+let chosen = safe(() => JSON.parse(localStorage.getItem(KEY$1) ?? "{}") ?? {}, {});
+const listeners$2 = new Set();
+const gfn = () => allAddons().find((a) => a.id === "geforcenow");
+// Whether this game starts in the cloud: its own choice, else the setting for all games.
+const wantsCloud = (appid) => settings().geforceNow && !!gfn() && (chosen[appid] ?? settings().gfnPlay);
+// The Y menu's choice for one game; null puts it back to following the setting.
+function setCloudGame(appid, on) {
+    chosen = { ...chosen };
+    if (on === null)
+        delete chosen[appid];
+    else
+        chosen[appid] = on;
+    safe(() => localStorage.setItem(KEY$1, JSON.stringify(chosen)), undefined);
+    listeners$2.forEach((fn) => fn());
+}
+// Re-renders when a choice changes.
+function useCloudPlay() {
+    const [n, set] = SP_REACT.useState(0);
+    SP_REACT.useEffect(() => {
+        const fn = () => set((x) => x + 1);
+        listeners$2.add(fn);
+        return () => void listeners$2.delete(fn);
+    }, []);
+    return n;
+}
+// Starts the game through the add-on. false: it has nothing to start it with, so the caller uses Steam.
+async function playInCloud(appid) {
+    try {
+        const list = (await gfn()?.actions?.(appid)) ?? [];
+        const play = list.find((a) => /play|geforce|gfn|cloud/i.test(`${a.id} ${a.label}`) && typeof a.run === "function");
+        if (!play)
+            return false;
+        await play.run();
+        return true;
+    }
+    catch (e) {
+        console.warn("[Vistazo] GeForce NOW play", e);
+        return false;
+    }
 }
 
 const isLink = (id) => id === "library" || id === "store";
@@ -3246,6 +3311,14 @@ function steamArt(g, kind, file) {
 const heroUrls = (g) => steamArt(g, "GetCustomHeroImageURLs", "library_hero.jpg");
 const logoUrls = (g) => steamArt(g, "GetCustomLogoImageURLs", "logo.png");
 function launch(g) {
+    // A game set to start on GeForce NOW does, when the add-on has a way to; otherwise Steam starts it.
+    if (g.steam && wantsCloud(g.appid)) {
+        void playInCloud(g.appid).then((ok) => !ok && steamLaunch(g));
+        return;
+    }
+    steamLaunch(g);
+}
+function steamLaunch(g) {
     try {
         SteamClient.Apps.RunGame(String(g.appid), "", -1, 100);
     }
@@ -4098,7 +4171,7 @@ function openGameMenu(game, running, e) {
         const more = () => tryDo(() => DFL.showContextMenu(SP_JSX.jsx(DFL.Menu, { label: t.accentMore, children: MORE_ACCENTS.map((c, i) => swatch(c, i < 12 ? t.accentHues[i] : t.accentDeep(t.accentHues[i - 12]))) }), target));
         tryDo(() => DFL.showContextMenu(SP_JSX.jsxs(DFL.Menu, { label: t.accentLabel, children: [SP_JSX.jsx(DFL.MenuItem, { onSelected: () => setAccent(appid, null), children: (now ? "" : "✓ ") + t.accentAuto }), ACCENTS.map((c, i) => swatch(c, t.accentNames[i])), SP_JSX.jsx(DFL.MenuItem, { onSelected: more, children: t.accentMore })] }), target));
     };
-    tryDo(() => DFL.showContextMenu(SP_JSX.jsxs(DFL.Menu, { label: game.name, children: [SP_JSX.jsx(DFL.MenuItem, { onSelected: () => (running ? openPage(appid) : launch(game)), children: running ? t.backToGame : t.play }), SP_JSX.jsx(DFL.MenuItem, { onSelected: addTo, children: t.addTo }), SP_JSX.jsx(DFL.MenuItem, { onSelected: accentMenu, children: t.accentLabel }), hasSteamGridDb() && (SP_JSX.jsx(DFL.MenuItem, { onSelected: () => tryDo(() => DFL.Navigation.Navigate(`/steamgriddb/${appid}`)), children: t.changeArtwork })), SP_JSX.jsx(DFL.MenuItem, { onSelected: () => tryDo(() => SteamClient.Apps.OpenAppSettingsDialog(appid, "general")), children: t.properties })] }), target));
+    tryDo(() => DFL.showContextMenu(SP_JSX.jsxs(DFL.Menu, { label: game.name, children: [SP_JSX.jsx(DFL.MenuItem, { onSelected: () => (running ? openPage(appid) : launch(game)), children: running ? t.backToGame : wantsCloud(appid) ? t.playCloud : t.play }), game.steam && settings().geforceNow && allAddons().some((a) => a.id === "geforcenow") && (SP_JSX.jsx(DFL.MenuItem, { onSelected: () => setCloudGame(appid, !wantsCloud(appid)), children: wantsCloud(appid) ? t.cloudOn : t.cloudOff })), SP_JSX.jsx(DFL.MenuItem, { onSelected: addTo, children: t.addTo }), SP_JSX.jsx(DFL.MenuItem, { onSelected: accentMenu, children: t.accentLabel }), hasSteamGridDb() && (SP_JSX.jsx(DFL.MenuItem, { onSelected: () => tryDo(() => DFL.Navigation.Navigate(`/steamgriddb/${appid}`)), children: t.changeArtwork })), SP_JSX.jsx(DFL.MenuItem, { onSelected: () => tryDo(() => SteamClient.Apps.OpenAppSettingsDialog(appid, "general")), children: t.properties })] }), target));
 }
 function tryGet(fn) {
     try {
@@ -4112,11 +4185,11 @@ function tryGet(fn) {
 // held stick draws nothing but the game that was reached.
 // A and X: Steam games play (or go back to the running game) and open their page, swapped if the
 // player chose so. Retro games have no Steam page to open: A opens theirs, X does nothing.
-const Cover = SP_REACT.memo(function Cover({ game, first, running, aOpensPage, onShow, }) {
+const Cover = SP_REACT.memo(function Cover({ game, first, running, cloud, aOpensPage, onShow, }) {
     const page = { run: () => openPage(game.appid), label: game.steam ? t.gamePage : t.open };
     const play = running
         ? { run: page.run, label: t.backToGame }
-        : { run: () => launch(game), label: t.play };
+        : { run: () => launch(game), label: cloud ? t.playCloud : t.play };
     const [a, x] = !game.steam ? [page, null] : aOpensPage ? [page, play] : [play, page];
     return (SP_JSX.jsx(DFL.Focusable, { autoFocus: first, className: "vh-cover", noFocusRing: true, 
         // Steam's own focus event: the browser's onFocus doesn't fire while the window isn't
@@ -4127,6 +4200,7 @@ const Cover = SP_REACT.memo(function Cover({ game, first, running, aOpensPage, o
     a.game.steam === b.game.steam &&
     a.first === b.first &&
     a.running === b.running &&
+    a.cloud === b.cloud &&
     a.aOpensPage === b.aOpensPage &&
     a.onShow === b.onShow);
 // A wishlist game on sale, on the store tab: its store capsule with the discount across the bottom.
@@ -4134,9 +4208,11 @@ const Cover = SP_REACT.memo(function Cover({ game, first, running, aOpensPage, o
 const DealCover = SP_REACT.memo(function DealCover({ deal, onShow }) {
     return (SP_JSX.jsxs(DFL.Focusable, { className: "vh-cover", noFocusRing: true, onGamepadFocus: (e) => onShow(deal.appid, e), onActivate: () => openStorePage(deal.appid), onOKActionDescription: t.openStorePage, children: [SP_JSX.jsx(Img, { srcs: [cdn(deal.appid, "library_600x900.jpg"), cdn(deal.appid, "header.jpg")], className: "vh-art", lazy: true, fallback: SP_JSX.jsx("span", { className: "vh-art vh-noart", children: deal.name }) }), SP_JSX.jsxs("div", { className: "vh-sale", children: [SP_JSX.jsxs("b", { children: ["-", deal.percent, "%"] }), SP_JSX.jsx("span", { children: deal.price })] })] }));
 }, (a, b) => a.deal.appid === b.deal.appid && a.deal.percent === b.deal.percent && a.onShow === b.onShow);
+const sameDeals = (a, b) => a.status === b.status && JSON.stringify(a.deals) === JSON.stringify(b.deals);
 function Home() {
     const settings = useSettings();
     const addonsRound = useAddons(); // the add-on's shelf comes and goes
+    useCloudPlay(); // a game's GeForce NOW choice changed
     const shelves = activeShelves(settings.shelves, settings);
     const [shelf, setShelf] = SP_REACT.useState(() => shelves.some((s) => s.id === lastShelf) ? lastShelf : shelves[0].id);
     const [games, setGames] = SP_REACT.useState(() => loadShelf(shelf));
@@ -4150,11 +4226,20 @@ function Home() {
             return;
         let live = true;
         setDeals(dealsNow());
-        loadDeals().then((d) => live && setDeals(d));
+        // The saved capsules stay up while the store is asked; the row changes only if the sales did.
+        loadDeals().then((d) => live && setDeals((cur) => (sameDeals(cur, d) ? cur : d)));
         return () => {
             live = false;
         };
     }, [shelf]);
+    // With the store tab on, the wishlist is checked once the home has settled, so it is ready (and up to
+    // date) by the time the tab is opened.
+    SP_REACT.useEffect(() => {
+        if (!settings.shelfStore)
+            return;
+        const timer = setTimeout(() => void loadDeals(), 4000);
+        return () => clearTimeout(timer);
+    }, [settings.shelfStore]);
     const titleRef = SP_REACT.useRef(null);
     // Which way the last L1/R1 went: the new shelf slides in from that side.
     const [slide, setSlide] = SP_REACT.useState("");
@@ -4334,7 +4419,7 @@ function Home() {
                                 return;
                             setSlide(i < at ? "vh-from-left" : "vh-from-right");
                             show(s.id);
-                        }, children: s.label }, s.id))), SP_JSX.jsx("span", { className: "vh-glyph", onClick: () => cycle(1), children: keyboard ? t.keyNextShelf : "R1" })] }), SP_JSX.jsxs(DFL.Focusable, { className: `vh-row ${slide}`, "flow-children": "row", children: [link && tile, games.map((g, i) => (SP_JSX.jsx(Cover, { game: g, first: !link && i === startAt, running: running.has(g.appid), aOpensPage: aOpensPage, onShow: onShow }, g.appid))), shelf === "store" &&
+                        }, children: s.label }, s.id))), SP_JSX.jsx("span", { className: "vh-glyph", onClick: () => cycle(1), children: keyboard ? t.keyNextShelf : "R1" })] }), SP_JSX.jsxs(DFL.Focusable, { className: `vh-row ${slide}`, "flow-children": "row", children: [link && tile, games.map((g, i) => (SP_JSX.jsx(Cover, { game: g, first: !link && i === startAt, running: running.has(g.appid), cloud: g.steam && wantsCloud(g.appid), aOpensPage: aOpensPage, onShow: onShow }, g.appid))), shelf === "store" &&
                         (deals.status === "ready" && deals.deals.length ? (deals.deals.map((d) => SP_JSX.jsx(DealCover, { deal: d, onShow: onShow }, d.appid))) : (SP_JSX.jsx("div", { className: "vh-empty", children: deals.status === "loading"
                                 ? t.dealsLoading
                                 : deals.status === "error"
@@ -4781,7 +4866,7 @@ function GfnSection() {
     const [said, say] = SP_REACT.useState();
     useAddons(); // the add-on's own rows come when it registers
     const Rows = allAddons().find((a) => a.id === "geforcenow")?.Settings;
-    return (SP_JSX.jsxs(DFL.PanelSection, { title: t.gfnSection, children: [SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ToggleField, { label: t.gfnLabel, description: t.gfnDesc, checked: s.geforceNow, onChange: (v) => setSetting("geforceNow", v) }) }), s.geforceNow && (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ButtonItem, { layout: "below", description: said ?? (version ? t.gfnInstalled(version) : t.gfnNotInstalled), onClick: () => installGfn().then((r) => say(r === "asked" ? t.gfnAsked : r === "none" ? t.gfnUpToDate : t.gfnFailed)), children: version ? t.gfnUpdate : t.gfnInstall }) })), s.geforceNow && Rows && (SP_JSX.jsx(Guard, { name: "GeForce NOW settings", children: SP_JSX.jsx(Rows, {}) }))] }));
+    return (SP_JSX.jsxs(DFL.PanelSection, { title: t.gfnSection, children: [SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ToggleField, { label: t.gfnLabel, description: t.gfnDesc, checked: s.geforceNow, onChange: (v) => setSetting("geforceNow", v) }) }), s.geforceNow && (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ButtonItem, { layout: "below", description: said ?? (version ? t.gfnInstalled(version) : t.gfnNotInstalled), onClick: () => installGfn().then((r) => say(r === "asked" ? t.gfnAsked : r === "none" ? t.gfnUpToDate : t.gfnFailed)), children: version ? t.gfnUpdate : t.gfnInstall }) })), s.geforceNow && (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ToggleField, { label: t.gfnPlayLabel, description: t.gfnPlayDesc, checked: s.gfnPlay, onChange: (v) => setSetting("gfnPlay", v) }) })), s.geforceNow && Rows && (SP_JSX.jsx(Guard, { name: "GeForce NOW settings", children: SP_JSX.jsx(Rows, {}) }))] }));
 }
 
 const ROUTE = "/library/app/:appid";
