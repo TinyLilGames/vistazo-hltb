@@ -1,3 +1,3 @@
 ## What's new
 
-- **Hub button spacing:** the Hub button now sits exactly as far from the controller button as the controller button is from the settings button (measured from Steam's own row), so the three line up evenly
+- **Hub button spacing:** the Hub button now sits the same distance from the controller button as the controller button does from the settings button (about a fifth of a button's width, so it holds at any size)
