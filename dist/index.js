@@ -1708,54 +1708,103 @@ function PlayersBlock({ appid }) {
 const ps$1 = DFL.playSectionClasses;
 const sel = (name) => (name ? "." + name.trim().split(/\s+/).join(".") : "");
 const open = (appid) => safe(() => DFL.Navigation.NavigateToSteamWeb(`https://steamcommunity.com/app/${appid}`), undefined);
-// A round Hub button on the play bar, left of the controller and menu buttons, with their look
-// (it takes their class, so size, colour and the focus ring follow them). It opens the game's Community
-// Hub. It is drawn into the page next to Steam's buttons but belongs to the panel, so the gamepad and
-// touch reach it like any other button, and nothing wraps the page.
+// Steam's controller and menu buttons on the play bar, leftmost first.
+const steamButtons = (page) => [sel(ps$1.ControllerConfigButton), sel(ps$1.MenuButton)]
+    .map((s) => (s ? page.querySelector(s + ":not([data-vz-hub] *)") : null))
+    .filter((x) => !!x && x.offsetWidth > 0)
+    .sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+// The selectable thing right before `el` on its row (the Play button, normally).
+function leftOf(page, el) {
+    const r = el.getBoundingClientRect();
+    let best = null;
+    let bestRight = -Infinity;
+    for (const c of page.querySelectorAll("[tabindex]")) {
+        if (c === el || el.contains(c) || c.contains(el))
+            continue;
+        const cr = c.getBoundingClientRect();
+        if (!cr.width || Math.abs(cr.top + cr.height / 2 - (r.top + r.height / 2)) > r.height / 2)
+            continue;
+        if (cr.right <= r.left + 4 && cr.right > bestRight) {
+            best = c;
+            bestRight = cr.right;
+        }
+    }
+    return best;
+}
+// A round Hub button on the play bar, left of the controller and menu buttons, with their look (it takes
+// their class, so size, colour and the focus ring follow them). It opens the game's Community Hub. It is
+// placed inside the play bar's own row by the row's layout numbers, so it stays where it is put, and
+// belongs to the panel for taps; Steam's gamepad movement doesn't know it is there, so left and right
+// around it are handled here. Nothing wraps the page.
 function HubIcon({ page, appid }) {
-    const [at, setAt] = SP_REACT.useState(null);
+    const [spot, setSpot] = SP_REACT.useState(null);
     const place = () => {
-        const el = page.querySelector("[data-vz-hub]");
-        const refs = [sel(ps$1.ControllerConfigButton), sel(ps$1.MenuButton)]
-            .map((s) => (s ? page.querySelector(s + ":not([data-vz-hub])") : null))
-            .filter((x) => !!x && x.getBoundingClientRect().width > 0);
-        const parent = el?.offsetParent;
-        if (!el || !refs.length || !parent)
-            return setAt(null);
-        const rects = refs.map((r) => r.getBoundingClientRect());
-        const first = rects.reduce((a, b) => (b.left < a.left ? b : a));
-        const base = parent.getBoundingClientRect();
-        const svg = refs[0].querySelector("svg")?.getBoundingClientRect().width;
+        const ref = steamButtons(page)[0];
+        const host = ref?.parentElement;
+        if (!ref || !host)
+            return setSpot(null);
+        const size = ref.offsetWidth;
+        const svg = ref.querySelector("svg");
         const next = {
-            left: Math.round(first.left - base.left - first.width - 8),
-            top: Math.round(first.top - base.top),
-            size: Math.round(first.width),
-            icon: Math.round(svg || first.width * 0.5),
+            host,
+            left: ref.offsetLeft - size - 8,
+            top: ref.offsetTop,
+            size,
+            icon: Math.round(svg?.getBoundingClientRect().width || size * 0.5),
         };
-        setAt((old) => (old && old.left === next.left && old.top === next.top && old.size === next.size ? old : next));
+        setSpot((o) => o && o.host === host && o.left === next.left && o.top === next.top && o.size === size ? o : next);
     };
     SP_REACT.useLayoutEffect(() => {
         place();
         const ro = new ResizeObserver(place);
         ro.observe(page);
         // Steam lays the play bar out again as its state changes (running, downloading); look again now and then.
-        const timer = window.setInterval(place, 1500);
+        const timer = window.setInterval(place, 1000);
         return () => {
             ro.disconnect();
             window.clearInterval(timer);
         };
     }, [page]);
-    SP_REACT.useEffect(place, [at === null]);
+    // Left and right across the new button.
+    SP_REACT.useEffect(() => {
+        const doc = page.ownerDocument;
+        const onDirection = (e) => {
+            const b = e?.detail?.button;
+            if (b !== DFL.GamepadButton.DIR_LEFT && b !== DFL.GamepadButton.DIR_RIGHT)
+                return;
+            const mine = page.querySelector("[data-vz-hub] > *");
+            const at = e.target?.closest?.("[tabindex]");
+            if (!mine || !at || !page.contains(at))
+                return;
+            const steam = steamButtons(page)[0];
+            const before = leftOf(page, mine);
+            let to = null;
+            if (at === mine)
+                to = b === DFL.GamepadButton.DIR_RIGHT ? steam : before;
+            else if (b === DFL.GamepadButton.DIR_RIGHT && at === before)
+                to = mine;
+            else if (b === DFL.GamepadButton.DIR_LEFT && at === steam)
+                to = mine;
+            if (!to)
+                return;
+            e.stopPropagation();
+            e.preventDefault();
+            navFocus(to);
+        };
+        doc.addEventListener("vgp_ondirection", onDirection, true);
+        return () => doc.removeEventListener("vgp_ondirection", onDirection, true);
+    }, [page]);
+    if (!spot)
+        return null;
     return SP_REACTDOM.createPortal(SP_JSX.jsx("div", { "data-vz-hub": "", style: {
             position: "absolute",
-            left: at?.left ?? 0,
-            top: at?.top ?? 0,
-            width: at?.size,
-            height: at?.size,
+            left: spot.left,
+            top: spot.top,
+            width: spot.size,
+            height: spot.size,
             margin: 0,
             zIndex: 10,
-            visibility: at ? "visible" : "hidden",
-        }, children: SP_JSX.jsx(DFL.Focusable, { className: ps$1.MenuButton, noFocusRing: true, style: { width: "100%", height: "100%", margin: 0 }, onActivate: () => open(appid), onOKActionDescription: t.hub, children: SP_JSX.jsxs("svg", { width: at?.icon ?? 20, height: at?.icon ?? 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.8", strokeLinecap: "round", children: [SP_JSX.jsx("circle", { cx: "12", cy: "12", r: "9" }), SP_JSX.jsx("ellipse", { cx: "12", cy: "12", rx: "4", ry: "9" }), SP_JSX.jsx("path", { d: "M3 12h18" })] }) }) }), page);
+        }, children: SP_JSX.jsx(DFL.Focusable, { className: ps$1.MenuButton, noFocusRing: true, style: { width: "100%", height: "100%", margin: 0 }, onActivate: () => open(appid), onOKActionDescription: t.hub, children: SP_JSX.jsxs("svg", { width: spot.icon, height: spot.icon, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", children: [SP_JSX.jsx("circle", { cx: "12", cy: "12", r: "4.5" }), SP_JSX.jsx("circle", { cx: "4.5", cy: "4.5", r: "2.6" }), SP_JSX.jsx("circle", { cx: "19.5", cy: "4.5", r: "2.6" }), SP_JSX.jsx("circle", { cx: "4.5", cy: "19.5", r: "2.6" }), SP_JSX.jsx("circle", { cx: "19.5", cy: "19.5", r: "2.6" }), SP_JSX.jsx("path", { d: "M8.8 8.8 6.3 6.3M15.2 8.8l2.5-2.5M8.8 15.2l-2.5 2.5M15.2 15.2l2.5 2.5" })] }) }) }), spot.host);
 }
 
 const COUNT = 3;

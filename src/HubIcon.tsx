@@ -1,6 +1,7 @@
-import { Focusable, Navigation, playSectionClasses } from "@decky/ui";
+import { Focusable, GamepadButton, Navigation, playSectionClasses } from "@decky/ui";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { navFocus } from "./focus";
 import { safe } from "./safe";
 import { t } from "./i18n";
 
@@ -10,31 +11,62 @@ const sel = (name: string | undefined) => (name ? "." + name.trim().split(/\s+/)
 const open = (appid: number) =>
   safe(() => Navigation.NavigateToSteamWeb(`https://steamcommunity.com/app/${appid}`), undefined);
 
-// A round Hub button on the play bar, left of the controller and menu buttons, with their look
-// (it takes their class, so size, colour and the focus ring follow them). It opens the game's Community
-// Hub. It is drawn into the page next to Steam's buttons but belongs to the panel, so the gamepad and
-// touch reach it like any other button, and nothing wraps the page.
+interface Spot {
+  host: HTMLElement; // the play bar's own button row, where Steam's buttons are
+  left: number;
+  top: number;
+  size: number;
+  icon: number;
+}
+
+// Steam's controller and menu buttons on the play bar, leftmost first.
+const steamButtons = (page: HTMLElement): HTMLElement[] =>
+  [sel(ps.ControllerConfigButton), sel(ps.MenuButton)]
+    .map((s) => (s ? page.querySelector<HTMLElement>(s + ":not([data-vz-hub] *)") : null))
+    .filter((x): x is HTMLElement => !!x && x.offsetWidth > 0)
+    .sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+
+// The selectable thing right before `el` on its row (the Play button, normally).
+function leftOf(page: HTMLElement, el: HTMLElement): HTMLElement | null {
+  const r = el.getBoundingClientRect();
+  let best: HTMLElement | null = null;
+  let bestRight = -Infinity;
+  for (const c of page.querySelectorAll<HTMLElement>("[tabindex]")) {
+    if (c === el || el.contains(c) || c.contains(el)) continue;
+    const cr = c.getBoundingClientRect();
+    if (!cr.width || Math.abs(cr.top + cr.height / 2 - (r.top + r.height / 2)) > r.height / 2) continue;
+    if (cr.right <= r.left + 4 && cr.right > bestRight) {
+      best = c;
+      bestRight = cr.right;
+    }
+  }
+  return best;
+}
+
+// A round Hub button on the play bar, left of the controller and menu buttons, with their look (it takes
+// their class, so size, colour and the focus ring follow them). It opens the game's Community Hub. It is
+// placed inside the play bar's own row by the row's layout numbers, so it stays where it is put, and
+// belongs to the panel for taps; Steam's gamepad movement doesn't know it is there, so left and right
+// around it are handled here. Nothing wraps the page.
 export function HubIcon({ page, appid }: { page: HTMLElement; appid: number }) {
-  const [at, setAt] = useState<{ left: number; top: number; size: number; icon: number } | null>(null);
+  const [spot, setSpot] = useState<Spot | null>(null);
 
   const place = () => {
-    const el = page.querySelector<HTMLElement>("[data-vz-hub]");
-    const refs = [sel(ps.ControllerConfigButton), sel(ps.MenuButton)]
-      .map((s) => (s ? page.querySelector<HTMLElement>(s + ":not([data-vz-hub])") : null))
-      .filter((x): x is HTMLElement => !!x && x.getBoundingClientRect().width > 0);
-    const parent = el?.offsetParent;
-    if (!el || !refs.length || !parent) return setAt(null);
-    const rects = refs.map((r) => r.getBoundingClientRect());
-    const first = rects.reduce((a, b) => (b.left < a.left ? b : a));
-    const base = parent.getBoundingClientRect();
-    const svg = refs[0].querySelector("svg")?.getBoundingClientRect().width;
-    const next = {
-      left: Math.round(first.left - base.left - first.width - 8),
-      top: Math.round(first.top - base.top),
-      size: Math.round(first.width),
-      icon: Math.round(svg || first.width * 0.5),
+    const ref = steamButtons(page)[0];
+    const host = ref?.parentElement;
+    if (!ref || !host) return setSpot(null);
+    const size = ref.offsetWidth;
+    const svg = ref.querySelector("svg");
+    const next: Spot = {
+      host,
+      left: ref.offsetLeft - size - 8,
+      top: ref.offsetTop,
+      size,
+      icon: Math.round(svg?.getBoundingClientRect().width || size * 0.5),
     };
-    setAt((old) => (old && old.left === next.left && old.top === next.top && old.size === next.size ? old : next));
+    setSpot((o) =>
+      o && o.host === host && o.left === next.left && o.top === next.top && o.size === size ? o : next,
+    );
   };
 
   useLayoutEffect(() => {
@@ -42,26 +74,49 @@ export function HubIcon({ page, appid }: { page: HTMLElement; appid: number }) {
     const ro = new ResizeObserver(place);
     ro.observe(page);
     // Steam lays the play bar out again as its state changes (running, downloading); look again now and then.
-    const timer = window.setInterval(place, 1500);
+    const timer = window.setInterval(place, 1000);
     return () => {
       ro.disconnect();
       window.clearInterval(timer);
     };
   }, [page]);
-  useEffect(place, [at === null]);
 
+  // Left and right across the new button.
+  useEffect(() => {
+    const doc = page.ownerDocument;
+    const onDirection = (e: any) => {
+      const b = e?.detail?.button;
+      if (b !== GamepadButton.DIR_LEFT && b !== GamepadButton.DIR_RIGHT) return;
+      const mine = page.querySelector<HTMLElement>("[data-vz-hub] > *");
+      const at = (e.target as Element | null)?.closest?.<HTMLElement>("[tabindex]");
+      if (!mine || !at || !page.contains(at)) return;
+      const steam = steamButtons(page)[0];
+      const before = leftOf(page, mine);
+      let to: HTMLElement | null = null;
+      if (at === mine) to = b === GamepadButton.DIR_RIGHT ? steam : before;
+      else if (b === GamepadButton.DIR_RIGHT && at === before) to = mine;
+      else if (b === GamepadButton.DIR_LEFT && at === steam) to = mine;
+      if (!to) return;
+      e.stopPropagation();
+      e.preventDefault();
+      navFocus(to);
+    };
+    doc.addEventListener("vgp_ondirection", onDirection, true);
+    return () => doc.removeEventListener("vgp_ondirection", onDirection, true);
+  }, [page]);
+
+  if (!spot) return null;
   return createPortal(
     <div
       data-vz-hub=""
       style={{
         position: "absolute",
-        left: at?.left ?? 0,
-        top: at?.top ?? 0,
-        width: at?.size,
-        height: at?.size,
+        left: spot.left,
+        top: spot.top,
+        width: spot.size,
+        height: spot.size,
         margin: 0,
         zIndex: 10,
-        visibility: at ? "visible" : "hidden",
       }}
     >
       <Focusable
@@ -71,13 +126,17 @@ export function HubIcon({ page, appid }: { page: HTMLElement; appid: number }) {
         onActivate={() => open(appid)}
         onOKActionDescription={t.hub}
       >
-        <svg width={at?.icon ?? 20} height={at?.icon ?? 20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-          <circle cx="12" cy="12" r="9" />
-          <ellipse cx="12" cy="12" rx="4" ry="9" />
-          <path d="M3 12h18" />
+        <svg width={spot.icon} height={spot.icon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+          {/* a hub with four spokes: one circle in the middle, one in each corner, joined along the diagonals */}
+          <circle cx="12" cy="12" r="4.5" />
+          <circle cx="4.5" cy="4.5" r="2.6" />
+          <circle cx="19.5" cy="4.5" r="2.6" />
+          <circle cx="4.5" cy="19.5" r="2.6" />
+          <circle cx="19.5" cy="19.5" r="2.6" />
+          <path d="M8.8 8.8 6.3 6.3M15.2 8.8l2.5-2.5M8.8 15.2l-2.5 2.5M15.2 15.2l2.5 2.5" />
         </svg>
       </Focusable>
     </div>,
-    page,
+    spot.host,
   );
 }
