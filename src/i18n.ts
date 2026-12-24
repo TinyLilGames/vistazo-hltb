@@ -15,6 +15,7 @@ const es = {
   // Game page
   seeAllAchievements: "Ver todos los logros",
   achievements: "logros",
+  setsDone: (done: number, total: number) => `${done} de ${total} sets`,
   platinum: "Platino",
   progressSoFar: (p: string) => `Llevas el ${p}`,
   upNext: "El siguiente",
@@ -231,6 +232,7 @@ const es = {
 const en: typeof es = {
   seeAllAchievements: "See all achievements",
   achievements: "achievements",
+  setsDone: (done, total) => `${done} of ${total} sets`,
   platinum: "Platinum",
   progressSoFar: (p) => `${p} done`,
   upNext: "Up next",

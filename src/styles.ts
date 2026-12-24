@@ -87,14 +87,19 @@ ${art}::after {
   position: absolute;
   inset: 0;
   z-index: 2;
-  background: linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 0) 0%,
-    rgba(0, 0, 0, 0) 26%,
-    rgba(0, 0, 0, 0.5) 44%,
-    rgba(0, 0, 0, 0.86) 64%,
-    #000 90%
-  );
+  /* The first keeps Steam's clock and battery readable over bright art, as on the home; the second
+     is already dark where the play bar's times sit (38 % to 45 % of the screen). */
+  background:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.55) 0, rgba(0, 0, 0, 0) 72px),
+    linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0) 0%,
+      rgba(0, 0, 0, 0) 20%,
+      rgba(0, 0, 0, 0.66) 38%,
+      rgba(0, 0, 0, 0.8) 48%,
+      rgba(0, 0, 0, 0.9) 64%,
+      #000 90%
+    );
 }
 ${page} ${c(hd.BoxSizerContainer)} {
   z-index: 3;

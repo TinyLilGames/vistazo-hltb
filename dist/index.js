@@ -44,6 +44,7 @@ const es = {
     // Game page
     seeAllAchievements: "Ver todos los logros",
     achievements: "logros",
+    setsDone: (done, total) => `${done} de ${total} sets`,
     platinum: "Platino",
     progressSoFar: (p) => `Llevas el ${p}`,
     upNext: "El siguiente",
@@ -258,6 +259,7 @@ const es = {
 const en = {
     seeAllAchievements: "See all achievements",
     achievements: "achievements",
+    setsDone: (done, total) => `${done} of ${total} sets`,
     platinum: "Platinum",
     progressSoFar: (p) => `${p} done`,
     upNext: "Up next",
@@ -831,6 +833,14 @@ const markUnloaded = () => {
     unloaded = true;
 };
 
+function achievementSets(appid) {
+    const p = safe(() => appAchievementProgressCache.m_achievementProgress?.mapCache?.get(appid), undefined);
+    const sum = (a, b) => (Number(a) || 0) + (Number(b) || 0);
+    const total = sum(p?.groups_total_base, p?.groups_total_dlc);
+    if (total < 2)
+        return null;
+    return { done: Math.min(total, sum(p.groups_completed_base, p.groups_completed_dlc)), total };
+}
 function getFacts(appid) {
     const o = safe(() => appStore.GetAppOverviewByAppID(appid), null);
     if (!o)
@@ -979,6 +989,7 @@ async function readAchievements(appid) {
             next: pending.slice(0, 1),
             rarest,
             recent,
+            rated: all.some((a) => a.globalPercent > 0),
         };
         achCache.set(appid, summary);
         saveCount(appid, summary.achieved, summary.total);
@@ -2041,14 +2052,19 @@ ${art}::after {
   position: absolute;
   inset: 0;
   z-index: 2;
-  background: linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 0) 0%,
-    rgba(0, 0, 0, 0) 26%,
-    rgba(0, 0, 0, 0.5) 44%,
-    rgba(0, 0, 0, 0.86) 64%,
-    #000 90%
-  );
+  /* The first keeps Steam's clock and battery readable over bright art, as on the home; the second
+     is already dark where the play bar's times sit (38 % to 45 % of the screen). */
+  background:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.55) 0, rgba(0, 0, 0, 0) 72px),
+    linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0) 0%,
+      rgba(0, 0, 0, 0) 20%,
+      rgba(0, 0, 0, 0.66) 38%,
+      rgba(0, 0, 0, 0.8) 48%,
+      rgba(0, 0, 0, 0.9) 64%,
+      #000 90%
+    );
 }
 ${page} ${c(hd.BoxSizerContainer)} {
   z-index: 3;
@@ -2550,6 +2566,8 @@ const Panel = SP_REACT.memo(function Panel({ appid }) {
     const actions = inRow ? [] : loose;
     const [ach, setAch] = SP_REACT.useState(cachedAchievements(appid));
     const [achFailed, setAchFailed] = SP_REACT.useState(false);
+    // Steam was asked enough times how many players have each achievement: show what there is.
+    const [settled, setSettled] = SP_REACT.useState(false);
     const facts = getFacts(appid);
     const { newsShow, hubButton } = useSettings();
     const [pageEl, setPageEl] = SP_REACT.useState(null);
@@ -2570,7 +2588,7 @@ const Panel = SP_REACT.memo(function Panel({ appid }) {
             return;
         markPage(root.current, true);
         fitPanel(root.current);
-    }, [ach, achFailed, actions.length]);
+    }, [ach, achFailed, settled, actions.length]);
     // The play button sits outside the panel: the page carries the accent too, for it.
     SP_REACT.useEffect(() => {
         const page = root.current ? pageOf(root.current) : null;
@@ -2619,15 +2637,25 @@ const Panel = SP_REACT.memo(function Panel({ appid }) {
     // A failed refresh keeps what is already on screen.
     SP_REACT.useEffect(() => {
         let alive = true;
-        loadAchievements(appid).then((a) => {
+        let timer;
+        // How many players have each achievement may come a moment after the achievements themselves.
+        const read = (again) => loadAchievements(appid).then((a) => {
             if (!alive)
                 return;
             if (a !== undefined)
                 setAch(a);
             setAchFailed(a === undefined && cachedAchievements(appid) === undefined);
+            if (a === null || a?.rated)
+                return;
+            if (again > 0)
+                timer = setTimeout(() => read(again - 1), 1500);
+            else
+                setSettled(true);
         });
+        read(3);
         return () => {
             alive = false;
+            clearTimeout(timer);
         };
     }, [appid]);
     if (!facts)
@@ -2637,13 +2665,16 @@ const Panel = SP_REACT.memo(function Panel({ appid }) {
     // when they are all that is left a line says so instead of a row of blank tiles.
     const next = ach ? ach.next.filter((a) => !a.hidden) : [];
     const left = ach ? ach.total - ach.achieved : 0;
+    // Without the players' share the order means nothing: the list waits for it a moment.
+    const waiting = !ach?.rated && !settled; // the order of what is next means nothing until then
+    const sets = ach ? achievementSets(appid) : null;
     // Two columns: the player's achievements on the left, the game on the right. A game without
     // achievements gives the whole width to the game.
-    return (SP_JSX.jsxs("div", { className: `vz-root${accent ? " vz-tinted" : ""}`, ref: root, style: accentStyle(accent), children: [SP_JSX.jsx("style", { children: pageCss() + ACTIONS_CSS }), SP_JSX.jsx(Actions, { actions: actions }), SP_JSX.jsxs(DFL.Focusable, { className: `vz-cols${ach === null ? " vz-solo" : ""}`, "flow-children": "row", ...hub, children: [ach ? (SP_JSX.jsxs(DFL.Focusable, { className: `vz-ach vz-${medal(ach.achieved, ach.total) ?? "none"}`, noFocusRing: true, onActivate: () => DFL.Navigation.Navigate(`/library/app/${appid}/achievements/my/individual`), onOKActionDescription: t.seeAllAchievements, children: [SP_JSX.jsxs("div", { className: "vz-ach-head", children: [SP_JSX.jsx(Ring, { share: share }), SP_JSX.jsxs("div", { className: "vz-ach-sum", children: [SP_JSX.jsxs("div", { className: "vz-ach-count", children: [SP_JSX.jsx("span", { className: "vz-ach-n", children: ach.achieved }), SP_JSX.jsxs("span", { className: "vz-ach-of", children: ["/", ach.total] })] }), SP_JSX.jsx("div", { className: "vz-ach-label", children: ach.achieved === ach.total ? t.platinum : t.achievements })] })] }), next.length === 0 && (SP_JSX.jsx("div", { className: "vz-ach-note", children: left > 0 ? t.hiddenLeft(left) : t.allEarned })), (ach.recent ?? ach.rarest) && (SP_JSX.jsx(AchList, { caption: ach.recent ? t.mostRecent : t.rarest, items: [(ach.recent ?? ach.rarest)] })), next.length > 0 && SP_JSX.jsx(AchList, { caption: t.upNext, items: next.slice(0, 1) })] })) : ach === null ? null : (SP_JSX.jsx("div", { className: "vz-ach vz-ach-quiet", children: achFailed ? t.achievementsUnavailable : t.loadingAchievements })), SP_JSX.jsxs("div", { className: "vz-about", children: [SP_JSX.jsx(GameBox, { appid: appid, name: facts.name }), ach === null && SP_JSX.jsx("div", { className: "vz-ach-quiet", children: t.noAchievements })] })] }), newsShow && SP_JSX.jsx(NewsBar, { appid: appid, hub: hub }), hubButton && pageEl && SP_JSX.jsx(HubIcon, { page: pageEl, appid: appid })] }));
+    return (SP_JSX.jsxs("div", { className: `vz-root${accent ? " vz-tinted" : ""}`, ref: root, style: accentStyle(accent), children: [SP_JSX.jsx("style", { children: pageCss() + ACTIONS_CSS }), SP_JSX.jsx(Actions, { actions: actions }), SP_JSX.jsxs(DFL.Focusable, { className: `vz-cols${ach === null ? " vz-solo" : ""}`, "flow-children": "row", ...hub, children: [ach ? (SP_JSX.jsxs(DFL.Focusable, { className: `vz-ach vz-${medal(ach.achieved, ach.total) ?? "none"}`, noFocusRing: true, onActivate: () => DFL.Navigation.Navigate(`/library/app/${appid}/achievements/my/individual`), onOKActionDescription: t.seeAllAchievements, children: [SP_JSX.jsxs("div", { className: "vz-ach-head", children: [SP_JSX.jsx(Ring, { share: share }), SP_JSX.jsxs("div", { className: "vz-ach-sum", children: [SP_JSX.jsxs("div", { className: "vz-ach-count", children: [SP_JSX.jsx("span", { className: "vz-ach-n", children: ach.achieved }), SP_JSX.jsxs("span", { className: "vz-ach-of", children: ["/", ach.total] })] }), SP_JSX.jsxs("div", { className: "vz-ach-label", children: [ach.achieved === ach.total ? t.platinum : t.achievements, sets && ` · ${t.setsDone(sets.done, sets.total)}`] })] })] }), next.length === 0 && (SP_JSX.jsx("div", { className: "vz-ach-note", children: left > 0 ? t.hiddenLeft(left) : t.allEarned })), (ach.recent ?? ach.rarest) && (SP_JSX.jsx(AchList, { caption: ach.recent ? t.mostRecent : t.rarest, items: [(ach.recent ?? ach.rarest)] })), !waiting && next.length > 0 && SP_JSX.jsx(AchList, { caption: t.upNext, items: next.slice(0, 1) })] })) : ach === null ? null : (SP_JSX.jsx("div", { className: "vz-ach vz-ach-quiet", children: achFailed ? t.achievementsUnavailable : t.loadingAchievements })), SP_JSX.jsxs("div", { className: "vz-about", children: [SP_JSX.jsx(GameBox, { appid: appid, name: facts.name }), ach === null && SP_JSX.jsx("div", { className: "vz-ach-quiet", children: t.noAchievements })] })] }), newsShow && SP_JSX.jsx(NewsBar, { appid: appid, hub: hub }), hubButton && pageEl && SP_JSX.jsx(HubIcon, { page: pageEl, appid: appid })] }));
 });
 // A captioned list of achievements: the badge (in color when earned), the name and the share of players.
 function AchList({ caption, items }) {
-    return (SP_JSX.jsxs("ul", { className: "vz-next", children: [SP_JSX.jsxs("li", { className: "vz-next-cap", children: [SP_JSX.jsx("span", { children: caption }), SP_JSX.jsx("span", { children: t.players })] }), items.map((a) => (SP_JSX.jsxs("li", { className: "vz-next-item", children: [a.image ? (SP_JSX.jsx("img", { className: `vz-icon${a.achieved ? " vz-earned" : ""}`, src: a.image, alt: "" })) : (SP_JSX.jsx("span", { className: "vz-icon" })), SP_JSX.jsx("span", { className: "vz-next-name", children: a.name }), SP_JSX.jsx("span", { className: "vz-next-sub", children: !a.achieved && a.progress !== null && a.progress > 0
+    return (SP_JSX.jsxs("ul", { className: "vz-next", children: [SP_JSX.jsxs("li", { className: "vz-next-cap", children: [SP_JSX.jsx("span", { children: caption }), items.some((a) => a.globalPercent > 0) && SP_JSX.jsx("span", { children: t.players })] }), items.map((a) => (SP_JSX.jsxs("li", { className: "vz-next-item", children: [a.image ? (SP_JSX.jsx("img", { className: `vz-icon${a.achieved ? " vz-earned" : ""}`, src: a.image, alt: "" })) : (SP_JSX.jsx("span", { className: "vz-icon" })), SP_JSX.jsx("span", { className: "vz-next-name", children: a.name }), SP_JSX.jsx("span", { className: "vz-next-sub", children: !a.achieved && a.progress !== null && a.progress > 0
                             ? t.progressSoFar(pct(a.progress * 100))
                             : a.globalPercent > 0
                                 ? pct(a.globalPercent)
@@ -4001,11 +4032,9 @@ html[data-vh-home] ${topBar}::before { background: transparent !important; backd
   transition: outline-color calc(260ms * var(--vh-motion)) cubic-bezier(0.3, 0, 0.3, 1),
     outline-offset 0s linear calc(260ms * var(--vh-motion));
 }
-/* Steam's search box opens over the corner when it is selected: the corner steps aside meanwhile. */
-:root:has(input[type="search"]:is(.gpfocus, :focus)) .vh-friends {
-  opacity: 0;
-  pointer-events: none;
-}
+/* Steam's search box opens leftwards from its magnifying glass, all the way to the edge. Here it
+   stops short of the corner (which takes up to 115 px, with three digits of friends): both show. */
+html[data-vh-home] ${topBar} > :has(> input[type="search"]) { margin-left: 118px !important; }
 /* Selected: a fine ring in the theme's tone, the same focus as a settings row. */
 .vh-friends.gpfocus {
   color: var(--vh-text);
@@ -4450,6 +4479,8 @@ function Home() {
         const timer = setTimeout(() => void loadDeals(), 4000);
         return () => clearTimeout(timer);
     }, [settings.shelfStore]);
+    const gamesRef = SP_REACT.useRef(games);
+    gamesRef.current = games;
     const titleRef = SP_REACT.useRef(null);
     // Which way the last L1/R1 went: the new shelf slides in from that side.
     const [slide, setSlide] = SP_REACT.useState("");
@@ -4543,6 +4574,37 @@ function Home() {
         else if (b === DFL.GamepadButton.BUMPER_RIGHT)
             cycle(1);
     };
+    // Down from Steam's top bar comes back to the cover on show. By itself Steam goes to what is
+    // nearest on screen, which is the friends corner, so the covers took a second press.
+    const focusedRef = SP_REACT.useRef(focusedId);
+    focusedRef.current = focusedId;
+    SP_REACT.useEffect(() => {
+        const doc = titleRef.current?.ownerDocument;
+        if (!doc)
+            return;
+        const down = (e) => {
+            if (e?.detail?.button !== DFL.GamepadButton.DIR_DOWN)
+                return;
+            const target = e.target;
+            if (!target?.closest?.(topBar))
+                return;
+            // With something typed in the search, down goes on to its results.
+            if (doc.querySelector(topSearch)?.value)
+                return;
+            const covers = titleRef.current?.closest(".vh-root")?.querySelectorAll(".vh-row .vh-cover");
+            if (!covers?.length)
+                return;
+            // The tile that opens the whole library comes after the covers; no game is on show there.
+            const at = focusedRef.current === null
+                ? covers.length - 1
+                : gamesRef.current.findIndex((g) => g.appid === focusedRef.current);
+            e.stopPropagation();
+            e.preventDefault();
+            navFocus(covers[Math.max(0, at)]);
+        };
+        doc.addEventListener("vgp_ondirection", down, true);
+        return () => doc.removeEventListener("vgp_ondirection", down, true);
+    }, []);
     // Page Up/Down on a keyboard. Steam's Focusable drops onKeyDown, so listen on the home's own
     // document; Steam keeps the browser focus on the selected element, so a key counts only when it
     // comes from inside the home (not from a dialog, a text field or another page over it).

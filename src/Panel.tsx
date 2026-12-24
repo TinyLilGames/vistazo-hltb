@@ -8,6 +8,7 @@ import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   Achievement,
   AchievementSummary,
+  achievementSets,
   cachedAchievements,
   getFacts,
   medal,
@@ -279,6 +280,8 @@ export const Panel = memo(function Panel({ appid }: { appid: number }) {
     cachedAchievements(appid),
   );
   const [achFailed, setAchFailed] = useState(false);
+  // Steam was asked enough times how many players have each achievement: show what there is.
+  const [settled, setSettled] = useState(false);
   const facts = getFacts(appid);
   const { newsShow, hubButton } = useSettings();
   const [pageEl, setPageEl] = useState<HTMLElement | null>(null);
@@ -299,7 +302,7 @@ export const Panel = memo(function Panel({ appid }: { appid: number }) {
     if (!root.current) return;
     markPage(root.current, true);
     fitPanel(root.current);
-  }, [ach, achFailed, actions.length]);
+  }, [ach, achFailed, settled, actions.length]);
   // The play button sits outside the panel: the page carries the accent too, for it.
   useEffect(() => {
     const page = root.current ? pageOf(root.current) : null;
@@ -344,13 +347,21 @@ export const Panel = memo(function Panel({ appid }: { appid: number }) {
   // A failed refresh keeps what is already on screen.
   useEffect(() => {
     let alive = true;
-    loadAchievements(appid).then((a) => {
-      if (!alive) return;
-      if (a !== undefined) setAch(a);
-      setAchFailed(a === undefined && cachedAchievements(appid) === undefined);
-    });
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    // How many players have each achievement may come a moment after the achievements themselves.
+    const read = (again: number) =>
+      loadAchievements(appid).then((a) => {
+        if (!alive) return;
+        if (a !== undefined) setAch(a);
+        setAchFailed(a === undefined && cachedAchievements(appid) === undefined);
+        if (a === null || a?.rated) return;
+        if (again > 0) timer = setTimeout(() => read(again - 1), 1500);
+        else setSettled(true);
+      });
+    read(3);
     return () => {
       alive = false;
+      clearTimeout(timer);
     };
   }, [appid]);
 
@@ -361,6 +372,9 @@ export const Panel = memo(function Panel({ appid }: { appid: number }) {
   // when they are all that is left a line says so instead of a row of blank tiles.
   const next = ach ? ach.next.filter((a) => !a.hidden) : [];
   const left = ach ? ach.total - ach.achieved : 0;
+  // Without the players' share the order means nothing: the list waits for it a moment.
+  const waiting = !ach?.rated && !settled; // the order of what is next means nothing until then
+  const sets = ach ? achievementSets(appid) : null;
   // Two columns: the player's achievements on the left, the game on the right. A game without
   // achievements gives the whole width to the game.
   return (
@@ -391,6 +405,7 @@ export const Panel = memo(function Panel({ appid }: { appid: number }) {
                 </div>
                 <div className="vz-ach-label">
                   {ach.achieved === ach.total ? t.platinum : t.achievements}
+                  {sets && ` · ${t.setsDone(sets.done, sets.total)}`}
                 </div>
               </div>
             </div>
@@ -403,7 +418,7 @@ export const Panel = memo(function Panel({ appid }: { appid: number }) {
             {(ach.recent ?? ach.rarest) && (
               <AchList caption={ach.recent ? t.mostRecent : t.rarest} items={[(ach.recent ?? ach.rarest)!]} />
             )}
-            {next.length > 0 && <AchList caption={t.upNext} items={next.slice(0, 1)} />}
+            {!waiting && next.length > 0 && <AchList caption={t.upNext} items={next.slice(0, 1)} />}
           </Focusable>
         ) : ach === null ? null : (
           <div className="vz-ach vz-ach-quiet">
@@ -429,7 +444,7 @@ function AchList({ caption, items }: { caption: string; items: Achievement[] }) 
     <ul className="vz-next">
       <li className="vz-next-cap">
         <span>{caption}</span>
-        <span>{t.players}</span>
+        {items.some((a) => a.globalPercent > 0) && <span>{t.players}</span>}
       </li>
       {items.map((a) => (
         <li className="vz-next-item" key={a.id}>
