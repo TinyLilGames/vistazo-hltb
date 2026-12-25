@@ -345,21 +345,22 @@ function Hero({ game }: { game: Game | null }) {
 // game closing refreshes it anyway).
 function useAchievements(game: Game | null): AchievementCount | null {
   const id = game?.appid ?? 0;
-  const [count, setCount] = useState<AchievementCount | null>(() => (id ? savedCount(id) : null));
+  const [, again] = useState(0);
+  // What is saved is read in the same draw, so a game seen before shows its count at once.
+  const saved = id ? savedCount(id) : null;
+  const fresh = !!saved && Date.now() - saved.savedAt < DAY;
   useEffect(() => {
-    const saved = id ? savedCount(id) : null;
-    setCount(saved);
-    if (!id || (saved && Date.now() - saved.savedAt < DAY)) return;
+    if (!id || fresh) return;
     let live = true;
     const timer = setTimeout(() => {
-      loadCount(id).then(() => live && setCount(savedCount(id)));
+      loadCount(id).then(() => live && again((n) => n + 1));
     }, 300);
     return () => {
       live = false;
       clearTimeout(timer);
     };
-  }, [id]);
-  return count;
+  }, [id, fresh]);
+  return saved;
 }
 
 // Fills the saved counts for the shelf's games that have none, one at a time while the home is on
@@ -398,6 +399,17 @@ let wokeOnce = false;
 // each new smooth scroll restarts the last one, so the selection outran the row and left the
 // screen: while focus moves quickly, jump straight there; a single press still glides.
 let lastRowMove = 0;
+// The hero and logo of the covers next to the one chosen, fetched a moment after it settles, so
+// the next press finds them ready instead of drawing them after the fact.
+const warmed = new Set<string>();
+const warm = (url?: string) => {
+  if (!url || warmed.has(url)) return;
+  warmed.add(url);
+  const img = new Image();
+  img.decoding = "async";
+  img.src = url;
+};
+
 function centerInRow(e: any): void {
   const el = (e?.currentTarget ?? e?.target) as HTMLElement | null;
   // Reached with the mouse: the cover is already under the pointer. Only bring it whole into view,
@@ -844,6 +856,20 @@ export function Home() {
   const playing = !!focused && running.has(focused.appid);
   const ago = focused ? since(focused.lastPlayed) : null;
   const achievements = useAchievements(focused);
+  useEffect(() => {
+    if (!focused || link) return;
+    const at = games.findIndex((g) => g.appid === focused.appid);
+    const timer = setTimeout(() => {
+      for (const step of [1, -1, 2, -2]) {
+        const near = games[at + step];
+        if (near) {
+          warm(heroUrls(near)[0]);
+          warm(logoUrls(near)[0]);
+        }
+      }
+    }, 150);
+    return () => clearTimeout(timer);
+  }, [focused?.appid, games, link]);
   const gameAccent = useAccent(focused?.appid ?? 0);
   useAchievementFill(games);
   // Mint while the game is running; achievements are white, and all of them become a platinum emblem.

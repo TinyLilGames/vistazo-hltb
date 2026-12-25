@@ -796,6 +796,7 @@ function find(appid) {
         p = look(appid).then((c) => {
             found[appid] = c ?? "";
             save$1(FOUND, found);
+            changed$1();
             return c;
         });
         looking.set(appid, p);
@@ -806,23 +807,18 @@ function find(appid) {
 function useAccent(appid) {
     const { accentAuto } = useSettings();
     const [, again] = SP_REACT.useState(0);
-    const [auto, setAuto] = SP_REACT.useState(found[appid] || null);
     SP_REACT.useEffect(() => {
         const fn = () => again((n) => n + 1);
         listeners$3.add(fn);
         return () => void listeners$3.delete(fn);
     }, []);
+    // The colour is read straight from what is known, so a game already seen is right in the first draw
+    // (no second one); one not seen yet is looked for and comes in through the listeners.
     SP_REACT.useEffect(() => {
-        let alive = true;
-        setAuto(found[appid] || null);
-        if (appid in found)
-            return;
-        find(appid).then((c) => alive && setAuto(c));
-        return () => {
-            alive = false;
-        };
-    }, [appid]);
-    return pickedAccent(appid) ?? (accentAuto ? auto : null);
+        if (accentAuto && appid && !(appid in found))
+            void find(appid);
+    }, [appid, accentAuto]);
+    return pickedAccent(appid) ?? (accentAuto ? found[appid] || null : null);
 }
 
 // Decky reloads a plugin in place (update, reinstall). Timers and retry loops started by the old
@@ -3246,7 +3242,8 @@ function hookSounds(isOn) {
     };
 }
 
-const NAME_BATCH = 5; // names are looked up one game at a time, a few at once
+const NAME_BATCH = 10; // names are looked up one game at a time, this many at once
+const NAMES = "vistazo:deal-names"; // names found so far: a game's name does not change, so it is asked once
 const CHUNK = 100; // apps per price request
 const MAX_CHUNKS = 10;
 const TIMEOUT_MS = 10000;
@@ -3260,6 +3257,7 @@ let last = safe(() => {
     return v && v.state?.status === "ready" && Array.isArray(v.state.deals) ? { at: Number(v.at) || 0, state: v.state } : null;
 }, null);
 let pending = null;
+const names = safe(() => JSON.parse(localStorage.getItem(NAMES) ?? "{}") ?? {}, {});
 // The signed-in user's 64-bit Steam id.
 const steamId = () => safe(() => {
     const id = window.App?.m_CurrentUser?.strSteamID;
@@ -3280,40 +3278,46 @@ async function lookup(id) {
     const ids = items.map((i) => Number(i?.appid)).filter((n) => Number.isInteger(n) && n > 0);
     if (!ids.length)
         return { status: "ready", deals: [], count: 0 };
-    // Steam answers a multi-app request only for the price filter, so price them all, then name a few.
+    // Steam answers a multi-app request only for the price filter, so price them all (the requests go out
+    // together), then name the ones on sale that have no name saved yet.
     const found = [];
+    const starts = [];
+    for (let i = 0; i < ids.length && starts.length < MAX_CHUNKS; i += CHUNK)
+        starts.push(i);
+    const results = await Promise.allSettled(starts.map((i) => getJson(`https://store.steampowered.com/api/appdetails?appids=${ids.slice(i, i + CHUNK).join(",")}&filters=price_overview`)));
     let failed = 0;
-    let chunks = 0;
-    for (let i = 0; i < ids.length && chunks < MAX_CHUNKS; i += CHUNK, chunks++) {
-        try {
-            const priced = await getJson(`https://store.steampowered.com/api/appdetails?appids=${ids.slice(i, i + CHUNK).join(",")}&filters=price_overview`);
-            for (const [key, entry] of Object.entries(priced ?? {})) {
-                const p = entry?.success === true && entry.data && !Array.isArray(entry.data) ? entry.data.price_overview : null;
-                if (p && Number(p.discount_percent) > 0)
-                    found.push({ appid: Number(key), percent: Number(p.discount_percent), price: String(p.final_formatted ?? "") });
-            }
-        }
-        catch {
+    for (const r of results) {
+        if (r.status === "rejected") {
             failed++;
+            continue;
+        }
+        for (const [key, entry] of Object.entries(r.value ?? {})) {
+            const p = entry?.success === true && entry.data && !Array.isArray(entry.data) ? entry.data.price_overview : null;
+            if (p && Number(p.discount_percent) > 0)
+                found.push({ appid: Number(key), percent: Number(p.discount_percent), price: String(p.final_formatted ?? "") });
         }
     }
-    if (failed === chunks)
+    if (failed === starts.length)
         throw new Error("prices unavailable");
     // Every wishlist game on sale, the deepest discount first.
     const top = found.sort((a, b) => b.percent - a.percent);
-    const named = [];
-    for (let i = 0; i < top.length; i += NAME_BATCH) {
-        named.push(...(await Promise.all(top.slice(i, i + NAME_BATCH).map(async (d) => {
+    const unnamed = top.filter((d) => !names[d.appid]);
+    for (let i = 0; i < unnamed.length; i += NAME_BATCH) {
+        await Promise.all(unnamed.slice(i, i + NAME_BATCH).map(async (d) => {
             try {
                 const info = await getJson(`https://store.steampowered.com/api/appdetails?appids=${d.appid}&filters=basic`);
                 const name = info?.[String(d.appid)]?.data?.name;
-                return typeof name === "string" && name ? { ...d, name } : null;
+                if (typeof name === "string" && name)
+                    names[d.appid] = name;
             }
             catch {
-                return null;
+                /* left without a name: it is left out this time and asked again the next */
             }
-        }))));
+        }));
     }
+    if (unnamed.length)
+        safe(() => localStorage.setItem(NAMES, JSON.stringify(names)), undefined);
+    const named = top.map((d) => (names[d.appid] ? { ...d, name: names[d.appid] } : null));
     return { status: "ready", deals: named.filter((d) => d !== null), count: ids.length };
 }
 // What is known now: the last good answer, however old, otherwise "loading".
@@ -3690,7 +3694,7 @@ html[data-vh-home] ${topBar}::before { background: transparent !important; backd
   filter: brightness(0.86) saturate(1.08);
 }
 .vh-enter {
-  animation: vh-rise calc(320ms * var(--vh-motion)) cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: vh-rise calc(240ms * var(--vh-motion)) cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 @keyframes vh-rise {
   from { opacity: 0; transform: translateY(10px); }
@@ -3711,7 +3715,7 @@ html[data-vh-home] ${topBar}::before { background: transparent !important; backd
   .vh-root { --vh-motion: 0; }
 }
 /* A new game's art and logo fade in once loaded: quick enough to keep the speed, no hard cut. */
-.vh-hero, .vh-logo { opacity: 0; transition: opacity 0.3s ease-out; }
+.vh-hero, .vh-logo { opacity: 0; transition: opacity 0.2s ease-out; }
 .vh-hero[data-ready], .vh-logo[data-ready] { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .vh-hero, .vh-logo { transition: none; } }
 /* A game with no wide art of its own: its cover, large and sharp on the right, fading into the
@@ -3892,7 +3896,7 @@ html[data-vh-home] ${topBar}::before { background: transparent !important; backd
   opacity: 0.3;
   pointer-events: none;
   /* The cover you leave dims slowly; the one you reach lights up at once (see below). */
-  transition: opacity calc(320ms * var(--vh-motion)) cubic-bezier(0.3, 0, 0.3, 1);
+  transition: opacity calc(200ms * var(--vh-motion)) cubic-bezier(0.3, 0, 0.3, 1);
 }
 .vh-row .vh-cover.gpfocus {
   transform: scale(calc(1 + 0.16 * var(--vh-motion)));
@@ -4289,22 +4293,23 @@ function Hero({ game }) {
 // game closing refreshes it anyway).
 function useAchievements(game) {
     const id = game?.appid ?? 0;
-    const [count, setCount] = SP_REACT.useState(() => (id ? savedCount(id) : null));
+    const [, again] = SP_REACT.useState(0);
+    // What is saved is read in the same draw, so a game seen before shows its count at once.
+    const saved = id ? savedCount(id) : null;
+    const fresh = !!saved && Date.now() - saved.savedAt < DAY$1;
     SP_REACT.useEffect(() => {
-        const saved = id ? savedCount(id) : null;
-        setCount(saved);
-        if (!id || (saved && Date.now() - saved.savedAt < DAY$1))
+        if (!id || fresh)
             return;
         let live = true;
         const timer = setTimeout(() => {
-            loadCount(id).then(() => live && setCount(savedCount(id)));
+            loadCount(id).then(() => live && again((n) => n + 1));
         }, 300);
         return () => {
             live = false;
             clearTimeout(timer);
         };
-    }, [id]);
-    return count;
+    }, [id, fresh]);
+    return saved;
 }
 // Fills the saved counts for the shelf's games that have none, one at a time while the home is on
 // screen, so the first time a cover is selected its achievements are already there.
@@ -4342,6 +4347,17 @@ let wokeOnce = false;
 // each new smooth scroll restarts the last one, so the selection outran the row and left the
 // screen: while focus moves quickly, jump straight there; a single press still glides.
 let lastRowMove = 0;
+// The hero and logo of the covers next to the one chosen, fetched a moment after it settles, so
+// the next press finds them ready instead of drawing them after the fact.
+const warmed = new Set();
+const warm = (url) => {
+    if (!url || warmed.has(url))
+        return;
+    warmed.add(url);
+    const img = new Image();
+    img.decoding = "async";
+    img.src = url;
+};
 function centerInRow(e) {
     const el = (e?.currentTarget ?? e?.target);
     // Reached with the mouse: the cover is already under the pointer. Only bring it whole into view,
@@ -4658,6 +4674,21 @@ function Home() {
     const playing = !!focused && running.has(focused.appid);
     const ago = focused ? since(focused.lastPlayed) : null;
     const achievements = useAchievements(focused);
+    SP_REACT.useEffect(() => {
+        if (!focused || link)
+            return;
+        const at = games.findIndex((g) => g.appid === focused.appid);
+        const timer = setTimeout(() => {
+            for (const step of [1, -1, 2, -2]) {
+                const near = games[at + step];
+                if (near) {
+                    warm(heroUrls(near)[0]);
+                    warm(logoUrls(near)[0]);
+                }
+            }
+        }, 150);
+        return () => clearTimeout(timer);
+    }, [focused?.appid, games, link]);
     const gameAccent = useAccent(focused?.appid ?? 0);
     useAchievementFill(games);
     // Mint while the game is running; achievements are white, and all of them become a platinum emblem.

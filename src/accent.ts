@@ -143,6 +143,7 @@ function find(appid: number): Promise<string | null> {
     p = look(appid).then((c) => {
       found[appid] = c ?? "";
       save(FOUND, found);
+      changed();
       return c;
     });
     looking.set(appid, p);
@@ -154,20 +155,15 @@ function find(appid: number): Promise<string | null> {
 export function useAccent(appid: number): string | null {
   const { accentAuto } = useSettings();
   const [, again] = useState(0);
-  const [auto, setAuto] = useState<string | null>(found[appid] || null);
   useEffect(() => {
     const fn = () => again((n) => n + 1);
     listeners.add(fn);
     return () => void listeners.delete(fn);
   }, []);
+  // The colour is read straight from what is known, so a game already seen is right in the first draw
+  // (no second one); one not seen yet is looked for and comes in through the listeners.
   useEffect(() => {
-    let alive = true;
-    setAuto(found[appid] || null);
-    if (appid in found) return;
-    find(appid).then((c) => alive && setAuto(c));
-    return () => {
-      alive = false;
-    };
-  }, [appid]);
-  return pickedAccent(appid) ?? (accentAuto ? auto : null);
+    if (accentAuto && appid && !(appid in found)) void find(appid);
+  }, [appid, accentAuto]);
+  return pickedAccent(appid) ?? (accentAuto ? found[appid] || null : null);
 }

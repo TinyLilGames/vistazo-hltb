@@ -29,18 +29,6 @@ export interface AddonAction {
   run(): void | Promise<void>;
 }
 
-// A player's achievements in one game, by its RetroAchievements number.
-export interface AddonProgress {
-  ok: boolean;
-  why?: string;
-  changed?: boolean;
-  earned?: number;
-  hardcore?: number;
-  total?: number;
-  ids?: string[];
-  hardcore_ids?: string[];
-}
-
 export interface Addon {
   id: string; // short and fixed: "geforcenow"
   name: string;

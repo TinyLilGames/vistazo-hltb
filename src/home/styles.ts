@@ -42,7 +42,7 @@ html[data-vh-home] ${topBar}::before { background: transparent !important; backd
   filter: brightness(0.86) saturate(1.08);
 }
 .vh-enter {
-  animation: vh-rise calc(320ms * var(--vh-motion)) cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: vh-rise calc(240ms * var(--vh-motion)) cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 @keyframes vh-rise {
   from { opacity: 0; transform: translateY(10px); }
@@ -63,7 +63,7 @@ html[data-vh-home] ${topBar}::before { background: transparent !important; backd
   .vh-root { --vh-motion: 0; }
 }
 /* A new game's art and logo fade in once loaded: quick enough to keep the speed, no hard cut. */
-.vh-hero, .vh-logo { opacity: 0; transition: opacity 0.3s ease-out; }
+.vh-hero, .vh-logo { opacity: 0; transition: opacity 0.2s ease-out; }
 .vh-hero[data-ready], .vh-logo[data-ready] { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .vh-hero, .vh-logo { transition: none; } }
 /* A game with no wide art of its own: its cover, large and sharp on the right, fading into the
@@ -244,7 +244,7 @@ html[data-vh-home] ${topBar}::before { background: transparent !important; backd
   opacity: 0.3;
   pointer-events: none;
   /* The cover you leave dims slowly; the one you reach lights up at once (see below). */
-  transition: opacity calc(320ms * var(--vh-motion)) cubic-bezier(0.3, 0, 0.3, 1);
+  transition: opacity calc(200ms * var(--vh-motion)) cubic-bezier(0.3, 0, 0.3, 1);
 }
 .vh-row .vh-cover.gpfocus {
   transform: scale(calc(1 + 0.16 * var(--vh-motion)));
