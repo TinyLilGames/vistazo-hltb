@@ -5,7 +5,7 @@ import {
   createReactTreePatcher,
   findInReactTree,
 } from "@decky/ui";
-import { createElement } from "react";
+import { createElement, Fragment, useEffect, useRef, useState } from "react";
 import { Panel, RowActions } from "./Panel";
 import { PageLock } from "./PageLock";
 import { InfoCard } from "./InfoCard";
@@ -19,6 +19,8 @@ import { watchGames } from "./data";
 import { watchUpdates } from "./update";
 import { installSounds } from "./sounds";
 import { Guard } from "./Guard";
+import { navFocus } from "./focus";
+import { pageOf } from "./Panel";
 import { markUnloaded } from "./lifecycle";
 
 const ROUTE = "/library/app/:appid";
@@ -297,9 +299,45 @@ function afterHome(_: any, out: any) {
     };
   return out;
 }
+// R1 on the page goes to Steam's own tabs (the activity feed and the rest); L1 or B comes back.
+// Steam's strip is the one this replaces, so it is shown as it is, and the page lock lets go with the panel.
+const BUMPER_LEFT = 5, BUMPER_RIGHT = 6, CANCEL = 2; // GamepadButton
 function TabsSwitch({ appid, sticky, children }: { appid: number; sticky: boolean; children?: any }) {
-  if (sticky) return null;
-  return createElement(Guard, { name: "page", key: appid, fallback: children }, createElement(Panel, { appid }));
+  const [steam, setSteam] = useState(false);
+  const mark = useRef<HTMLSpanElement>(null);
+  useEffect(() => setSteam(false), [appid]);
+  useEffect(() => {
+    const doc = mark.current?.ownerDocument;
+    if (!doc) return;
+    const onButton = (e: any) => {
+      const b = e?.detail?.button;
+      const el = mark.current;
+      const page = el && pageOf(el);
+      const at = e.target as Node | null;
+      if (!el || !page || !at || !page.contains(at) || !el.getClientRects().length) return;
+      const to = b === BUMPER_RIGHT && !steam ? true : (b === BUMPER_LEFT || b === CANCEL) && steam ? false : null;
+      if (to === null) return;
+      e.stopPropagation();
+      e.preventDefault();
+      setSteam(to);
+      // Focus goes to the first thing of what now shows, which is the element after the marker.
+      setTimeout(() => {
+        const first = mark.current?.nextElementSibling?.querySelector<HTMLElement>("[tabindex]");
+        if (first) navFocus(first);
+      }, 120);
+    };
+    doc.addEventListener("vgp_onbuttondown", onButton, true);
+    return () => doc.removeEventListener("vgp_onbuttondown", onButton, true);
+  }, [steam]);
+  const marker = createElement("span", { key: "mark", ref: mark, style: { position: "absolute", width: 0, height: 0, pointerEvents: "none" } });
+  if (steam) return createElement(Fragment, null, marker, children);
+  if (sticky) return createElement(Fragment, null, marker);
+  return createElement(
+    Fragment,
+    null,
+    marker,
+    createElement(Guard, { name: "page", key: appid, fallback: children }, createElement(Panel, { appid })),
+  );
 }
 
 
