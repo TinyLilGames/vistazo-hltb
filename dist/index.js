@@ -69,10 +69,11 @@ const es = {
     playedYesterday: "Jugado ayer",
     playedDaysAgo: (d) => `Jugado hace ${d} días`,
     newsLabel: "NOVEDADES",
+    newsPress: "EN LA PRENSA",
     newsRead: "Leer",
     newsAgo: (d) => (d < 1 ? "Hoy" : d < 14 ? `Hace ${d} d` : d < 60 ? `Hace ${Math.round(d / 7)} sem` : `Hace ${Math.round(d / 30)} meses`),
     newsShowLabel: "Barra de noticias",
-    newsShowDesc: "Las últimas novedades de los desarrolladores bajo los logros. A abre la entrada.",
+    newsShowDesc: "Las últimas novedades de los desarrolladores, o de la prensa, bajo los logros.",
     playedOn: (date) => `Jugado el ${date}`,
     playedIn: (month) => `Jugado en ${month}`,
     playingNow: "Jugando ahora",
@@ -281,10 +282,11 @@ const en = {
     playedYesterday: "Played yesterday",
     playedDaysAgo: (d) => `Played ${d} days ago`,
     newsLabel: "NEWS",
+    newsPress: "IN THE PRESS",
     newsRead: "Read",
     newsAgo: (d) => (d < 1 ? "Today" : d < 14 ? `${d}d ago` : d < 60 ? `${Math.round(d / 7)}w ago` : `${Math.round(d / 30)}mo ago`),
     newsShowLabel: "News bar",
-    newsShowDesc: "The latest posts from the game's developers under the achievements. A opens one.",
+    newsShowDesc: "The latest posts from the game's developers, or from the press, under the achievements.",
     playedOn: (date) => `Played on ${date}`,
     playedIn: (month) => `Played in ${month}`,
     playingNow: "Playing now",
@@ -1919,26 +1921,45 @@ function HubIcon({ page, appid }) {
         }, children: SP_JSX.jsx(DFL.Focusable, { className: ps$1.MenuButton, noFocusRing: true, style: { width: "100%", height: "100%", margin: 0 }, onActivate: () => open(appid), onOKActionDescription: t.hub, children: SP_JSX.jsxs("svg", { width: spot.icon, height: spot.icon, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", children: [SP_JSX.jsx("circle", { cx: "12", cy: "12", r: "4.5" }), SP_JSX.jsx("circle", { cx: "4.5", cy: "4.5", r: "2.6" }), SP_JSX.jsx("circle", { cx: "19.5", cy: "4.5", r: "2.6" }), SP_JSX.jsx("circle", { cx: "4.5", cy: "19.5", r: "2.6" }), SP_JSX.jsx("circle", { cx: "19.5", cy: "19.5", r: "2.6" }), SP_JSX.jsx("path", { d: "M8.8 8.8 6.3 6.3M15.2 8.8l2.5-2.5M8.8 15.2l-2.5 2.5M15.2 15.2l2.5 2.5" })] }) }) }), spot.host);
 }
 
+const NONE = { kind: "dev", posts: [] };
 const COUNT = 3;
 const MAX_AGE_DAYS = 180; // a game that has been quiet longer than this shows no bar
 const KEEP_MS = 30 * 60 * 1000;
+const PRESS_ASKED = 12; // outside articles come mixed with the developer's: ask for enough to find some
 const cache$1 = new Map();
 const pending$1 = new Map();
 const cachedNews = (appid) => {
     const c = cache$1.get(appid);
-    return c && Date.now() - c.at < KEEP_MS ? c.posts : undefined;
+    return c && Date.now() - c.at < KEEP_MS ? c.news : undefined;
 };
 const newsUrl = (appid, gid) => `https://store.steampowered.com/news/app/${appid}/view/${gid}`;
-async function fetchNews(appid) {
-    const res = await fetchNoCors(`https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=${appid}&count=${COUNT}&maxlength=1&feeds=steam_community_announcements`);
+async function ask(appid, query) {
+    const res = await fetchNoCors(`https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=${appid}&maxlength=1&${query}`);
     if (res.status !== 200)
         throw new Error(`http ${res.status}`);
-    const items = (await res.json())?.appnews?.newsitems ?? [];
+    return (await res.json())?.appnews?.newsitems ?? [];
+}
+const recent = (items, keep) => {
     const since = Date.now() / 1000 - MAX_AGE_DAYS * 86400;
     return items
-        .map((i) => ({ gid: String(i?.gid ?? ""), title: String(i?.title ?? "").trim(), date: Number(i?.date) || 0 }))
+        .filter(keep)
+        .map((i) => ({
+        gid: String(i?.gid ?? ""),
+        title: String(i?.title ?? "").trim(),
+        date: Number(i?.date) || 0,
+        url: i?.is_external_url ? String(i?.url ?? "") : undefined,
+    }))
         .filter((p) => p.gid && p.title && p.date >= since)
         .slice(0, COUNT);
+};
+// The developers' posts when there are recent ones; otherwise the outside articles about the game
+// (the same service, without the filter to the developers' own feed). Never the two mixed.
+async function fetchNews(appid) {
+    const dev = recent(await ask(appid, `count=${COUNT}&feeds=steam_community_announcements`), () => true);
+    if (dev.length)
+        return { kind: "dev", posts: dev };
+    const press = recent(await ask(appid, `count=${PRESS_ASKED}`), (i) => i?.feedname !== "steam_community_announcements" && i?.is_external_url === true && /^https?:\/\//.test(String(i?.url ?? "")));
+    return press.length ? { kind: "press", posts: press } : NONE;
 }
 // Never rejects: a failed lookup is "no news", not cached so the next visit tries again.
 function loadNews(appid) {
@@ -1948,31 +1969,32 @@ function loadNews(appid) {
     let p = pending$1.get(appid);
     if (!p) {
         p = fetchNews(appid)
-            .then((posts) => {
-            cache$1.set(appid, { at: Date.now(), posts });
-            return posts;
+            .then((news) => {
+            cache$1.set(appid, { at: Date.now(), news });
+            return news;
         })
-            .catch(() => [])
+            .catch(() => NONE)
             .finally(() => pending$1.delete(appid));
         pending$1.set(appid, p);
     }
     return p;
 }
 
-// A bar across the bottom of the game page: the latest posts from the game's developers. A opens one.
+// A bar across the bottom of the game page: the latest posts from the game's developers, or, when they
+// have been quiet, the latest articles about the game from outside sites. A opens one.
 function NewsBar({ appid, hub }) {
-    const [posts, setPosts] = SP_REACT.useState(() => cachedNews(appid) ?? []);
+    const [news, setNews] = SP_REACT.useState(() => cachedNews(appid));
     SP_REACT.useEffect(() => {
         let live = true;
-        setPosts(cachedNews(appid) ?? []);
-        loadNews(appid).then((p) => live && setPosts(p));
+        setNews(cachedNews(appid));
+        loadNews(appid).then((n) => live && setNews(n));
         return () => {
             live = false;
         };
     }, [appid]);
-    if (!posts.length)
+    if (!news?.posts.length)
         return null;
-    return (SP_JSX.jsxs(DFL.Focusable, { className: "vz-news", "flow-children": "row", ...hub, children: [SP_JSX.jsx("span", { className: "vz-news-cap", children: t.newsLabel }), posts.map((p) => (SP_JSX.jsxs(DFL.Focusable, { className: "vz-news-item", noFocusRing: true, onActivate: () => safe(() => DFL.Navigation.NavigateToSteamWeb(newsUrl(appid, p.gid)), undefined), onOKActionDescription: t.newsRead, children: [SP_JSX.jsx("span", { className: "vz-news-date", children: t.newsAgo(Math.max(0, Math.floor((Date.now() / 1000 - p.date) / 86400))) }), SP_JSX.jsx("span", { className: "vz-news-title", children: p.title })] }, p.gid)))] }));
+    return (SP_JSX.jsxs(DFL.Focusable, { className: "vz-news", "flow-children": "row", ...hub, children: [SP_JSX.jsx("span", { className: "vz-news-cap", children: news.kind === "press" ? t.newsPress : t.newsLabel }), news.posts.map((p) => (SP_JSX.jsxs(DFL.Focusable, { className: "vz-news-item", noFocusRing: true, onActivate: () => safe(() => DFL.Navigation.NavigateToSteamWeb(p.url ?? newsUrl(appid, p.gid)), undefined), onOKActionDescription: t.newsRead, children: [SP_JSX.jsx("span", { className: "vz-news-date", children: t.newsAgo(Math.max(0, Math.floor((Date.now() / 1000 - p.date) / 86400))) }), SP_JSX.jsx("span", { className: "vz-news-title", children: p.title })] }, p.gid)))] }));
 }
 
 // Steam's class names are hashed per build; Decky exposes the current ones by their stable names.
