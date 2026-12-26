@@ -4062,6 +4062,9 @@ html[data-vh-home] ${topBar}::before { background: transparent !important; backd
 /* Steam's search box opens leftwards from its magnifying glass, all the way to the edge. Here it
    stops short of the corner (which takes up to 115 px, with three digits of friends): both show. */
 html[data-vh-home] ${topBar} > :has(> input[type="search"]) { margin-left: 118px !important; }
+/* Selected, the corner also shows the status in words; a mouse can open the box meanwhile.
+   (A :has() on the page is costly, but this sheet is only there while the home is open.) */
+html[data-vh-home]:has(.vh-friends.gpfocus) ${topBar} > :has(> input[type="search"]) { margin-left: 250px !important; }
 /* Selected: a fine ring in the theme's tone, the same focus as a settings row. */
 .vh-friends.gpfocus {
   color: var(--vh-text);
@@ -4107,9 +4110,6 @@ html[data-vh-home] ${topBar} > :has(> input[type="search"]) { margin-left: 118px
   font-size: 14px;
   opacity: 0.6;
 }
-/* Steam's top bar keeps an empty, clickable strip across its middle, over the friends corner: the
-   pointer must reach the corner through it. */
-html[data-vh-home] ${topSearch}:empty:not(:focus):not(.gpfocus) { pointer-events: none; }
 `;
 
 const KEYBOARD_SOURCE = 2;
@@ -4487,7 +4487,7 @@ const DealCover = SP_REACT.memo(function DealCover({ deal, onShow }) {
     return (SP_JSX.jsxs(DFL.Focusable, { className: "vh-cover", noFocusRing: true, onGamepadFocus: (e) => onShow(deal.appid, e), onActivate: () => openStorePage(deal.appid), onOKActionDescription: t.openStorePage, children: [SP_JSX.jsx(Img, { srcs: [cdn(deal.appid, "library_600x900.jpg"), cdn(deal.appid, "header.jpg")], className: "vh-art", lazy: true, fallback: SP_JSX.jsx("span", { className: "vh-art vh-noart", children: deal.name }) }), SP_JSX.jsxs("div", { className: "vh-sale", children: [SP_JSX.jsxs("b", { children: ["-", deal.percent, "%"] }), SP_JSX.jsx("span", { children: deal.price })] })] }));
 }, (a, b) => a.deal.appid === b.deal.appid && a.deal.percent === b.deal.percent && a.onShow === b.onShow);
 const sameDeals = (a, b) => a.status === b.status && JSON.stringify(a.deals) === JSON.stringify(b.deals);
-function Home() {
+function Home({ handedOver }) {
     const settings = useSettings();
     const addonsRound = useAddons(); // the add-on's shelf comes and goes
     useCloudPlay(); // a game's GeForce NOW choice changed
@@ -4569,6 +4569,9 @@ function Home() {
         };
     }, []);
     SP_REACT.useEffect(() => {
+        // Taking over from an older copy isn't a start of Steam: the focus may be in a menu, so it isn't taken.
+        if (handedOver)
+            wokeOnce = true;
         if (!hasGames || wokeOnce || DFL.Router.MainRunningApp)
             return;
         const timer = setTimeout(() => {
@@ -5205,6 +5208,8 @@ function isSteamGame(overview) {
 // wrappers may still sit on mounted elements, so they turn into pass-throughs.
 const MARK = Symbol("vistazo");
 let active = true;
+// Set while the open home, drawn through this copy's wrapper, shows a newer copy's screen.
+let homeTaken = false;
 const isOurs = (x) => !!x && x[MARK] === true;
 const ours = (x) => {
     x[MARK] = true;
@@ -5224,7 +5229,7 @@ function wrapType(el, tag, after) {
     let w = cache.get(orig);
     if (!w) {
         const run = (props, out) => {
-            if (!active)
+            if (!active && !(tag === "home" && homeTaken))
                 return out;
             try {
                 return after(props, out);
@@ -5435,8 +5440,28 @@ function patchAppPage() {
 // recent-games shelf and the tabs. We keep the frame, so Steam's top bar stays, and put ours inside.
 const isHomeFrame = (x) => x?.props?.headerVisibility !== undefined && x?.props?.children;
 // If our screen fails to draw (a Steam update moved something it reads), Steam's own shows instead.
+// An update loads a new copy of Vistazo while the home may be open, and Steam keeps the old copy's
+// screen up until the player leaves it. So each copy announces its home, and the open one hands over.
+// No screen in the announcement: that copy is going away, and Steam's own home may come back.
+const HOME_READY = "vistazo-home-ready";
+const announceHome = (detail) => window.dispatchEvent(new CustomEvent(HOME_READY, { detail }));
 function HomeSwitch({ steam }) {
-    return SP_REACT.createElement(Guard, { name: "home", fallback: steam }, SP_REACT.createElement(Home));
+    const [shown, setShown] = SP_REACT.useState({ screen: Home, round: 0 });
+    SP_REACT.useEffect(() => {
+        const take = (e) => {
+            homeTaken = !!e.detail;
+            if (homeTaken)
+                setShown((was) => ({ screen: e.detail, round: was.round + 1 }));
+        };
+        window.addEventListener(HOME_READY, take);
+        return () => {
+            window.removeEventListener(HOME_READY, take);
+            homeTaken = false;
+        };
+    }, []);
+    return SP_REACT.createElement(Guard, { name: "home", key: shown.round, fallback: steam }, 
+    // The update is usually started from the quick access menu: the focus stays there.
+    SP_REACT.createElement(shown.screen, { handedOver: shown.round > 0 }));
 }
 function RowSwitch({ appid }) {
     return SP_REACT.createElement(Guard, { name: "play row", key: appid }, SP_REACT.createElement(RowActions, { appid }));
@@ -5548,6 +5573,7 @@ var index = definePlugin(() => {
     syncAddons(settings().geforceNow);
     const stopSettings = onSettings((s) => syncAddons(s.geforceNow));
     const content = SP_JSX.jsx(SettingsPanel, {});
+    announceHome(Home);
     return {
         name: "Vistazo +HLTB",
         titleView: SP_JSX.jsx("div", { children: "Vistazo +HLTB" }),
@@ -5555,6 +5581,7 @@ var index = definePlugin(() => {
         icon: SP_JSX.jsx(GlanceIcon, {}),
         onDismount() {
             active = false;
+            announceHome(null);
             markUnloaded();
             removeSounds();
             stopWatching();

@@ -640,7 +640,7 @@ const DealCover = memo(
 
 const sameDeals = (a: DealsState, b: DealsState) => a.status === b.status && JSON.stringify(a.deals) === JSON.stringify(b.deals);
 
-export function Home() {
+export function Home({ handedOver }: { handedOver?: boolean }) {
   const settings = useSettings();
   const addonsRound = useAddons(); // the add-on's shelf comes and goes
   useCloudPlay(); // a game's GeForce NOW choice changed
@@ -733,6 +733,8 @@ export function Home() {
     };
   }, []);
   useEffect(() => {
+    // Taking over from an older copy isn't a start of Steam: the focus may be in a menu, so it isn't taken.
+    if (handedOver) wokeOnce = true;
     if (!hasGames || wokeOnce || Router.MainRunningApp) return;
     const timer = setTimeout(() => {
       wokeOnce = true;
