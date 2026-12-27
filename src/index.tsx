@@ -330,10 +330,16 @@ function TabsSwitch({ appid, sticky, children }: { appid: number; sticky: boolea
   const [steam, setSteam] = useState(false);
   const mark = useRef<HTMLSpanElement>(null);
   const swapped = useRef(false); // not for the first showing of the page, only for a swap
+  const [page, setPage] = useState<HTMLElement | null>(null);
   useEffect(() => setSteam(false), [appid]);
   // The element after the marker is the page's own tabs or our panel, whichever shows.
   useLayoutEffect(() => {
+    const own = mark.current ? pageOf(mark.current) : null;
+    setPage((was) => (was === own ? was : own));
     if (!swapped.current) return;
+    // Steam moves the top of the page (the art) with how far the page is scrolled. It is told the page
+    // is at the top again, in case the lock came back before it noticed.
+    if (!steam) own?.dispatchEvent(new Event("scroll"));
     const shown = mark.current?.nextElementSibling as HTMLElement | null;
     if (!shown || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     safe(() => shown.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 220, easing: "ease-out" }), undefined);
@@ -362,6 +368,13 @@ function TabsSwitch({ appid, sticky, children }: { appid: number; sticky: boolea
       e.stopPropagation();
       e.preventDefault();
       swapped.current = true;
+      if (!to) {
+        // Back to the top while Steam's own tabs still show, so its scroll handling sees it (the
+        // lock would hide the scroll from it), then the swap on a later frame.
+        page.scrollTop = 0;
+        requestAnimationFrame(() => requestAnimationFrame(() => (setSteam(false), focusShown())));
+        return;
+      }
       setSteam(to);
       focusShown();
     };
@@ -369,7 +382,7 @@ function TabsSwitch({ appid, sticky, children }: { appid: number; sticky: boolea
     return () => doc.removeEventListener("vgp_onbuttondown", onButton, true);
   }, [steam]);
   const marker = createElement("span", { key: "mark", ref: mark, style: { position: "absolute", width: 0, height: 0, pointerEvents: "none" } });
-  const hint = sticky && !steam ? null : createElement(Guard, { name: "bumper hint", key: "hint" }, createElement(BumperHint, { steam }));
+  const hint = !page || (sticky && !steam) ? null : createElement(Guard, { name: "bumper hint", key: "hint" }, createElement(BumperHint, { page, steam }));
   if (steam) return createElement(Fragment, null, marker, children, hint);
   if (sticky) return createElement(Fragment, null, marker);
   return createElement(

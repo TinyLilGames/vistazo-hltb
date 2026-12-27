@@ -155,8 +155,8 @@ const es = {
     paletteNames: { "#4B9EEA": "Azul", "#4CAF50": "Verde", "#9C27B0": "Morado", "#F44336": "Rojo", "#FF9800": "Naranja", "#009688": "Turquesa", "#E91E63": "Rosa", "#FFD700": "Amarillo", "#00BCD4": "Cian", "#FFFFFF": "Blanco", "#000000": "Negro" },
     playersResetCache: "Restablecer y caché",
     playersResetSettings: "Restablecer los ajustes",
-    hintMore: "Actividad y más",
-    hintBack: "Volver",
+    hintMore: "R1 Más",
+    hintBack: "L1 Volver",
     aOpensPageLabel: "Intercambiar A y X",
     aOpensPageDesc: "A abre la ficha y X juega.",
     gfnSection: "GeForce NOW",
@@ -362,8 +362,8 @@ const en = {
     paletteNames: { "#4B9EEA": "Blue", "#4CAF50": "Green", "#9C27B0": "Purple", "#F44336": "Red", "#FF9800": "Orange", "#009688": "Teal", "#E91E63": "Pink", "#FFD700": "Yellow", "#00BCD4": "Cyan", "#FFFFFF": "White", "#000000": "Black" },
     playersResetCache: "Reset & Cache",
     playersResetSettings: "Reset Settings to Default",
-    hintMore: "Activity & more",
-    hintBack: "Back",
+    hintMore: "R1 More",
+    hintBack: "L1 Back",
     aOpensPageLabel: "Swap A and X",
     aOpensPageDesc: "A opens the page and X plays.",
     gfnSection: "GeForce NOW",
@@ -782,7 +782,7 @@ function look(appid) {
     });
 }
 const looking = new Map();
-function find(appid) {
+function find$1(appid) {
     if (appid in found)
         return Promise.resolve(found[appid] || null);
     let p = looking.get(appid);
@@ -810,7 +810,7 @@ function useAccent(appid) {
     // (no second one); one not seen yet is looked for and comes in through the listeners.
     SP_REACT.useEffect(() => {
         if (accentAuto && appid && !(appid in found))
-            void find(appid);
+            void find$1(appid);
     }, [appid, accentAuto]);
     return pickedAccent(appid) ?? (accentAuto ? found[appid] || null : null);
 }
@@ -1889,7 +1889,7 @@ function NewsBar({ appid }) {
 // Steam's class names are hashed per build; Decky exposes the current ones by their stable names.
 const ad$1 = DFL.appDetailsClasses;
 const hd = DFL.appDetailsHeaderClasses;
-const ps = DFL.playSectionClasses;
+const ps$1 = DFL.playSectionClasses;
 const ab = DFL.appActionButtonClasses;
 const c = (name) => name ? `.${name}` : ".vz-missing-class";
 let cached = null;
@@ -1903,11 +1903,11 @@ function pageCss() {
     const page = `${c(ad$1.ScrollContainer)}[data-vz-page]`;
     const art = `${page} ${c(hd.HeaderBackgroundImage)}`;
     const busyCloud = [
-        ps.CloudSyncProblem,
-        ps.CloudSynching,
-        ps.CloudStatusSyncFail,
-        ps.CloudStatusDownloading,
-        ps.CloudStatusUploading,
+        ps$1.CloudSyncProblem,
+        ps$1.CloudSynching,
+        ps$1.CloudStatusSyncFail,
+        ps$1.CloudStatusDownloading,
+        ps$1.CloudStatusUploading,
     ]
         .filter(Boolean)
         .map((n) => `.${n}`)
@@ -1990,22 +1990,22 @@ ${page} [data-vz-host] > :first-child {
   backdrop-filter: none !important;
   box-shadow: none !important;
 }
-${page} ${c(ps.MenuButton)},
-${page} ${c(ps.ControllerConfigButton)} {
+${page} ${c(ps$1.MenuButton)},
+${page} ${c(ps$1.ControllerConfigButton)} {
   background: rgba(255, 255, 255, 0.08) !important;
   box-shadow: none !important;
 }
 /* Focused, Steam turns these two white and their icon dark; the surface above stays dark, so the
    icon stays light too and the focus is the theme's ring. */
-${page} ${c(ps.MenuButton)} svg,
-${page} ${c(ps.MenuButton)} svg *,
-${page} ${c(ps.ControllerConfigButton)} svg,
-${page} ${c(ps.ControllerConfigButton)} svg * {
+${page} ${c(ps$1.MenuButton)} svg,
+${page} ${c(ps$1.MenuButton)} svg *,
+${page} ${c(ps$1.ControllerConfigButton)} svg,
+${page} ${c(ps$1.ControllerConfigButton)} svg * {
   color: #fff !important;
   fill: #fff !important;
 }
-${page} ${c(ps.MenuButton)}.gpfocus,
-${page} ${c(ps.ControllerConfigButton)}.gpfocus {
+${page} ${c(ps$1.MenuButton)}.gpfocus,
+${page} ${c(ps$1.ControllerConfigButton)}.gpfocus {
   outline: 1.5px solid var(--obs-ring, var(--obs-accent, #B8F35A)) !important;
   outline-offset: 3px !important;
 }
@@ -2027,12 +2027,12 @@ ${page}[data-vz-tint] ${c(ab.Green)}.gpfocus {
 }
 
 /* The "From your Steam / family library" line and the preferred copy option: hidden, so the achievements get the room. */
-${page} ${c(ps.SharedLibrary)} {
+${page} ${c(ps$1.SharedLibrary)} {
   display: none !important;
 }
 
 /* Cloud status only when something needs attention. */
-${page} ${c(ps.CloudStatusRow)}${busyCloud ? `:not(:has(${busyCloud}))` : ""} {
+${page} ${c(ps$1.CloudStatusRow)}${busyCloud ? `:not(:has(${busyCloud}))` : ""} {
   display: none !important;
 }
 
@@ -4929,42 +4929,63 @@ function GfnSection() {
     return (SP_JSX.jsxs(DFL.PanelSection, { title: t.gfnSection, children: [SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ToggleField, { label: t.gfnLabel, description: t.gfnDesc, checked: s.geforceNow, onChange: (v) => setSetting("geforceNow", v) }) }), s.geforceNow && (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ButtonItem, { layout: "below", description: said ?? (version ? t.gfnInstalled(version) : t.gfnNotInstalled), onClick: () => installGfn().then((r) => say(r === "asked" ? t.gfnAsked : r === "none" ? t.gfnUpToDate : t.gfnFailed)), children: version ? t.gfnUpdate : t.gfnInstall }) })), s.geforceNow && (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ToggleField, { label: t.gfnPlayLabel, description: t.gfnPlayDesc, checked: s.gfnPlay, onChange: (v) => setSetting("gfnPlay", v) }) })), s.geforceNow && Rows && (SP_JSX.jsx(Guard, { name: "GeForce NOW settings", children: SP_JSX.jsx(Rows, {}) }))] }));
 }
 
-// A small reminder in the corner of the game page: which bumper goes to Steam's own tabs (the activity
-// feed, guides, screenshots), and which one comes back. Nothing in it takes focus, and a finger or the
-// pointer goes through it. It fades in with the page it belongs to.
-const CSS$1 = `
-.vz-hint {
-  position: fixed;
-  top: 58px;
-  right: 28px;
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 12px 5px 6px;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.55);
-  color: rgba(255, 255, 255, 0.85);
-  font-size: 13px;
-  font-weight: 600;
-  pointer-events: none;
-  animation: vz-hint-in 0.25s ease-out both;
+// A quiet reminder under the play bar's controller and menu buttons: R1 goes to Steam's own tabs (the
+// activity feed, guides, screenshots), L1 comes back. Plain text, nothing in it takes focus, and a finger
+// or the pointer goes through it. It is placed by where those two buttons are, and goes if they are not
+// there or have scrolled off.
+const ps = DFL.playSectionClasses;
+const sel = (name) => (name ? "." + name.trim().split(/\s+/).join(".") : "");
+function find(page) {
+    const rects = [sel(ps.ControllerConfigButton), sel(ps.MenuButton)]
+        .map((s) => (s ? page.querySelector(s) : null))
+        .filter((x) => !!x && x.offsetWidth > 0)
+        .map((x) => x.getBoundingClientRect());
+    if (!rects.length)
+        return null;
+    const left = Math.min(...rects.map((r) => r.left));
+    const right = Math.max(...rects.map((r) => r.right));
+    const bottom = Math.max(...rects.map((r) => r.bottom));
+    const view = page.ownerDocument.defaultView?.innerHeight ?? 0;
+    if (bottom <= 0 || bottom > view - 20)
+        return null;
+    return { left, top: bottom + 3, width: right - left };
 }
-.vz-hint-key {
-  min-width: 26px;
-  padding: 1px 7px;
-  border-radius: 7px;
-  border: 1.5px solid rgba(255, 255, 255, 0.75);
-  text-align: center;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-}
-@keyframes vz-hint-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .vz-hint { animation: none; } }
-`;
-function BumperHint({ steam }) {
-    return (SP_JSX.jsxs("div", { className: "vz-hint", children: [SP_JSX.jsx("style", { children: CSS$1 }), SP_JSX.jsx("span", { className: "vz-hint-key", children: steam ? "L1" : "R1" }), SP_JSX.jsx("span", { children: steam ? t.hintBack : t.hintMore })] }, steam ? "back" : "more"));
+function BumperHint({ page, steam }) {
+    const [spot, setSpot] = SP_REACT.useState(null);
+    SP_REACT.useEffect(() => {
+        const place = () => setSpot((o) => {
+            const n = find(page);
+            return o && n && o.left === n.left && o.top === n.top && o.width === n.width ? o : n;
+        });
+        place();
+        const ro = new ResizeObserver(place);
+        ro.observe(page);
+        page.addEventListener("scroll", place, { passive: true });
+        // Steam lays the play bar out again as its state changes (running, downloading): look again now and then.
+        const timer = window.setInterval(place, 1000);
+        return () => {
+            ro.disconnect();
+            page.removeEventListener("scroll", place);
+            window.clearInterval(timer);
+        };
+    }, [page]);
+    if (!spot)
+        return null;
+    return SP_REACTDOM.createPortal(SP_JSX.jsxs("div", { style: {
+            position: "fixed",
+            left: spot.left,
+            top: spot.top,
+            width: spot.width,
+            textAlign: "center",
+            zIndex: 5,
+            pointerEvents: "none",
+            fontSize: 11,
+            fontWeight: 700,
+            letterSpacing: "0.04em",
+            color: "rgba(255, 255, 255, 0.7)",
+            whiteSpace: "nowrap",
+            animation: "vz-hint-in 0.25s ease-out both",
+        }, children: [SP_JSX.jsx("style", { children: "@keyframes vz-hint-in { from { opacity: 0; } to { opacity: 1; } } @media (prefers-reduced-motion: reduce) { [style*='vz-hint-in'] { animation: none !important; } }" }), steam ? t.hintBack : t.hintMore] }, steam ? "back" : "more"), page.ownerDocument.body);
 }
 
 const ROUTE = "/library/app/:appid";
@@ -5253,11 +5274,18 @@ function TabsSwitch({ appid, sticky, children }) {
     const [steam, setSteam] = SP_REACT.useState(false);
     const mark = SP_REACT.useRef(null);
     const swapped = SP_REACT.useRef(false); // not for the first showing of the page, only for a swap
+    const [page, setPage] = SP_REACT.useState(null);
     SP_REACT.useEffect(() => setSteam(false), [appid]);
     // The element after the marker is the page's own tabs or our panel, whichever shows.
     SP_REACT.useLayoutEffect(() => {
+        const own = mark.current ? pageOf(mark.current) : null;
+        setPage((was) => (was === own ? was : own));
         if (!swapped.current)
             return;
+        // Steam moves the top of the page (the art) with how far the page is scrolled. It is told the page
+        // is at the top again, in case the lock came back before it noticed.
+        if (!steam)
+            own?.dispatchEvent(new Event("scroll"));
         const shown = mark.current?.nextElementSibling;
         if (!shown || matchMedia("(prefers-reduced-motion: reduce)").matches)
             return;
@@ -5292,6 +5320,13 @@ function TabsSwitch({ appid, sticky, children }) {
             e.stopPropagation();
             e.preventDefault();
             swapped.current = true;
+            if (!to) {
+                // Back to the top while Steam's own tabs still show, so its scroll handling sees it (the
+                // lock would hide the scroll from it), then the swap on a later frame.
+                page.scrollTop = 0;
+                requestAnimationFrame(() => requestAnimationFrame(() => (setSteam(false), focusShown())));
+                return;
+            }
             setSteam(to);
             focusShown();
         };
@@ -5299,7 +5334,7 @@ function TabsSwitch({ appid, sticky, children }) {
         return () => doc.removeEventListener("vgp_onbuttondown", onButton, true);
     }, [steam]);
     const marker = SP_REACT.createElement("span", { key: "mark", ref: mark, style: { position: "absolute", width: 0, height: 0, pointerEvents: "none" } });
-    const hint = sticky && !steam ? null : SP_REACT.createElement(Guard, { name: "bumper hint", key: "hint" }, SP_REACT.createElement(BumperHint, { steam }));
+    const hint = !page || (sticky && !steam) ? null : SP_REACT.createElement(Guard, { name: "bumper hint", key: "hint" }, SP_REACT.createElement(BumperHint, { page, steam }));
     if (steam)
         return SP_REACT.createElement(SP_REACT.Fragment, null, marker, children, hint);
     if (sticky)
