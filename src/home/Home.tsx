@@ -3,6 +3,7 @@ import { LINK_ART } from "./linkArt";
 import { playUi } from "../sounds";
 import { dealsNow, loadDeals, type Deal, type DealsState } from "./deals";
 import { allAddons, useAddons } from "../addons";
+import { askUninstall, canUninstall, hasWorkshop, onUninstalled, openWorkshop } from "../gameActions";
 import { setCloudGame, useCloudPlay, wantsCloud } from "../gfnPlay";
 import { safe } from "../safe";
 import { focusedByMouse, followMouse, navFocus, wakeNavigation } from "../focus";
@@ -537,6 +538,13 @@ function openGameMenu(game: Game, running: boolean, e: any) {
         <MenuItem onSelected={() => tryDo(() => SteamClient.Apps.OpenAppSettingsDialog(appid, "general"))}>
           {t.properties}
         </MenuItem>
+        {game.steam && <MenuItem onSelected={() => openStorePage(appid)}>{t.storePage}</MenuItem>}
+        {game.steam && hasWorkshop(appid) && <MenuItem onSelected={() => openWorkshop(appid)}>{t.workshop}</MenuItem>}
+        {game.steam && canUninstall(appid) && (
+          <MenuItem tone="destructive" onSelected={() => askUninstall(appid)}>
+            {t.uninstall}
+          </MenuItem>
+        )}
       </Menu>,
       target,
     ),
@@ -692,10 +700,12 @@ export function Home({ handedOver }: { handedOver?: boolean }) {
         ? [setTimeout(reload, 3000), setTimeout(reload, 10000)]
         : [];
     const doc = titleRef.current?.ownerDocument ?? document;
+    const stopUninstall = onUninstalled(reload); // a game uninstalled from the menu leaves the shelf
     const onVisible = () => !doc.hidden && reload();
     doc.addEventListener("visibilitychange", onVisible);
     return () => {
       timers.forEach(clearTimeout);
+      stopUninstall();
       doc.removeEventListener("visibilitychange", onVisible);
     };
   }, [shelf, addonsRound]);

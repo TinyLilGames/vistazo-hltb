@@ -42,6 +42,11 @@ const locale = lang === "es" ? "es-ES" : "en-US";
 const num = (n, digits = 0) => n.toLocaleString(locale, { maximumFractionDigits: digits });
 const es = {
     // Game page
+    storePage: "Página de la tienda",
+    workshop: "Workshop",
+    uninstall: "Desinstalar",
+    uninstallTitle: (name) => `¿Desinstalar ${name}?`,
+    uninstallBody: (size) => `${size ? `Se liberan ${size}.` : "Se borra del disco."} Sigue en tu biblioteca y puedes volver a instalarlo.`,
     seeAllAchievements: "Ver todos los logros",
     achievements: "logros",
     setsDone: (done, total) => `${done} de ${total} sets`,
@@ -254,6 +259,11 @@ const es = {
     shelvesCount: (n) => (n === 1 ? "Una estantería" : `${n} estanterías`),
 };
 const en = {
+    storePage: "Store page",
+    workshop: "Workshop",
+    uninstall: "Uninstall",
+    uninstallTitle: (name) => `Uninstall ${name}?`,
+    uninstallBody: (size) => `${size ? `It frees ${size}.` : "It is deleted from the disk."} It stays in your library and can be installed again.`,
     seeAllAchievements: "See all achievements",
     achievements: "achievements",
     setsDone: (done, total) => `${done} of ${total} sets`,
@@ -1033,17 +1043,17 @@ function watchGames() {
 // function that takes it out again, for when the add-on unloads.
 const CONTRACT = 1;
 const addons = new Map();
-const watchers = new Set();
-const changed = () => watchers.forEach((fn) => fn());
+const watchers$1 = new Set();
+const changed = () => watchers$1.forEach((fn) => fn());
 const allAddons = () => [...addons.values()];
 // Re-renders whoever uses it when add-ons come, go or say their games changed.
 function useAddons() {
     const [round, set] = SP_REACT.useState(0);
     SP_REACT.useEffect(() => {
         const fn = () => set((n) => n + 1);
-        watchers.add(fn);
+        watchers$1.add(fn);
         return () => {
-            watchers.delete(fn);
+            watchers$1.delete(fn);
         };
     }, []);
     return round;
@@ -3095,6 +3105,57 @@ function loadDeals() {
     return pending;
 }
 
+function formatSize(bytes) {
+    if (!bytes)
+        return null;
+    const gb = bytes / 1024 ** 3;
+    if (gb >= 1)
+        return `${num(gb, 1)} GB`;
+    return `${num(Math.round(bytes / 1024 ** 2))} MB`;
+}
+const overviewOf = (appid) => safe(() => appStore.GetAppOverviewByAppID(appid), null);
+const openWorkshop = (appid) => DFL.Navigation.NavigateToSteamWeb(`https://steamcommunity.com/app/${appid}/workshop/`);
+// Steam says it for sure once it has read the game's details, which it does on its page; before
+// that (on the home) the store's own category for it is all there is.
+const WORKSHOP_CATEGORY = 30;
+function hasWorkshop(appid) {
+    const known = safe(() => appDetailsStore.GetAppDetails(appid)?.bWorkshopVisible, undefined);
+    if (typeof known === "boolean")
+        return known;
+    return safe(() => !!overviewOf(appid).store_category.includes(WORKSHOP_CATEGORY), false);
+}
+// On this machine, not on another one Steam could stream it from.
+const isInstalled = (appid) => safe(() => !!overviewOf(appid).local_per_client_data?.installed, false);
+// Nor one that is running, or that family settings block: Steam does not offer it there either.
+const canUninstall = (appid) => isInstalled(appid) && !runningAppIds().has(appid) && !safe(() => !!overviewOf(appid).BIsAppBlocked?.(), false);
+// Told when a game asked to be uninstalled from here is really gone.
+const watchers = new Set();
+function onUninstalled(fn) {
+    watchers.add(fn);
+    return () => {
+        watchers.delete(fn);
+    };
+}
+function waitUntilGone(appid, tries = 120) {
+    if (isUnloaded() || tries <= 0)
+        return;
+    if (isInstalled(appid))
+        return void setTimeout(() => waitUntilGone(appid, tries - 1), 500);
+    watchers.forEach((fn) => fn());
+}
+// Asks first, as Steam does; the button already selected is the one that leaves things as they are.
+function askUninstall(appid) {
+    if (!canUninstall(appid))
+        return;
+    const o = overviewOf(appid);
+    const size = formatSize(Number(o?.size_on_disk ?? 0) || 0);
+    DFL.showModal(SP_JSX.jsx(DFL.ConfirmModal, { strTitle: t.uninstallTitle(String(o?.display_name ?? "")), strDescription: t.uninstallBody(size), strOKButtonText: t.uninstall, bDestructiveWarning: true, ...{ focusButton: "secondary" }, onOK: () => {
+            // The same call Steam makes from its own dialog: this machine ("0"), already confirmed.
+            safe(() => SteamClient.Installs.OpenUninstallWizard([appid], "0", true), undefined);
+            waitUntilGone(appid);
+        } }));
+}
+
 // "Play on GeForce NOW" as the way a game starts from the home screen. A game follows the setting for
 // all games (settings), unless it was given its own choice in the Y menu. The launch itself is the
 // add-on's own "play" action for that game, so nothing here knows how GeForce NOW is started; with no
@@ -4180,7 +4241,7 @@ function openGameMenu(game, running, e) {
         const more = () => tryDo(() => DFL.showContextMenu(SP_JSX.jsx(DFL.Menu, { label: t.accentMore, children: MORE_ACCENTS.map((c, i) => swatch(c, i < 12 ? t.accentHues[i] : t.accentDeep(t.accentHues[i - 12]))) }), target));
         tryDo(() => DFL.showContextMenu(SP_JSX.jsxs(DFL.Menu, { label: t.accentLabel, children: [SP_JSX.jsx(DFL.MenuItem, { onSelected: () => setAccent(appid, null), children: (now ? "" : "✓ ") + t.accentAuto }), ACCENTS.map((c, i) => swatch(c, t.accentNames[i])), SP_JSX.jsx(DFL.MenuItem, { onSelected: more, children: t.accentMore })] }), target));
     };
-    tryDo(() => DFL.showContextMenu(SP_JSX.jsxs(DFL.Menu, { label: game.name, children: [SP_JSX.jsx(DFL.MenuItem, { onSelected: () => (running ? openPage(appid) : launch(game)), children: running ? t.backToGame : wantsCloud(appid) ? t.playCloud : t.play }), game.steam && settings().geforceNow && allAddons().some((a) => a.id === "geforcenow") && (SP_JSX.jsx(DFL.MenuItem, { onSelected: () => setCloudGame(appid, !wantsCloud(appid)), children: wantsCloud(appid) ? t.cloudOn : t.cloudOff })), SP_JSX.jsx(DFL.MenuItem, { onSelected: addTo, children: t.addTo }), SP_JSX.jsx(DFL.MenuItem, { onSelected: accentMenu, children: t.accentLabel }), hasSteamGridDb() && (SP_JSX.jsx(DFL.MenuItem, { onSelected: () => tryDo(() => DFL.Navigation.Navigate(`/steamgriddb/${appid}`)), children: t.changeArtwork })), SP_JSX.jsx(DFL.MenuItem, { onSelected: () => tryDo(() => SteamClient.Apps.OpenAppSettingsDialog(appid, "general")), children: t.properties })] }), target));
+    tryDo(() => DFL.showContextMenu(SP_JSX.jsxs(DFL.Menu, { label: game.name, children: [SP_JSX.jsx(DFL.MenuItem, { onSelected: () => (running ? openPage(appid) : launch(game)), children: running ? t.backToGame : wantsCloud(appid) ? t.playCloud : t.play }), game.steam && settings().geforceNow && allAddons().some((a) => a.id === "geforcenow") && (SP_JSX.jsx(DFL.MenuItem, { onSelected: () => setCloudGame(appid, !wantsCloud(appid)), children: wantsCloud(appid) ? t.cloudOn : t.cloudOff })), SP_JSX.jsx(DFL.MenuItem, { onSelected: addTo, children: t.addTo }), SP_JSX.jsx(DFL.MenuItem, { onSelected: accentMenu, children: t.accentLabel }), hasSteamGridDb() && (SP_JSX.jsx(DFL.MenuItem, { onSelected: () => tryDo(() => DFL.Navigation.Navigate(`/steamgriddb/${appid}`)), children: t.changeArtwork })), SP_JSX.jsx(DFL.MenuItem, { onSelected: () => tryDo(() => SteamClient.Apps.OpenAppSettingsDialog(appid, "general")), children: t.properties }), game.steam && SP_JSX.jsx(DFL.MenuItem, { onSelected: () => openStorePage(appid), children: t.storePage }), game.steam && hasWorkshop(appid) && SP_JSX.jsx(DFL.MenuItem, { onSelected: () => openWorkshop(appid), children: t.workshop }), game.steam && canUninstall(appid) && (SP_JSX.jsx(DFL.MenuItem, { tone: "destructive", onSelected: () => askUninstall(appid), children: t.uninstall }))] }), target));
 }
 function tryGet(fn) {
     try {
@@ -4267,10 +4328,12 @@ function Home({ handedOver }) {
             ? [setTimeout(reload, 3000), setTimeout(reload, 10000)]
             : [];
         const doc = titleRef.current?.ownerDocument ?? document;
+        const stopUninstall = onUninstalled(reload); // a game uninstalled from the menu leaves the shelf
         const onVisible = () => !doc.hidden && reload();
         doc.addEventListener("visibilitychange", onVisible);
         return () => {
             timers.forEach(clearTimeout);
+            stopUninstall();
             doc.removeEventListener("visibilitychange", onVisible);
         };
     }, [shelf, addonsRound]);
@@ -4942,10 +5005,14 @@ function find(page, node) {
     const cb = node.offsetParent;
     if (!cb)
         return null;
-    // The two buttons the play bar ends with; the right one is the settings button.
-    const spots = [sel(ps.MenuButton), sel(ps.ControllerConfigButton)]
-        .map((s) => (s ? page.querySelector(s) : null))
-        .filter((x) => !!x && x.offsetWidth > 0)
+    // The buttons the play bar ends with: all that carry either class (the controller's carries both, so
+    // looking for one match per class finds it twice and never the gear). The right-most is the settings button.
+    const found = new Set();
+    for (const q of [sel(ps.MenuButton), sel(ps.ControllerConfigButton)])
+        if (q)
+            page.querySelectorAll(q).forEach((x) => found.add(x));
+    const spots = [...found]
+        .filter((x) => x.offsetWidth > 0)
         .map((b) => {
         let x = 0;
         let y = 0;
@@ -4960,6 +5027,9 @@ function find(page, node) {
         .filter((x) => !!x);
     if (!spots.length)
         return null;
+    // Only the row the first one is on, and of that row the right-most.
+    const row = Math.min(...spots.map((b) => b.top));
+    spots.splice(0, spots.length, ...spots.filter((b) => b.top - row < 40));
     spots.sort((a, b) => a.left - b.left);
     spots.splice(0, spots.length - 1);
     // A page that scrolls inside a containing block that does not: what the page scrolled is taken off.

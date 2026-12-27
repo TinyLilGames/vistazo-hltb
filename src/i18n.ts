@@ -13,6 +13,12 @@ export const num = (n: number, digits = 0) =>
 
 const es = {
   // Game page
+  storePage: "Página de la tienda",
+  workshop: "Workshop",
+  uninstall: "Desinstalar",
+  uninstallTitle: (name: string) => `¿Desinstalar ${name}?`,
+  uninstallBody: (size: string | null) =>
+    `${size ? `Se liberan ${size}.` : "Se borra del disco."} Sigue en tu biblioteca y puedes volver a instalarlo.`,
   seeAllAchievements: "Ver todos los logros",
   achievements: "logros",
   setsDone: (done: number, total: number) => `${done} de ${total} sets`,
@@ -227,6 +233,12 @@ const es = {
 };
 
 const en: typeof es = {
+  storePage: "Store page",
+  workshop: "Workshop",
+  uninstall: "Uninstall",
+  uninstallTitle: (name) => `Uninstall ${name}?`,
+  uninstallBody: (size) =>
+    `${size ? `It frees ${size}.` : "It is deleted from the disk."} It stays in your library and can be installed again.`,
   seeAllAchievements: "See all achievements",
   achievements: "achievements",
   setsDone: (done, total) => `${done} of ${total} sets`,

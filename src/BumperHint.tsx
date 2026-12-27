@@ -21,10 +21,13 @@ interface Box {
 function find(page: HTMLElement, node: HTMLElement): Box | null {
   const cb = node.offsetParent as HTMLElement | null;
   if (!cb) return null;
-  // The two buttons the play bar ends with; the right one is the settings button.
-  const spots = [sel(ps.MenuButton), sel(ps.ControllerConfigButton)]
-    .map((s) => (s ? page.querySelector<HTMLElement>(s) : null))
-    .filter((x): x is HTMLElement => !!x && x.offsetWidth > 0)
+  // The buttons the play bar ends with: all that carry either class (the controller's carries both, so
+  // looking for one match per class finds it twice and never the gear). The right-most is the settings button.
+  const found = new Set<HTMLElement>();
+  for (const q of [sel(ps.MenuButton), sel(ps.ControllerConfigButton)])
+    if (q) page.querySelectorAll<HTMLElement>(q).forEach((x) => found.add(x));
+  const spots = [...found]
+    .filter((x) => x.offsetWidth > 0)
     .map((b) => {
       let x = 0;
       let y = 0;
@@ -38,6 +41,9 @@ function find(page: HTMLElement, node: HTMLElement): Box | null {
     })
     .filter((x): x is { left: number; top: number; w: number; h: number } => !!x);
   if (!spots.length) return null;
+  // Only the row the first one is on, and of that row the right-most.
+  const row = Math.min(...spots.map((b) => b.top));
+  spots.splice(0, spots.length, ...spots.filter((b) => b.top - row < 40));
   spots.sort((a, b) => a.left - b.left);
   spots.splice(0, spots.length - 1);
   // A page that scrolls inside a containing block that does not: what the page scrolled is taken off.
