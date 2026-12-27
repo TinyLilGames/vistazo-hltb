@@ -1,3 +1,3 @@
 ## What's new
 
-- **R1 hint no longer shows early, lingers or jumps:** it now lives inside the game page, so it fades and moves with the page when you go to or leave it, and it appears only once the controller and settings buttons have stopped moving, with a short fade-in
+- **R1 hint appears in place with the page:** its position is now worked out from the page's layout, not from where the page is drawn while it slides in, so it no longer moves into place after the page arrives. It also shows a little sooner (after about a tenth of a second of the buttons staying put)

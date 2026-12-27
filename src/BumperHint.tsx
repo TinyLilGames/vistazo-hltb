@@ -16,60 +16,75 @@ interface Box {
   width: number;
 }
 
-// Where the two buttons are on screen, and the room under them.
-function find(page: HTMLElement): Box | null {
-  const rects = [sel(ps.ControllerConfigButton), sel(ps.MenuButton)]
+// Where the two buttons are in the page's own layout (offsets, which a sliding or scaling page doesn't
+// change), as left and top of the room under them, in the coordinates of `node`'s containing block.
+function find(page: HTMLElement, node: HTMLElement): Box | null {
+  const cb = node.offsetParent as HTMLElement | null;
+  if (!cb) return null;
+  const spots = [sel(ps.ControllerConfigButton), sel(ps.MenuButton)]
     .map((s) => (s ? page.querySelector<HTMLElement>(s) : null))
     .filter((x): x is HTMLElement => !!x && x.offsetWidth > 0)
-    .map((x) => x.getBoundingClientRect());
-  if (!rects.length) return null;
-  const left = Math.min(...rects.map((r) => r.left));
-  const right = Math.max(...rects.map((r) => r.right));
-  const bottom = Math.max(...rects.map((r) => r.bottom));
+    .map((b) => {
+      let x = 0;
+      let y = 0;
+      let e: HTMLElement | null = b;
+      while (e && e !== cb) {
+        x += e.offsetLeft;
+        y += e.offsetTop;
+        e = e.offsetParent as HTMLElement | null;
+      }
+      return e === cb ? { left: x, top: y, w: b.offsetWidth, h: b.offsetHeight } : null;
+    })
+    .filter((x): x is { left: number; top: number; w: number; h: number } => !!x);
+  if (!spots.length) return null;
+  // A page that scrolls inside a containing block that does not: what the page scrolled is taken off.
+  const away = cb !== page && !page.contains(cb);
+  const left = Math.min(...spots.map((b) => b.left)) - (away ? page.scrollLeft : 0);
+  const right = Math.max(...spots.map((b) => b.left + b.w)) - (away ? page.scrollLeft : 0);
+  const bottom = Math.max(...spots.map((b) => b.top + b.h)) - (away ? page.scrollTop : 0);
   return { left, top: bottom + 3, width: right - left };
 }
 
 export function BumperHint({ page, steam }: { page: HTMLElement; steam: boolean }) {
   const el = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
-  // The hint belongs to the page, so its place is worked out against the page's own layout: put at the
-  // corner of its containing block, measure, and move by the difference to where the buttons are.
+  // The hint belongs to the page, so its place is worked out in the page's own layout, not from
+  // where the page is drawn at this moment (it slides in): the hint then moves with the buttons.
   useLayoutEffect(() => {
     const node = el.current;
     if (!node) return;
     let last = "";
     let still = 0;
     const place = () => {
-      const want = find(page);
+      const want = find(page, node);
       if (!want) {
         setReady(false);
         still = 0;
         last = "";
         return;
       }
-      node.style.left = "0px";
-      node.style.top = "0px";
-      const at = node.getBoundingClientRect();
-      node.style.left = `${want.left - at.left}px`;
-      node.style.top = `${want.top - at.top}px`;
+      node.style.left = `${want.left}px`;
+      node.style.top = `${want.top}px`;
       node.style.width = `${want.width}px`;
-      // Shown once two looks in a row agree: before that the page is still settling into place.
+      // Shown once two looks in a row agree (a tenth of a second): before that the page is still settling into place.
       const key = `${want.left}|${want.top}|${want.width}`;
       still = key === last ? still + 1 : 0;
       last = key;
-      if (still >= 2) setReady(true);
+      if (still >= 1) setReady(true);
     };
     place();
     const ro = new ResizeObserver(place);
     ro.observe(page);
+    page.addEventListener("scroll", place, { passive: true });
     // Quick looks while the page settles, then now and then (Steam lays the play bar out again as its state changes).
-    let fast = window.setInterval(place, 100);
+    let fast = window.setInterval(place, 50);
     const stopFast = window.setTimeout(() => {
       window.clearInterval(fast);
       fast = window.setInterval(place, 1000);
     }, 1500);
     return () => {
       ro.disconnect();
+      page.removeEventListener("scroll", place);
       window.clearTimeout(stopFast);
       window.clearInterval(fast);
     };
