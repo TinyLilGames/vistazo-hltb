@@ -3,9 +3,9 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { t } from "./i18n";
 
-// A quiet reminder under the play bar's controller and menu buttons: R1 goes to Steam's own tabs (the
+// A quiet reminder under the play bar's last button (settings): R1 goes to Steam's own tabs (the
 // activity feed, guides, screenshots), L1 comes back. Plain text, nothing in it takes focus, and a finger
-// or the pointer goes through it. It is placed by where those two buttons are, inside the page itself
+// or the pointer goes through it. It is placed by where that button is, inside the page itself
 // (so it fades and moves with the page), and shows only once the buttons have stopped moving.
 const ps = playSectionClasses as Record<string, string>;
 const sel = (name: string | undefined) => (name ? "." + name.trim().split(/\s+/).join(".") : "");
@@ -16,12 +16,13 @@ interface Box {
   width: number;
 }
 
-// Where the two buttons are in the page's own layout (offsets, which a sliding or scaling page doesn't
+// Where the button is in the page's own layout (offsets, which a sliding or scaling page doesn't
 // change), as left and top of the room under them, in the coordinates of `node`'s containing block.
 function find(page: HTMLElement, node: HTMLElement): Box | null {
   const cb = node.offsetParent as HTMLElement | null;
   if (!cb) return null;
-  const spots = [sel(ps.ControllerConfigButton), sel(ps.MenuButton)]
+  // The two buttons the play bar ends with; the right one is the settings button.
+  const spots = [sel(ps.MenuButton), sel(ps.ControllerConfigButton)]
     .map((s) => (s ? page.querySelector<HTMLElement>(s) : null))
     .filter((x): x is HTMLElement => !!x && x.offsetWidth > 0)
     .map((b) => {
@@ -37,6 +38,8 @@ function find(page: HTMLElement, node: HTMLElement): Box | null {
     })
     .filter((x): x is { left: number; top: number; w: number; h: number } => !!x);
   if (!spots.length) return null;
+  spots.sort((a, b) => a.left - b.left);
+  spots.splice(0, spots.length - 1);
   // A page that scrolls inside a containing block that does not: what the page scrolled is taken off.
   const away = cb !== page && !page.contains(cb);
   const left = Math.min(...spots.map((b) => b.left)) - (away ? page.scrollLeft : 0);

@@ -102,7 +102,7 @@ function hidePreferredCopy(page: HTMLElement) {
 
 export function fitPanel(el: HTMLElement) {
   const page = pageOf(el);
-  if (!page) return;
+  if (!page || !el.getClientRects().length) return; // hidden while Steam's tabs show: its size is kept
   hidePreferredCopy(page);
   page.style.setProperty("--vz-page-h", `${page.clientHeight}px`);
   page.scrollTop = 0;

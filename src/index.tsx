@@ -16,7 +16,7 @@ import { SettingsPanel } from "./SettingsPanel";
 import { setupTheme } from "./theme";
 import { watchGames } from "./data";
 import { watchUpdates } from "./update";
-import { installSounds } from "./sounds";
+import { installSounds, playUi } from "./sounds";
 import { Guard } from "./Guard";
 import { BumperHint } from "./BumperHint";
 import { navFocus } from "./focus";
@@ -321,34 +321,74 @@ function afterHome(_: any, out: any) {
     };
   return out;
 }
-// R1 on the page goes to Steam's own tabs (the activity feed and the rest); L1 or B comes back.
-// Steam's strip is the one this replaces, so it is shown as it is, and the page lock lets go with the panel.
-// The swap fades in what comes, takes the focus as soon as it can be taken, and a small hint in the
-// corner says which bumper does what.
-const BUMPER_LEFT = 5, BUMPER_RIGHT = 6, CANCEL = 2; // GamepadButton
+// R1 on the page shows Steam's own tabs (the activity feed and the rest) in the place of the panel, in a box
+// of the panel's height that scrolls by itself: the page stays locked and does not move. The panel slides
+// out to the left as the tabs slide in from the right, and the other way round for B. The panel stays
+// mounted (hidden) and so does the lock. L1 and R1 are Steam's own while its tabs show: they change tab.
+// During a slide the two sit in the same place: the one that comes later is pulled up over the other.
+const BUMPER_RIGHT = 6, CANCEL = 2; // GamepadButton
+const SLIDE_MS = 280;
 function TabsSwitch({ appid, sticky, children }: { appid: number; sticky: boolean; children?: any }) {
-  const [steam, setSteam] = useState(false);
+  const [steam, setSteam] = useState(false); // which one the player is on
+  const [boxOn, setBoxOn] = useState(false); // Steam's tabs are mounted (also while they slide out)
+  const [boxH, setBoxH] = useState(0);
   const mark = useRef<HTMLSpanElement>(null);
   const swapped = useRef(false); // not for the first showing of the page, only for a swap
+  const busy = useRef(false); // a slide is running
+  const [broken, setBroken] = useState(false); // the panel failed: Steam's own tabs already show in its place
   const [page, setPage] = useState<HTMLElement | null>(null);
-  useEffect(() => setSteam(false), [appid]);
-  // The element after the marker is the page's own tabs or our panel, whichever shows.
+  useEffect(() => {
+    setSteam(false);
+    setBoxOn(false);
+    setBroken(false);
+  }, [appid]);
+  const panelEl = () => mark.current?.nextElementSibling as HTMLElement | null;
+  const boxEl = () => mark.current?.parentElement?.querySelector<HTMLElement>(".vz-steam-box") ?? null;
   useLayoutEffect(() => {
     const own = mark.current ? pageOf(mark.current) : null;
     setPage((was) => (was === own ? was : own));
-    if (!swapped.current) return;
-    // Steam moves the top of the page (the art) with how far the page is scrolled. It is told the page
-    // is at the top again, in case the lock came back before it noticed.
-    if (!steam) own?.dispatchEvent(new Event("scroll"));
-    const shown = mark.current?.nextElementSibling as HTMLElement | null;
-    if (!shown || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    safe(() => shown.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 220, easing: "ease-out" }), undefined);
-  }, [steam]);
+    const panel = panelEl();
+    if (!panel) return;
+    const box = boxEl();
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (steam && box) {
+      const done = () => {
+        panel.style.display = "none";
+        box.style.marginTop = "";
+        busy.current = false;
+      };
+      if (!swapped.current || calm) return done();
+      busy.current = true;
+      box.style.marginTop = `-${boxH}px`;
+      const opts = { duration: SLIDE_MS, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)", fill: "both" as const };
+      safe(() => panel.animate([{ transform: "none", opacity: 1 }, { transform: "translateX(-100%)", opacity: 0 }], opts), undefined);
+      const a = safe(() => box.animate([{ transform: "translateX(100%)", opacity: 0 }, { transform: "none", opacity: 1 }], opts), undefined);
+      if (a) a.onfinish = () => (a.cancel(), panel.getAnimations().forEach((x) => x.cancel()), done());
+      else done();
+    } else if (!steam && box) {
+      // On the way back: the panel is shown again under the box, which slides out to the right.
+      const done = () => {
+        busy.current = false;
+        setBoxOn(false);
+      };
+      panel.style.display = "";
+      if (calm) return done();
+      busy.current = true;
+      box.style.marginTop = `-${panel.offsetHeight}px`;
+      const opts = { duration: SLIDE_MS, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)", fill: "both" as const };
+      safe(() => panel.animate([{ transform: "translateX(-100%)", opacity: 0 }, { transform: "none", opacity: 1 }], opts), undefined);
+      const a = safe(() => box.animate([{ transform: "none", opacity: 1 }, { transform: "translateX(100%)", opacity: 0 }], opts), undefined);
+      if (a) a.onfinish = () => (panel.getAnimations().forEach((x) => x.cancel()), done());
+      else done();
+    } else {
+      panel.style.display = "";
+    }
+  }, [steam, boxOn]);
   // Focus goes to the first thing of what now shows, tried until it is there (a frame or two).
-  const focusShown = () => {
+  const focusShown = (toSteam: boolean) => {
     let tries = 0;
     const step = () => {
-      const first = mark.current?.nextElementSibling?.querySelector<HTMLElement>("[tabindex]");
+      const first = (toSteam ? boxEl() : panelEl())?.querySelector<HTMLElement>("[tabindex]");
       if (first) return navFocus(first);
       if (++tries < 12) requestAnimationFrame(step);
     };
@@ -360,36 +400,40 @@ function TabsSwitch({ appid, sticky, children }: { appid: number; sticky: boolea
     const onButton = (e: any) => {
       const b = e?.detail?.button;
       const el = mark.current;
-      const page = el && pageOf(el);
+      const pg = el && pageOf(el);
       const at = e.target as Node | null;
-      if (!el || !page || !at || !page.contains(at) || !el.getClientRects().length) return;
-      const to = b === BUMPER_RIGHT && !steam ? true : (b === BUMPER_LEFT || b === CANCEL) && steam ? false : null;
-      if (to === null) return;
+      if (!el || !pg || !at || !pg.contains(at) || !el.getClientRects().length) return;
+      const to = b === BUMPER_RIGHT && !steam ? true : b === CANCEL && steam ? false : null;
+      if (to === null || broken) return;
       e.stopPropagation();
       e.preventDefault();
+      if (busy.current) return; // one slide at a time
       swapped.current = true;
-      if (!to) {
-        // Back to the top while Steam's own tabs still show, so its scroll handling sees it (the
-        // lock would hide the scroll from it), then the swap on a later frame.
-        page.scrollTop = 0;
-        requestAnimationFrame(() => requestAnimationFrame(() => (setSteam(false), focusShown())));
-        return;
+      playUi("deck_ui_tab_transition_01"); // the swipe sound the shelves of the home use
+      if (to) {
+        setBoxH(panelEl()?.offsetHeight ?? 0);
+        setBoxOn(true);
       }
       setSteam(to);
-      focusShown();
+      focusShown(to);
     };
     doc.addEventListener("vgp_onbuttondown", onButton, true);
     return () => doc.removeEventListener("vgp_onbuttondown", onButton, true);
-  }, [steam]);
+  }, [steam, broken]);
   const marker = createElement("span", { key: "mark", ref: mark, style: { position: "absolute", width: 0, height: 0, pointerEvents: "none" } });
-  const hint = !page || (sticky && !steam) ? null : createElement(Guard, { name: "bumper hint", key: "hint" }, createElement(BumperHint, { page, steam }));
-  if (steam) return createElement(Fragment, null, marker, children, hint);
-  if (sticky) return createElement(Fragment, null, marker);
+  const hint = !page || broken || (sticky && !steam) ? null : createElement(Guard, { name: "bumper hint", key: "hint" }, createElement(BumperHint, { page, steam }));
+  if (sticky && !steam && !boxOn) return createElement(Fragment, null, marker);
   return createElement(
     Fragment,
     null,
     marker,
-    createElement(Guard, { name: "page", key: appid, fallback: children }, createElement(Panel, { appid })),
+    createElement(Guard, { name: "page", key: appid, fallback: children, onFail: () => setBroken(true) }, createElement(Panel, { appid })),
+    boxOn &&
+      createElement(
+        "div",
+        { key: "box", className: "vz-steam-box", style: { height: boxH || undefined, overflowY: "auto", overflowX: "hidden", overscrollBehavior: "contain" } },
+        children,
+      ),
     hint,
   );
 }

@@ -156,7 +156,7 @@ const es = {
     playersResetCache: "Restablecer y caché",
     playersResetSettings: "Restablecer los ajustes",
     hintMore: "R1 Más",
-    hintBack: "L1 Volver",
+    hintBack: "B Volver",
     aOpensPageLabel: "Intercambiar A y X",
     aOpensPageDesc: "A abre la ficha y X juega.",
     gfnSection: "GeForce NOW",
@@ -363,7 +363,7 @@ const en = {
     playersResetCache: "Reset & Cache",
     playersResetSettings: "Reset Settings to Default",
     hintMore: "R1 More",
-    hintBack: "L1 Back",
+    hintBack: "B Back",
     aOpensPageLabel: "Swap A and X",
     aOpensPageDesc: "A opens the page and X plays.",
     gfnSection: "GeForce NOW",
@@ -2332,8 +2332,8 @@ function hidePreferredCopy(page) {
 }
 function fitPanel(el) {
     const page = pageOf(el);
-    if (!page)
-        return;
+    if (!page || !el.getClientRects().length)
+        return; // hidden while Steam's tabs show: its size is kept
     hidePreferredCopy(page);
     page.style.setProperty("--vz-page-h", `${page.clientHeight}px`);
     page.scrollTop = 0;
@@ -4808,6 +4808,7 @@ class Guard extends SP_REACT.Component {
     }
     componentDidCatch(error) {
         console.error(`[Vistazo] ${this.props.name}`, error);
+        this.props.onFail?.();
     }
     render() {
         return this.state.failed ? (this.props.fallback ?? null) : this.props.children;
@@ -4929,19 +4930,20 @@ function GfnSection() {
     return (SP_JSX.jsxs(DFL.PanelSection, { title: t.gfnSection, children: [SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ToggleField, { label: t.gfnLabel, description: t.gfnDesc, checked: s.geforceNow, onChange: (v) => setSetting("geforceNow", v) }) }), s.geforceNow && (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ButtonItem, { layout: "below", description: said ?? (version ? t.gfnInstalled(version) : t.gfnNotInstalled), onClick: () => installGfn().then((r) => say(r === "asked" ? t.gfnAsked : r === "none" ? t.gfnUpToDate : t.gfnFailed)), children: version ? t.gfnUpdate : t.gfnInstall }) })), s.geforceNow && (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ToggleField, { label: t.gfnPlayLabel, description: t.gfnPlayDesc, checked: s.gfnPlay, onChange: (v) => setSetting("gfnPlay", v) }) })), s.geforceNow && Rows && (SP_JSX.jsx(Guard, { name: "GeForce NOW settings", children: SP_JSX.jsx(Rows, {}) }))] }));
 }
 
-// A quiet reminder under the play bar's controller and menu buttons: R1 goes to Steam's own tabs (the
+// A quiet reminder under the play bar's last button (settings): R1 goes to Steam's own tabs (the
 // activity feed, guides, screenshots), L1 comes back. Plain text, nothing in it takes focus, and a finger
-// or the pointer goes through it. It is placed by where those two buttons are, inside the page itself
+// or the pointer goes through it. It is placed by where that button is, inside the page itself
 // (so it fades and moves with the page), and shows only once the buttons have stopped moving.
 const ps = DFL.playSectionClasses;
 const sel = (name) => (name ? "." + name.trim().split(/\s+/).join(".") : "");
-// Where the two buttons are in the page's own layout (offsets, which a sliding or scaling page doesn't
+// Where the button is in the page's own layout (offsets, which a sliding or scaling page doesn't
 // change), as left and top of the room under them, in the coordinates of `node`'s containing block.
 function find(page, node) {
     const cb = node.offsetParent;
     if (!cb)
         return null;
-    const spots = [sel(ps.ControllerConfigButton), sel(ps.MenuButton)]
+    // The two buttons the play bar ends with; the right one is the settings button.
+    const spots = [sel(ps.MenuButton), sel(ps.ControllerConfigButton)]
         .map((s) => (s ? page.querySelector(s) : null))
         .filter((x) => !!x && x.offsetWidth > 0)
         .map((b) => {
@@ -4958,6 +4960,8 @@ function find(page, node) {
         .filter((x) => !!x);
     if (!spots.length)
         return null;
+    spots.sort((a, b) => a.left - b.left);
+    spots.splice(0, spots.length - 1);
     // A page that scrolls inside a containing block that does not: what the page scrolled is taken off.
     const away = cb !== page && !page.contains(cb);
     const left = Math.min(...spots.map((b) => b.left)) - (away ? page.scrollLeft : 0);
@@ -5305,37 +5309,83 @@ function afterHome(_, out) {
         };
     return out;
 }
-// R1 on the page goes to Steam's own tabs (the activity feed and the rest); L1 or B comes back.
-// Steam's strip is the one this replaces, so it is shown as it is, and the page lock lets go with the panel.
-// The swap fades in what comes, takes the focus as soon as it can be taken, and a small hint in the
-// corner says which bumper does what.
-const BUMPER_LEFT = 5, BUMPER_RIGHT = 6, CANCEL = 2; // GamepadButton
+// R1 on the page shows Steam's own tabs (the activity feed and the rest) in the place of the panel, in a box
+// of the panel's height that scrolls by itself: the page stays locked and does not move. The panel slides
+// out to the left as the tabs slide in from the right, and the other way round for B. The panel stays
+// mounted (hidden) and so does the lock. L1 and R1 are Steam's own while its tabs show: they change tab.
+// During a slide the two sit in the same place: the one that comes later is pulled up over the other.
+const BUMPER_RIGHT = 6, CANCEL = 2; // GamepadButton
+const SLIDE_MS = 280;
 function TabsSwitch({ appid, sticky, children }) {
-    const [steam, setSteam] = SP_REACT.useState(false);
+    const [steam, setSteam] = SP_REACT.useState(false); // which one the player is on
+    const [boxOn, setBoxOn] = SP_REACT.useState(false); // Steam's tabs are mounted (also while they slide out)
+    const [boxH, setBoxH] = SP_REACT.useState(0);
     const mark = SP_REACT.useRef(null);
     const swapped = SP_REACT.useRef(false); // not for the first showing of the page, only for a swap
+    const busy = SP_REACT.useRef(false); // a slide is running
+    const [broken, setBroken] = SP_REACT.useState(false); // the panel failed: Steam's own tabs already show in its place
     const [page, setPage] = SP_REACT.useState(null);
-    SP_REACT.useEffect(() => setSteam(false), [appid]);
-    // The element after the marker is the page's own tabs or our panel, whichever shows.
+    SP_REACT.useEffect(() => {
+        setSteam(false);
+        setBoxOn(false);
+        setBroken(false);
+    }, [appid]);
+    const panelEl = () => mark.current?.nextElementSibling;
+    const boxEl = () => mark.current?.parentElement?.querySelector(".vz-steam-box") ?? null;
     SP_REACT.useLayoutEffect(() => {
         const own = mark.current ? pageOf(mark.current) : null;
         setPage((was) => (was === own ? was : own));
-        if (!swapped.current)
+        const panel = panelEl();
+        if (!panel)
             return;
-        // Steam moves the top of the page (the art) with how far the page is scrolled. It is told the page
-        // is at the top again, in case the lock came back before it noticed.
-        if (!steam)
-            own?.dispatchEvent(new Event("scroll"));
-        const shown = mark.current?.nextElementSibling;
-        if (!shown || matchMedia("(prefers-reduced-motion: reduce)").matches)
-            return;
-        safe(() => shown.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 220, easing: "ease-out" }), undefined);
-    }, [steam]);
+        const box = boxEl();
+        const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (steam && box) {
+            const done = () => {
+                panel.style.display = "none";
+                box.style.marginTop = "";
+                busy.current = false;
+            };
+            if (!swapped.current || calm)
+                return done();
+            busy.current = true;
+            box.style.marginTop = `-${boxH}px`;
+            const opts = { duration: SLIDE_MS, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)", fill: "both" };
+            safe(() => panel.animate([{ transform: "none", opacity: 1 }, { transform: "translateX(-100%)", opacity: 0 }], opts), undefined);
+            const a = safe(() => box.animate([{ transform: "translateX(100%)", opacity: 0 }, { transform: "none", opacity: 1 }], opts), undefined);
+            if (a)
+                a.onfinish = () => (a.cancel(), panel.getAnimations().forEach((x) => x.cancel()), done());
+            else
+                done();
+        }
+        else if (!steam && box) {
+            // On the way back: the panel is shown again under the box, which slides out to the right.
+            const done = () => {
+                busy.current = false;
+                setBoxOn(false);
+            };
+            panel.style.display = "";
+            if (calm)
+                return done();
+            busy.current = true;
+            box.style.marginTop = `-${panel.offsetHeight}px`;
+            const opts = { duration: SLIDE_MS, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)", fill: "both" };
+            safe(() => panel.animate([{ transform: "translateX(-100%)", opacity: 0 }, { transform: "none", opacity: 1 }], opts), undefined);
+            const a = safe(() => box.animate([{ transform: "none", opacity: 1 }, { transform: "translateX(100%)", opacity: 0 }], opts), undefined);
+            if (a)
+                a.onfinish = () => (panel.getAnimations().forEach((x) => x.cancel()), done());
+            else
+                done();
+        }
+        else {
+            panel.style.display = "";
+        }
+    }, [steam, boxOn]);
     // Focus goes to the first thing of what now shows, tried until it is there (a frame or two).
-    const focusShown = () => {
+    const focusShown = (toSteam) => {
         let tries = 0;
         const step = () => {
-            const first = mark.current?.nextElementSibling?.querySelector("[tabindex]");
+            const first = (toSteam ? boxEl() : panelEl())?.querySelector("[tabindex]");
             if (first)
                 return navFocus(first);
             if (++tries < 12)
@@ -5350,36 +5400,35 @@ function TabsSwitch({ appid, sticky, children }) {
         const onButton = (e) => {
             const b = e?.detail?.button;
             const el = mark.current;
-            const page = el && pageOf(el);
+            const pg = el && pageOf(el);
             const at = e.target;
-            if (!el || !page || !at || !page.contains(at) || !el.getClientRects().length)
+            if (!el || !pg || !at || !pg.contains(at) || !el.getClientRects().length)
                 return;
-            const to = b === BUMPER_RIGHT && !steam ? true : (b === BUMPER_LEFT || b === CANCEL) && steam ? false : null;
-            if (to === null)
+            const to = b === BUMPER_RIGHT && !steam ? true : b === CANCEL && steam ? false : null;
+            if (to === null || broken)
                 return;
             e.stopPropagation();
             e.preventDefault();
+            if (busy.current)
+                return; // one slide at a time
             swapped.current = true;
-            if (!to) {
-                // Back to the top while Steam's own tabs still show, so its scroll handling sees it (the
-                // lock would hide the scroll from it), then the swap on a later frame.
-                page.scrollTop = 0;
-                requestAnimationFrame(() => requestAnimationFrame(() => (setSteam(false), focusShown())));
-                return;
+            playUi("deck_ui_tab_transition_01"); // the swipe sound the shelves of the home use
+            if (to) {
+                setBoxH(panelEl()?.offsetHeight ?? 0);
+                setBoxOn(true);
             }
             setSteam(to);
-            focusShown();
+            focusShown(to);
         };
         doc.addEventListener("vgp_onbuttondown", onButton, true);
         return () => doc.removeEventListener("vgp_onbuttondown", onButton, true);
-    }, [steam]);
+    }, [steam, broken]);
     const marker = SP_REACT.createElement("span", { key: "mark", ref: mark, style: { position: "absolute", width: 0, height: 0, pointerEvents: "none" } });
-    const hint = !page || (sticky && !steam) ? null : SP_REACT.createElement(Guard, { name: "bumper hint", key: "hint" }, SP_REACT.createElement(BumperHint, { page, steam }));
-    if (steam)
-        return SP_REACT.createElement(SP_REACT.Fragment, null, marker, children, hint);
-    if (sticky)
+    const hint = !page || broken || (sticky && !steam) ? null : SP_REACT.createElement(Guard, { name: "bumper hint", key: "hint" }, SP_REACT.createElement(BumperHint, { page, steam }));
+    if (sticky && !steam && !boxOn)
         return SP_REACT.createElement(SP_REACT.Fragment, null, marker);
-    return SP_REACT.createElement(SP_REACT.Fragment, null, marker, SP_REACT.createElement(Guard, { name: "page", key: appid, fallback: children }, SP_REACT.createElement(Panel, { appid })), hint);
+    return SP_REACT.createElement(SP_REACT.Fragment, null, marker, SP_REACT.createElement(Guard, { name: "page", key: appid, fallback: children, onFail: () => setBroken(true) }, SP_REACT.createElement(Panel, { appid })), boxOn &&
+        SP_REACT.createElement("div", { key: "box", className: "vz-steam-box", style: { height: boxH || undefined, overflowY: "auto", overflowX: "hidden", overscrollBehavior: "contain" } }, children), hint);
 }
 function patchHome() {
     return routerHook.addPatch(HOME, (props) => {

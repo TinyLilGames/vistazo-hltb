@@ -4,7 +4,7 @@ import { Component, ReactNode } from "react";
 // reaches Steam's own boundary and the whole home or game page is replaced by an error screen;
 // with it, only our part goes away and `fallback` (Steam's own content, or nothing) shows instead.
 export class Guard extends Component<
-  { name: string; fallback?: ReactNode; children?: ReactNode },
+  { name: string; fallback?: ReactNode; onFail?: () => void; children?: ReactNode },
   { failed: boolean }
 > {
   state = { failed: false };
@@ -13,6 +13,7 @@ export class Guard extends Component<
   }
   componentDidCatch(error: unknown) {
     console.error(`[Vistazo] ${this.props.name}`, error);
+    this.props.onFail?.();
   }
   render() {
     return this.state.failed ? (this.props.fallback ?? null) : this.props.children;
