@@ -124,10 +124,6 @@ export function SettingsPanel() {
     <>
     <PanelSection title={t.lockSection}>
       {toggle("lockShortcuts", t.lockLabel, t.lockDesc)}
-      {toggle("shortcutInfo", t.infoLabel, t.infoDesc)}
-    </PanelSection>
-    <PanelSection title={t.hub}>
-      {toggle("hubButton", t.hubLabel, t.hubDesc)}
     </PanelSection>
     <PanelSection title={t.boxItemsSection}>
       {toggle("players", t.playersShowLabel, t.playersShowDesc)}

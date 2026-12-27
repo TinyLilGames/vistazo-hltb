@@ -6,7 +6,7 @@ import { safe } from "./safe";
 
 // A bar across the bottom of the game page: the latest posts from the game's developers, or, when they
 // have been quiet, Steam's own news. A opens one.
-export function NewsBar({ appid, hub }: { appid: number; hub?: object }) {
+export function NewsBar({ appid }: { appid: number }) {
   const [news, setNews] = useState<News | undefined>(() => cachedNews(appid));
   useEffect(() => {
     let live = true;
@@ -18,7 +18,7 @@ export function NewsBar({ appid, hub }: { appid: number; hub?: object }) {
   }, [appid]);
   if (!news?.posts.length) return null;
   return (
-    <Focusable className="vz-news" flow-children="row" {...hub}>
+    <Focusable className="vz-news" flow-children="row">
       <span className="vz-news-cap">{news.kind === "steam" ? t.newsSteam : t.newsLabel}</span>
       {news.posts.map((p) => (
         <Focusable

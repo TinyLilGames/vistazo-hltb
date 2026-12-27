@@ -5,10 +5,9 @@ import {
   createReactTreePatcher,
   findInReactTree,
 } from "@decky/ui";
-import { createElement, Fragment, useEffect, useRef, useState } from "react";
+import { createElement, Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Panel, RowActions } from "./Panel";
 import { PageLock } from "./PageLock";
-import { InfoCard } from "./InfoCard";
 import { openAddons } from "./addons";
 import { onSettings, settings } from "./settings";
 import { watchHeader } from "./header";
@@ -19,6 +18,7 @@ import { watchGames } from "./data";
 import { watchUpdates } from "./update";
 import { installSounds } from "./sounds";
 import { Guard } from "./Guard";
+import { BumperHint } from "./BumperHint";
 import { navFocus } from "./focus";
 import { pageOf } from "./Panel";
 import { markUnloaded } from "./lifecycle";
@@ -213,15 +213,13 @@ function afterBody(props: any, out: any) {
   return out;
 }
 
-// A non-Steam game keeps Steam's own page. Two pieces that draw nothing over it are added next to the
-// page: the lock and the game info card. They sit in the details' own output, which is there whatever
-// the body of a shortcut's page looks like, and find the page from where they are.
-function shortcutExtras(overview: any): any[] {
+// A non-Steam game keeps Steam's own page. The lock draws nothing over it and is added next to the
+// page. It sits in the details' own output, which is there whatever the body of a shortcut's page
+// looks like, and finds the page from where it is.
+function shortcutExtras(_overview: any): any[] {
   const s = settings();
-  const name = String(overview?.display_name ?? "");
   return [
     s.lockShortcuts && createElement(Guard, { name: "page lock", key: "vistazo-lock" }, createElement(PageLock)),
-    s.shortcutInfo && name && createElement(Guard, { name: "game info", key: "vistazo-info" }, createElement(InfoCard, { name })),
   ].filter(Boolean);
 }
 
@@ -230,12 +228,12 @@ function afterDetails(props: any, out: any) {
     const extra = props?.overview ? shortcutExtras(props.overview) : [];
     if (extra.length && !reported.has("shortcut")) {
       reported.add("shortcut");
-      console.info("[Vistazo] non-Steam page: lock and info added", props.overview.appid); // for a log, once
+      console.info("[Vistazo] non-Steam page: lock added", props.overview.appid); // for a log, once
     }
     if (!extra.length || !out) return out;
     if (Array.isArray(out)) return [...out, ...extra];
     const kids = out.props?.children;
-    if (!out.props || (Array.isArray(kids) && kids.some((c: any) => c?.key === "vistazo-lock" || c?.key === "vistazo-info")))
+    if (!out.props || (Array.isArray(kids) && kids.some((c: any) => c?.key === "vistazo-lock")))
       return out;
     return { ...out, props: { ...out.props, children: [...(Array.isArray(kids) ? kids : kids == null ? [] : [kids]), ...extra] } };
   }
@@ -325,11 +323,31 @@ function afterHome(_: any, out: any) {
 }
 // R1 on the page goes to Steam's own tabs (the activity feed and the rest); L1 or B comes back.
 // Steam's strip is the one this replaces, so it is shown as it is, and the page lock lets go with the panel.
+// The swap fades in what comes, takes the focus as soon as it can be taken, and a small hint in the
+// corner says which bumper does what.
 const BUMPER_LEFT = 5, BUMPER_RIGHT = 6, CANCEL = 2; // GamepadButton
 function TabsSwitch({ appid, sticky, children }: { appid: number; sticky: boolean; children?: any }) {
   const [steam, setSteam] = useState(false);
   const mark = useRef<HTMLSpanElement>(null);
+  const swapped = useRef(false); // not for the first showing of the page, only for a swap
   useEffect(() => setSteam(false), [appid]);
+  // The element after the marker is the page's own tabs or our panel, whichever shows.
+  useLayoutEffect(() => {
+    if (!swapped.current) return;
+    const shown = mark.current?.nextElementSibling as HTMLElement | null;
+    if (!shown || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    safe(() => shown.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 220, easing: "ease-out" }), undefined);
+  }, [steam]);
+  // Focus goes to the first thing of what now shows, tried until it is there (a frame or two).
+  const focusShown = () => {
+    let tries = 0;
+    const step = () => {
+      const first = mark.current?.nextElementSibling?.querySelector<HTMLElement>("[tabindex]");
+      if (first) return navFocus(first);
+      if (++tries < 12) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
   useEffect(() => {
     const doc = mark.current?.ownerDocument;
     if (!doc) return;
@@ -343,24 +361,23 @@ function TabsSwitch({ appid, sticky, children }: { appid: number; sticky: boolea
       if (to === null) return;
       e.stopPropagation();
       e.preventDefault();
+      swapped.current = true;
       setSteam(to);
-      // Focus goes to the first thing of what now shows, which is the element after the marker.
-      setTimeout(() => {
-        const first = mark.current?.nextElementSibling?.querySelector<HTMLElement>("[tabindex]");
-        if (first) navFocus(first);
-      }, 120);
+      focusShown();
     };
     doc.addEventListener("vgp_onbuttondown", onButton, true);
     return () => doc.removeEventListener("vgp_onbuttondown", onButton, true);
   }, [steam]);
   const marker = createElement("span", { key: "mark", ref: mark, style: { position: "absolute", width: 0, height: 0, pointerEvents: "none" } });
-  if (steam) return createElement(Fragment, null, marker, children);
+  const hint = sticky && !steam ? null : createElement(Guard, { name: "bumper hint", key: "hint" }, createElement(BumperHint, { steam }));
+  if (steam) return createElement(Fragment, null, marker, children, hint);
   if (sticky) return createElement(Fragment, null, marker);
   return createElement(
     Fragment,
     null,
     marker,
     createElement(Guard, { name: "page", key: appid, fallback: children }, createElement(Panel, { appid })),
+    hint,
   );
 }
 

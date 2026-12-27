@@ -1,5 +1,4 @@
 import { lang, num, t } from "./i18n";
-import { safe } from "./safe";
 import { GemShape } from "./gem";
 import { followMouse } from "./focus";
 import { Focusable, Navigation, appDetailsClasses } from "@decky/ui";
@@ -16,7 +15,6 @@ import {
 } from "./data";
 import { AddonAction, allAddons, useAddons } from "./addons";
 import { GameBox } from "./GameBox";
-import { HubIcon } from "./HubIcon";
 import { NewsBar } from "./NewsBar";
 import { useSettings } from "./settings";
 import { pageCss } from "./styles";
@@ -283,18 +281,7 @@ export const Panel = memo(function Panel({ appid }: { appid: number }) {
   // Steam was asked enough times how many players have each achievement: show what there is.
   const [settled, setSettled] = useState(false);
   const facts = getFacts(appid);
-  const { newsShow, hubButton } = useSettings();
-  const [pageEl, setPageEl] = useState<HTMLElement | null>(null);
-  // X opens the game's Community Hub (activity, guides, screenshots, discussions) in Steam's web view.
-  // It sits on the panel's own rows, not on a layer around the page: a layer around it stopped the
-  // touchscreen from reaching the page's buttons.
-  const hub = hubButton
-    ? {
-        onSecondaryButton: () =>
-          safe(() => Navigation.NavigateToSteamWeb(`https://steamcommunity.com/app/${appid}`), undefined),
-        onSecondaryActionDescription: t.hub,
-      }
-    : {};
+  const { newsShow } = useSettings();
   const root = useRef<HTMLDivElement>(null);
   const accent = useAccent(appid);
   // Re-fit when what we show changes (achievements arrive later) and when the page resizes.
@@ -324,7 +311,6 @@ export const Panel = memo(function Panel({ appid }: { appid: number }) {
     const el = root.current;
     const page = el && pageOf(el);
     if (!el || !page) return; // the effect above has already marked the page
-    setPageEl(page);
     const ro = new ResizeObserver(() => fitPanel(el));
     ro.observe(page);
     // Safety net: if the page ever does scroll, it goes straight back.
@@ -384,7 +370,7 @@ export const Panel = memo(function Panel({ appid }: { appid: number }) {
       <Actions actions={actions} />
 
       {/* A row for the gamepad too: right from the achievements reaches the description. */}
-      <Focusable className={`vz-cols${ach === null ? " vz-solo" : ""}`} flow-children="row" {...hub}>
+      <Focusable className={`vz-cols${ach === null ? " vz-solo" : ""}`} flow-children="row">
         {ach ? (
           <Focusable
             className={`vz-ach vz-${medal(ach.achieved, ach.total) ?? "none"}`}
@@ -432,8 +418,7 @@ export const Panel = memo(function Panel({ appid }: { appid: number }) {
         </div>
       </Focusable>
 
-      {newsShow && <NewsBar appid={appid} hub={hub} />}
-      {hubButton && pageEl && <HubIcon page={pageEl} appid={appid} />}
+      {newsShow && <NewsBar appid={appid} />}
     </div>
   );
 });

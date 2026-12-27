@@ -1,7 +1,6 @@
 ## What's new
 
-- **Merged Vistazo 0.22.1:**
-  - With a mouse, Steam's search box no longer turns the whole top bar grey; only the rounded box shows (Obsidiana 1.33)
-  - On the home, clicking the search box with a mouse opens it
-  - On the home, the search box leaves room for the friends corner while it is selected and shows your status
-  - Updating the plugin with the home open shows the new home at once instead of keeping the old one until you leave it. This works for updates from this version on: after installing this one, leave the home and come back once
+- **Removed the non-Steam game info card** (year, developer, genre, description) and its setting. The page lock for non-Steam games stays
+- **Removed the Hub button** and the X-button Hub shortcut, with their setting. R1 now covers it, since Steam's own tabs have the activity feed, guides and screenshots
+- **A hint for R1:** a small pill in the top right corner of a Steam game page shows "R1 Activity & more"; on Steam's own tabs it shows "L1 Back"
+- **Smoother swap between the Vistazo page and Steam's tabs:** what comes in fades up instead of snapping in, and the focus lands on it as soon as it is there instead of after a fixed wait

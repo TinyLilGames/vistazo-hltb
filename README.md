@@ -23,7 +23,7 @@ built for a handheld running Armada OS but usable anywhere Decky runs.
 - **Larger capsules**: normal, large (default) or extra large.
 - **Sounds**: opening a game page and switching shelves make a soft sound (Vistazo's own calm set).
 - **GeForce NOW (optional)**: a settings switch, off by default, that lets the separate "Vistazo GeForce NOW" add-on by m4rz3r0 add its button beside Play and its own shelf. The settings row installs the add-on through Decky.
-- **Hub button**: a round icon on the play bar of a Steam game page (left of the controller and menu buttons) opens its Community Hub; X does the same from the panel.
+- **R1 for Steam's own tabs**: on a Steam game page, R1 switches from the Vistazo page to Steam's regular tabs (activity, guides, screenshots, discussions); L1 or B comes back. A small hint in the corner of the page shows which bumper to press.
 - **News bar**: the latest 3 developer posts along the bottom of the game page; A opens one.
 - **Library and Store tabs** (on by default, each with its own switch): Library starts on a capsule that opens the Steam library, then 8 games to play next, picked from your whole library (installed or not, released in the last 5 years): games you never opened or barely played, and ones you played recently. Store starts on a capsule that opens the Steam store, then all your wishlist games that are on sale, with the discount on the capsule; A opens the game's store page. Needs a public wishlist.
 - **Start (or Y) on a capsule** opens a short menu: Play, Add to…, Page color…, Change artwork… (only with the SteamGridDB plugin), Properties.
