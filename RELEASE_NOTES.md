@@ -1,4 +1,3 @@
 ## What's new
 
-- **R1 hint redone:** plain small text ("R1 More", "L1 Back" on Steam's tabs, no background) placed under the controller and settings buttons on the play bar instead of in the corner
-- **Black bar on the game page after coming back from Steam's tabs:** the page now scrolls back to the top while Steam's tabs are still showing, so Steam moves its art back with it, and then swaps to the Vistazo page
+- **R1 hint no longer shows early, lingers or jumps:** it now lives inside the game page, so it fades and moves with the page when you go to or leave it, and it appears only once the controller and settings buttons have stopped moving, with a short fade-in
