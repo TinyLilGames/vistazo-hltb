@@ -62,6 +62,7 @@ export function SettingsPanel() {
         })}
         {toggle("shelfLibrary", t.libraryShelf, t.libraryDesc)}
         {toggle("shelfStore", t.storeShelf, t.storeDesc)}
+        {toggle("shelfPlatinum", t.platinumShelf, t.platinumDesc)}
       </PanelSection>
       <PanelSection title={t.capsuleLabel}>
         <PanelSectionRow>
@@ -164,7 +165,7 @@ export function SettingsPanel() {
   return (
     <>
       <PanelSection>
-        {row("home", t.groupHome, `${t.shelvesCount(shelvesOn + Number(s.shelfLibrary) + Number(s.shelfStore))} · ${t.capsuleNames[s.capsule]}`)}
+        {row("home", t.groupHome, `${t.shelvesCount(shelvesOn + Number(s.shelfLibrary) + Number(s.shelfStore) + Number(s.shelfPlatinum))} · ${t.capsuleNames[s.capsule]}`)}
         {row("page", t.groupPage, [s.players ? t.playersSection : "", s.hltbShow && hltbSummary ? t.hltbSection : "", s.progressShow ? t.progressLabel : ""].filter(Boolean).join(" · "))}
         {row("look", t.groupLook, obsidiana)}
       </PanelSection>

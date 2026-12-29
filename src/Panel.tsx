@@ -1,5 +1,4 @@
 import { lang, num, t } from "./i18n";
-import { GemShape } from "./gem";
 import { followMouse } from "./focus";
 import { Focusable, Navigation, appDetailsClasses } from "@decky/ui";
 import { accentStyle, useAccent } from "./accent";
@@ -48,9 +47,31 @@ export function Ring({ share }: { share: number }) {
         />
       )}
       {done ? (
-        <g className="vz-ring-gem" transform="translate(10.2 10.2) scale(1.4)">
-          <GemShape />
-        </g>
+        <>
+          <defs>
+            {/* Silver, whatever the page's colour: light at the top left, a darker edge, and a white glint now and then. */}
+            <linearGradient id="vz-gem-fill" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor="#ffffff" />
+              <stop offset="0.4" stopColor="#d3dbe6" />
+              <stop offset="0.62" stopColor="#f6f9fc" />
+              <stop offset="1" stopColor="#8e9bad" />
+            </linearGradient>
+            <linearGradient id="vz-gem-edge" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor="#ffffff" />
+              <stop offset="1" stopColor="#a7b3c3" />
+            </linearGradient>
+            <clipPath id="vz-gem-clip">
+              <path d="M7 4h10l4 5-9 11L3 9z" />
+            </clipPath>
+          </defs>
+          <g className="vz-ring-gem" transform="translate(10.2 10.2) scale(1.4)">
+            <path d="M7 4h10l4 5-9 11L3 9z" fill="url(#vz-gem-fill)" stroke="url(#vz-gem-edge)" strokeWidth="1" strokeLinejoin="round" />
+            <path d="M3 9h18M9.5 4 8 9l4 11 4-11-1.5-5" fill="none" stroke="rgba(255,255,255,0.75)" strokeWidth="0.55" strokeLinejoin="round" />
+            <g clipPath="url(#vz-gem-clip)">
+              <rect className="vz-gem-glint" x="-8" y="0" width="5" height="24" fill="#fff" />
+            </g>
+          </g>
+        </>
       ) : (
         <text
           x="27"

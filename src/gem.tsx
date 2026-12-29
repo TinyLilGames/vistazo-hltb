@@ -1,7 +1,7 @@
 // Every achievement earned: a cut gem, the one emblem Vistazo shows. Styled by each screen's
 // stylesheet (.vz-gem), in the platinum color.
-// The gem itself, on a 24×24 grid, for drawing inside another svg.
-export function GemShape() {
+// The gem itself, on a 24×24 grid.
+function GemShape() {
   return (
     <>
       <path d="M7 4h10l4 5-9 11L3 9z" />

@@ -255,16 +255,20 @@ ${page} ${c(ps.CloudStatusRow)}${busyCloud ? `:not(:has(${busyCloud}))` : ""} {
 .vz-ach.vz-silver { --vz-reward: #b9c7d8; }
 .vz-ach.vz-platinum { --vz-reward: #c4ecff; }
 .vz-ach.vz-platinum .vz-ach-label { color: var(--vz-reward); font-weight: 600; }
-.vz-ring-gem {
-  fill: rgba(196, 236, 255, 0.2);
-  stroke: var(--vz-reward);
-  stroke-width: 1.15;
-  stroke-linejoin: round;
+/* The gem stays silver on any page colour; a pale band crosses it every few seconds. */
+.vz-gem-glint {
+  opacity: 0.55;
+  transform: translateX(-12px) skewX(-20deg);
+  animation: vz-glint 5s ease-in-out infinite;
 }
+@keyframes vz-glint {
+  0%, 62% { transform: translateX(-12px) skewX(-20deg); }
+  100% { transform: translateX(34px) skewX(-20deg); }
+}
+@media (prefers-reduced-motion: reduce) { .vz-gem-glint { animation: none; opacity: 0; } }
 .vz-ach.vz-platinum .vz-ring-track { stroke: rgba(196, 236, 255, 0.16); }
 /* With an accent the ring and gem wear it at rest too, whatever the medal. */
 .vz-tinted .vz-ach.vz-ach { --vz-reward: var(--vz-accent); }
-.vz-ach.gpfocus .vz-ring-gem { stroke: #fff; }
 .vz-ach.gpfocus .vz-ring-fill { stroke: #fff; }
 .vz-ach-quiet {
   color: var(--vz-muted);
@@ -404,7 +408,6 @@ ${page} ${c(ps.CloudStatusRow)}${busyCloud ? `:not(:has(${busyCloud}))` : ""} {
 .vz-progress-bar { width: 100%; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.18); overflow: hidden; }
 .vz-progress-bar > div { height: 100%; border-radius: 3px; background: var(--vz-accent); }
 .vz-progress-dot { position: absolute; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.5); }
-.vz-progress-text { font-size: 11px; text-transform: uppercase; color: var(--vz-muted); }
 .vz-players-badge.gpfocus { outline: 2px solid var(--obs-ring, #b8f35a); outline-offset: 2px; }
 `;
   return cached;

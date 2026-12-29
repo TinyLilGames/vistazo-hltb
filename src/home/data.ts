@@ -2,6 +2,8 @@ import { safe } from "../safe";
 import { allAddons } from "../addons";
 import { playInCloud, wantsCloud } from "../gfnPlay";
 import { locale, t } from "../i18n";
+import { savedCount } from "../data";
+declare const appAchievementProgressCache: any;
 declare const collectionStore: any;
 declare const appStore: any;
 declare const friendStore: any;
@@ -61,10 +63,14 @@ export function availableShelves(): Shelf[] {
 
 // The shelves the home shows: the chosen ones (never none, so L1/R1 and the row always have games to
 // stand on), then the library and the store tabs when they are on.
-export function activeShelves(enabled: string[], tabs: { shelfLibrary: boolean; shelfStore: boolean }): Shelf[] {
+export function activeShelves(
+  enabled: string[],
+  tabs: { shelfLibrary: boolean; shelfStore: boolean; shelfPlatinum: boolean },
+): Shelf[] {
   const all = availableShelves();
   const on = all.filter((s) => enabled.includes(s.id));
   const out = on.length ? on : all.slice(0, 1);
+  if (tabs.shelfPlatinum) out.push({ id: "platinum", label: t.platinumShelf });
   if (tabs.shelfLibrary) out.push({ id: "library", label: t.libraryShelf, link: true });
   if (tabs.shelfStore) out.push({ id: "store", label: t.storeShelf, link: true });
   return out;
@@ -145,10 +151,30 @@ function playNext(): Game[] {
   return pick;
 }
 
+// Every game whose achievements are all earned. Steam keeps the progress of the games it has read
+// (the same cache the sets come from); what it has not read yet comes from the counts saved here, which
+// the home fills in from the whole library while the shelf is on.
+export function isPlatinum(appid: number): boolean {
+  const p = safe(() => appAchievementProgressCache.m_achievementProgress?.mapCache?.get(appid), undefined);
+  const total = Number(p?.total) || 0;
+  if (total > 0 && (p?.all_unlocked === true || (Number(p?.unlocked) || 0) >= total)) return true;
+  const c = savedCount(appid);
+  return !!c && c.total > 0 && c.achieved >= c.total;
+}
+export const libraryApps = (): any[] =>
+  (collectionStore.allGamesCollection?.allApps ?? []).filter((o: any) => isSteamApp(o) && !collectionStore.BIsHidden?.(o));
+function platinumGames(): Game[] {
+  return libraryApps()
+    .filter((o: any) => isPlatinum(o.appid))
+    .map((o: any) => toGame(o, true))
+    .sort(byRecent);
+}
+
 function readShelf(id: ShelfId): Game[] {
   try {
     if (id === "library") return playNext();
     if (id === "store") return [];
+    if (id === "platinum") return platinumGames();
     if (id === "installed") {
       return (collectionStore.localGamesCollection?.allApps ?? [])
         .filter(isSteamApp)

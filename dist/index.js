@@ -185,6 +185,9 @@ const es = {
     shelvesSection: "Estanterías",
     installedDesc: "Juegos de Steam instalados.",
     collectionDesc: "Colección de Steam.",
+    platinumShelf: "Platino",
+    platinumDesc: "Todos tus juegos con todos los logros.",
+    platinumEmpty: "Aún no hay juegos en platino, o se está revisando tu biblioteca.",
     libraryShelf: "Biblioteca",
     storeShelf: "Tienda",
     addonShelfDesc: "De un complemento.",
@@ -198,8 +201,6 @@ const es = {
     dealsEmptyWishlist: "Tu lista de deseos está vacía o es privada: hazla pública en la privacidad de Steam.",
     lastShelf: "Siempre queda al menos una.",
     lookOff: "Tema apagado",
-    progressOf: (a, b) => `${a} h de ~${b} h`,
-    progressPlayed: (a) => `${a} h jugadas`,
     accentLabel: "Color de la ficha",
     accentAuto: "Automático (de la portada)",
     accentNames: ["Azul", "Verde", "Lima", "Dorado", "Naranja", "Rojo", "Rosa", "Morado"],
@@ -209,7 +210,6 @@ const es = {
     accentMore: "Más colores…",
     accentHues: ["Rojo", "Naranja", "Ámbar", "Amarillo", "Lima", "Verde", "Turquesa", "Cian", "Azul", "Índigo", "Violeta", "Rosa"],
     accentDeep: (name) => `${name} oscuro`,
-    progressNone: "Sin jugar todavía",
     boxItemsSection: "Qué mostrar en la caja",
     progressLabel: "Progreso",
     progressDesc: "Tus horas en una barra, con un punto por cada tiempo de la duración del juego.",
@@ -397,6 +397,9 @@ const en = {
     shelvesSection: "Shelves",
     installedDesc: "Installed Steam games.",
     collectionDesc: "Steam collection.",
+    platinumShelf: "Platinum",
+    platinumDesc: "All your games with every achievement earned.",
+    platinumEmpty: "No platinum games yet, or your library is still being checked.",
     libraryShelf: "Library",
     storeShelf: "Store",
     addonShelfDesc: "From an add-on.",
@@ -410,8 +413,6 @@ const en = {
     dealsEmptyWishlist: "Your wishlist is empty or private: make it public in Steam's privacy settings.",
     lastShelf: "At least one stays on.",
     lookOff: "Theme off",
-    progressOf: (a, b) => `${a} h of ~${b} h`,
-    progressPlayed: (a) => `${a} h played`,
     accentLabel: "Page color",
     accentAuto: "Automatic (from the cover)",
     accentNames: ["Blue", "Green", "Lime", "Gold", "Orange", "Red", "Pink", "Purple"],
@@ -421,7 +422,6 @@ const en = {
     accentMore: "More colors…",
     accentHues: ["Red", "Orange", "Amber", "Yellow", "Lime", "Green", "Teal", "Cyan", "Blue", "Indigo", "Violet", "Pink"],
     accentDeep: (name) => `Deep ${name.toLowerCase()}`,
-    progressNone: "Not played yet",
     boxItemsSection: "What to show in the box",
     progressLabel: "Progress",
     progressDesc: "Your hours on a bar, with a dot for each how long to beat time you show.",
@@ -471,16 +471,6 @@ const en = {
     shelvesCount: (n) => (n === 1 ? "One shelf" : `${n} shelves`),
 };
 const t = lang === "es" ? es : en;
-
-// Every achievement earned: a cut gem, the one emblem Vistazo shows. Styled by each screen's
-// stylesheet (.vz-gem), in the platinum color.
-// The gem itself, on a 24×24 grid, for drawing inside another svg.
-function GemShape() {
-    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("path", { d: "M7 4h10l4 5-9 11L3 9z" }), SP_JSX.jsx("path", { d: "M3 9h18M9.5 4 8 9l4 11 4-11-1.5-5" })] }));
-}
-function PlatinumIcon() {
-    return (SP_JSX.jsx("svg", { className: "vz-gem", viewBox: "0 0 24 24", "aria-hidden": "true", children: SP_JSX.jsx(GemShape, {}) }));
-}
 
 const APPLICATION = 2; // EFocusSource.APPLICATION
 function findNode(node, el, depth = 0) {
@@ -594,7 +584,7 @@ const CAPSULES = ["normal", "large", "xl"];
 const CAPSULE_H = { normal: 150, large: 210, xl: 260 };
 const AVATARS = ["round", "rounded", "steam"];
 const KEY$2 = "vistazo:settings";
-const DEFAULTS = { aOpensPage: false, shelves: ["installed"], shelfLibrary: true, shelfStore: true, geforceNow: false, gfnPlay: false, avatar: "round", capsule: "large", accentAuto: true, lockShortcuts: true, newsShow: true, hltbShow: true, progressShow: true, statsX: 50, statsY: 100,
+const DEFAULTS = { aOpensPage: false, shelves: ["installed"], shelfLibrary: true, shelfStore: true, shelfPlatinum: false, geforceNow: false, gfnPlay: false, avatar: "round", capsule: "large", accentAuto: true, lockShortcuts: true, newsShow: true, hltbShow: true, progressShow: true, statsX: 50, statsY: 100,
     hltbMain: true, hltbMainPlus: true, hltbComplete: true, hltbAllStyles: true, hltbDetails: true,
     hltbCustom: false, hltbTextShadow: false, hltbTextScale: 100, hltbX: 50, hltbY: 45,
     players: true, playersIcon: "dot", playersAnimate: true, playersSize: 1, playersHideOnline: false, playersX: 50, playersY: 0,
@@ -1734,7 +1724,6 @@ function HltbBlock({ appid, name }) {
     return (SP_JSX.jsxs(DFL.Focusable, { className: "vz-hltb", style: style, "flow-children": "row", children: [SP_JSX.jsx("ul", { className: "vz-hltb-row", children: cells.map((c) => (SP_JSX.jsxs("li", { children: [SP_JSX.jsxs("p", { className: "vz-hltb-time", children: [c.stat, " ", t.hltbHours] }), SP_JSX.jsx("p", { className: "vz-hltb-label", children: c.label })] }, c.label))) }), details && (SP_JSX.jsx(DFL.Focusable, { className: "vz-hltb-details", onActivate: () => DFL.Navigation.NavigateToExternalWeb(`https://howlongtobeat.com/game/${stats.gameId}`), onClick: () => DFL.Navigation.NavigateToExternalWeb(`https://howlongtobeat.com/game/${stats.gameId}`), children: t.hltbViewDetails }))] }));
 }
 // ----------------------------------------------------------------------------- progress
-const hoursFmt = (h) => (h >= 10 ? String(Math.round(h)) : (Math.round(h * 10) / 10).toString());
 // How far you are through the game: your hours on a bar whose far end is the longest of the times chosen for
 // how long to beat, with a white dot at each of them (main story, main + extras, completionist, all styles).
 function ProgressBlock({ appid, name }) {
@@ -1756,11 +1745,11 @@ function ProgressBlock({ appid, name }) {
         { on: s.hltbComplete, hours: parseFloat(stats.completeStat), label: t.hltbComplete },
         { on: s.hltbAllStyles, hours: parseFloat(stats.allStylesStat), label: t.hltbAllStyles },
     ].filter((m) => m.on && m.hours > 0);
-    if (!s.progressShow || (!marks.length && played <= 0))
-        return null;
     const end = Math.max(0, ...marks.map((m) => m.hours));
-    const pct = end > 0 ? Math.min(100, (played / end) * 100) : 0;
-    return (SP_JSX.jsxs("div", { className: "vz-progress", style: place(s.statsX, s.statsY), children: [end > 0 && (SP_JSX.jsxs("div", { className: "vz-progress-track", children: [SP_JSX.jsx("div", { className: "vz-progress-bar", children: SP_JSX.jsx("div", { style: { width: `${pct}%` } }) }), marks.map((m) => (SP_JSX.jsx("span", { className: "vz-progress-dot", style: { left: `${(m.hours / end) * 100}%` } }, m.label)))] })), SP_JSX.jsx("div", { className: "vz-progress-text", children: played > 0 ? (end > 0 ? t.progressOf(hoursFmt(played), hoursFmt(end)) : t.progressPlayed(hoursFmt(played))) : t.progressNone })] }));
+    if (!s.progressShow || end <= 0)
+        return null; // the bar alone: no hours written under it
+    const pct = Math.min(100, (played / end) * 100);
+    return (SP_JSX.jsx("div", { className: "vz-progress", style: place(s.statsX, s.statsY), children: SP_JSX.jsxs("div", { className: "vz-progress-track", children: [SP_JSX.jsx("div", { className: "vz-progress-bar", children: SP_JSX.jsx("div", { style: { width: `${pct}%` } }) }), marks.map((m) => (SP_JSX.jsx("span", { className: "vz-progress-dot", style: { left: `${(m.hours / end) * 100}%` } }, m.label)))] }) }));
 }
 // ----------------------------------------------------------------------------- player count
 const ICONS = { dot: FaCircle, signal: FaSignal, wifi: FaWifi, globe: FaGlobe, users: FaUsers, gamepad: FaGamepad, power: FaPowerOff };
@@ -2137,16 +2126,20 @@ ${page} ${c(ps$1.CloudStatusRow)}${busyCloud ? `:not(:has(${busyCloud}))` : ""} 
 .vz-ach.vz-silver { --vz-reward: #b9c7d8; }
 .vz-ach.vz-platinum { --vz-reward: #c4ecff; }
 .vz-ach.vz-platinum .vz-ach-label { color: var(--vz-reward); font-weight: 600; }
-.vz-ring-gem {
-  fill: rgba(196, 236, 255, 0.2);
-  stroke: var(--vz-reward);
-  stroke-width: 1.15;
-  stroke-linejoin: round;
+/* The gem stays silver on any page colour; a pale band crosses it every few seconds. */
+.vz-gem-glint {
+  opacity: 0.55;
+  transform: translateX(-12px) skewX(-20deg);
+  animation: vz-glint 5s ease-in-out infinite;
 }
+@keyframes vz-glint {
+  0%, 62% { transform: translateX(-12px) skewX(-20deg); }
+  100% { transform: translateX(34px) skewX(-20deg); }
+}
+@media (prefers-reduced-motion: reduce) { .vz-gem-glint { animation: none; opacity: 0; } }
 .vz-ach.vz-platinum .vz-ring-track { stroke: rgba(196, 236, 255, 0.16); }
 /* With an accent the ring and gem wear it at rest too, whatever the medal. */
 .vz-tinted .vz-ach.vz-ach { --vz-reward: var(--vz-accent); }
-.vz-ach.gpfocus .vz-ring-gem { stroke: #fff; }
 .vz-ach.gpfocus .vz-ring-fill { stroke: #fff; }
 .vz-ach-quiet {
   color: var(--vz-muted);
@@ -2286,7 +2279,6 @@ ${page} ${c(ps$1.CloudStatusRow)}${busyCloud ? `:not(:has(${busyCloud}))` : ""} 
 .vz-progress-bar { width: 100%; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.18); overflow: hidden; }
 .vz-progress-bar > div { height: 100%; border-radius: 3px; background: var(--vz-accent); }
 .vz-progress-dot { position: absolute; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.5); }
-.vz-progress-text { font-size: 11px; text-transform: uppercase; color: var(--vz-muted); }
 .vz-players-badge.gpfocus { outline: 2px solid var(--obs-ring, #b8f35a); outline-offset: 2px; }
 `;
     return cached;
@@ -2305,7 +2297,7 @@ function Ring({ share }) {
     const r = 24;
     const c = 2 * Math.PI * r;
     const done = share >= 100;
-    return (SP_JSX.jsxs("svg", { className: "vz-ring", viewBox: "0 0 54 54", "aria-hidden": "true", children: [SP_JSX.jsx("circle", { cx: "27", cy: "27", r: r, className: "vz-ring-track" }), share > 0 && (SP_JSX.jsx("circle", { cx: "27", cy: "27", r: r, className: "vz-ring-fill", strokeDasharray: `${(c * Math.min(100, share)) / 100} ${c}`, transform: "rotate(-90 27 27)" })), done ? (SP_JSX.jsx("g", { className: "vz-ring-gem", transform: "translate(10.2 10.2) scale(1.4)", children: SP_JSX.jsx(GemShape, {}) })) : (SP_JSX.jsx("text", { x: "27", y: "27", className: "vz-ring-text", dominantBaseline: "central", textAnchor: "middle", children: pct(Math.floor(share)) }))] }));
+    return (SP_JSX.jsxs("svg", { className: "vz-ring", viewBox: "0 0 54 54", "aria-hidden": "true", children: [SP_JSX.jsx("circle", { cx: "27", cy: "27", r: r, className: "vz-ring-track" }), share > 0 && (SP_JSX.jsx("circle", { cx: "27", cy: "27", r: r, className: "vz-ring-fill", strokeDasharray: `${(c * Math.min(100, share)) / 100} ${c}`, transform: "rotate(-90 27 27)" })), done ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs("defs", { children: [SP_JSX.jsxs("linearGradient", { id: "vz-gem-fill", x1: "0", y1: "0", x2: "1", y2: "1", children: [SP_JSX.jsx("stop", { offset: "0", stopColor: "#ffffff" }), SP_JSX.jsx("stop", { offset: "0.4", stopColor: "#d3dbe6" }), SP_JSX.jsx("stop", { offset: "0.62", stopColor: "#f6f9fc" }), SP_JSX.jsx("stop", { offset: "1", stopColor: "#8e9bad" })] }), SP_JSX.jsxs("linearGradient", { id: "vz-gem-edge", x1: "0", y1: "0", x2: "1", y2: "1", children: [SP_JSX.jsx("stop", { offset: "0", stopColor: "#ffffff" }), SP_JSX.jsx("stop", { offset: "1", stopColor: "#a7b3c3" })] }), SP_JSX.jsx("clipPath", { id: "vz-gem-clip", children: SP_JSX.jsx("path", { d: "M7 4h10l4 5-9 11L3 9z" }) })] }), SP_JSX.jsxs("g", { className: "vz-ring-gem", transform: "translate(10.2 10.2) scale(1.4)", children: [SP_JSX.jsx("path", { d: "M7 4h10l4 5-9 11L3 9z", fill: "url(#vz-gem-fill)", stroke: "url(#vz-gem-edge)", strokeWidth: "1", strokeLinejoin: "round" }), SP_JSX.jsx("path", { d: "M3 9h18M9.5 4 8 9l4 11 4-11-1.5-5", fill: "none", stroke: "rgba(255,255,255,0.75)", strokeWidth: "0.55", strokeLinejoin: "round" }), SP_JSX.jsx("g", { clipPath: "url(#vz-gem-clip)", children: SP_JSX.jsx("rect", { className: "vz-gem-glint", x: "-8", y: "0", width: "5", height: "24", fill: "#fff" }) })] })] })) : (SP_JSX.jsx("text", { x: "27", y: "27", className: "vz-ring-text", dominantBaseline: "central", textAnchor: "middle", children: pct(Math.floor(share)) }))] }));
 }
 const pageOf = (el) => el.closest(`.${ad.ScrollContainer}`);
 // The page next to an element that may sit beside it, not inside it (a non-Steam game's page, where
@@ -3239,6 +3231,8 @@ function activeShelves(enabled, tabs) {
     const all = availableShelves();
     const on = all.filter((s) => enabled.includes(s.id));
     const out = on.length ? on : all.slice(0, 1);
+    if (tabs.shelfPlatinum)
+        out.push({ id: "platinum", label: t.platinumShelf });
     if (tabs.shelfLibrary)
         out.push({ id: "library", label: t.libraryShelf, link: true });
     if (tabs.shelfStore)
@@ -3315,12 +3309,32 @@ function playNext() {
             pick.push(g);
     return pick;
 }
+// Every game whose achievements are all earned. Steam keeps the progress of the games it has read
+// (the same cache the sets come from); what it has not read yet comes from the counts saved here, which
+// the home fills in from the whole library while the shelf is on.
+function isPlatinum(appid) {
+    const p = safe(() => appAchievementProgressCache.m_achievementProgress?.mapCache?.get(appid), undefined);
+    const total = Number(p?.total) || 0;
+    if (total > 0 && (p?.all_unlocked === true || (Number(p?.unlocked) || 0) >= total))
+        return true;
+    const c = savedCount(appid);
+    return !!c && c.total > 0 && c.achieved >= c.total;
+}
+const libraryApps = () => (collectionStore.allGamesCollection?.allApps ?? []).filter((o) => isSteamApp(o) && !collectionStore.BIsHidden?.(o));
+function platinumGames() {
+    return libraryApps()
+        .filter((o) => isPlatinum(o.appid))
+        .map((o) => toGame(o, true))
+        .sort(byRecent);
+}
 function readShelf(id) {
     try {
         if (id === "library")
             return playNext();
         if (id === "store")
             return [];
+        if (id === "platinum")
+            return platinumGames();
         if (id === "installed") {
             return (collectionStore.localGamesCollection?.allApps ?? [])
                 .filter(isSteamApp)
@@ -3904,6 +3918,16 @@ html[data-vh-home]:has(.vh-friends.gpfocus) ${topBar} > :has(> input[type="searc
 }
 `;
 
+// Every achievement earned: a cut gem, the one emblem Vistazo shows. Styled by each screen's
+// stylesheet (.vz-gem), in the platinum color.
+// The gem itself, on a 24×24 grid.
+function GemShape() {
+    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("path", { d: "M7 4h10l4 5-9 11L3 9z" }), SP_JSX.jsx("path", { d: "M3 9h18M9.5 4 8 9l4 11 4-11-1.5-5" })] }));
+}
+function PlatinumIcon() {
+    return (SP_JSX.jsx("svg", { className: "vz-gem", viewBox: "0 0 24 24", "aria-hidden": "true", children: SP_JSX.jsx(GemShape, {}) }));
+}
+
 const KEYBOARD_SOURCE = 2;
 const GAMEPAD_SOURCE = 1;
 let lastKeyboard = false;
@@ -4154,6 +4178,44 @@ function useAchievementFill(games) {
         };
     }, [games]);
 }
+// The Platinum shelf needs every game's achievement count, not only those of the shelf on screen:
+// read the library's games, a few a second, while the home is open and nobody is away. `some` is told
+// now and then, so the shelf can fill in as the counts arrive.
+function useLibraryFill(on, some) {
+    SP_REACT.useEffect(() => {
+        if (!on)
+            return;
+        const todo = libraryApps()
+            .map((o) => o.appid)
+            .filter((id) => !savedCount(id));
+        if (!todo.length)
+            return;
+        let stop = false;
+        let timer;
+        let n = 0;
+        const next = () => {
+            if (stop)
+                return;
+            if (!todo.length)
+                return some();
+            if (away()) {
+                timer = setTimeout(next, 5000);
+                return;
+            }
+            loadCount(todo.shift()).finally(() => {
+                if (++n % 15 === 0)
+                    some();
+                if (!stop)
+                    timer = setTimeout(next, 250);
+            });
+        };
+        timer = setTimeout(next, 6000); // after the home and its own fill have settled
+        return () => {
+            stop = true;
+            clearTimeout(timer);
+        };
+    }, [on]);
+}
 // Remembered while Steam runs: coming back from a game page lands on the same shelf and cover.
 let lastShelf = "installed";
 const lastFocus = {};
@@ -4312,6 +4374,11 @@ function Home({ handedOver }) {
     }, [settings.shelfStore]);
     const gamesRef = SP_REACT.useRef(games);
     gamesRef.current = games;
+    // The Platinum shelf is read again as the library's counts come in.
+    const shelfRef = SP_REACT.useRef(shelf);
+    shelfRef.current = shelf;
+    const [counted, setCounted] = SP_REACT.useState(0);
+    useLibraryFill(settings.shelfPlatinum, () => shelfRef.current === "platinum" && setCounted((n) => n + 1));
     const titleRef = SP_REACT.useRef(null);
     // Which way the last L1/R1 went: the new shelf slides in from that side.
     const [slide, setSlide] = SP_REACT.useState("");
@@ -4337,6 +4404,15 @@ function Home({ handedOver }) {
             doc.removeEventListener("visibilitychange", onVisible);
         };
     }, [shelf, addonsRound]);
+    // New counts came in for the Platinum shelf: only a change of its games touches what is on screen.
+    SP_REACT.useEffect(() => {
+        if (!counted || shelfRef.current !== "platinum")
+            return;
+        const next = loadShelf("platinum");
+        const now = gamesRef.current;
+        if (next.length !== now.length || next.some((g, i) => g.appid !== now[i].appid))
+            setGames(next);
+    }, [counted]);
     // The cover a shelf opens on: the one it was left on. Worked out when the shelf is read, not on
     // every move, so moving doesn't hand the "start here" mark from cover to cover.
     const startAt = SP_REACT.useMemo(() => Math.max(0, games.findIndex((g) => g.appid === lastFocus[shelf])), [games, shelf]);
@@ -4549,7 +4625,7 @@ function Home({ handedOver }) {
                                     ? t.dealsError + (deals.reason ? ` (${deals.reason})` : "")
                                     : deals.count === 0
                                         ? t.dealsEmptyWishlist
-                                        : t.dealsNone }))), games.length === 0 && !link && (SP_JSX.jsx("div", { className: "vh-empty", children: shelf === "installed" ? t.noInstalledGames : t.emptyShelf })), !link && tile] }, shelf)] }));
+                                        : t.dealsNone }))), games.length === 0 && !link && (SP_JSX.jsx("div", { className: "vh-empty", children: shelf === "installed" ? t.noInstalledGames : shelf === "platinum" ? t.platinumEmpty : t.emptyShelf })), !link && tile] }, shelf)] }));
 }
 
 const NAME = "Vistazo +HLTB";
@@ -4930,7 +5006,7 @@ function SettingsPanel() {
                         // The last shelf stays on: the home always has one to show.
                         const blockedBy = on && s.shelves.length <= 1 ? t.lastShelf : undefined;
                         return (SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ToggleField, { label: shelf.label, description: blockedBy ?? shelfDesc(shelf.id), checked: on, disabled: !!blockedBy, onChange: (v) => setSetting("shelves", v ? [...s.shelves, shelf.id] : s.shelves.filter((id) => id !== shelf.id)) }) }, shelf.id));
-                    }), toggle("shelfLibrary", t.libraryShelf, t.libraryDesc), toggle("shelfStore", t.storeShelf, t.storeDesc)] }), SP_JSX.jsx(DFL.PanelSection, { title: t.capsuleLabel, children: SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.DropdownItem, { label: t.capsuleLabel, description: t.capsuleDesc, rgOptions: CAPSULES.map((c) => ({ data: c, label: t.capsuleNames[c] })), selectedOption: s.capsule, onChange: (o) => setSetting("capsule", o.data) }) }) }), SP_JSX.jsx(DFL.PanelSection, { title: t.topBarSection, children: SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.DropdownItem, { label: t.avatarLabel, description: t.avatarDesc, rgOptions: AVATARS.map((a) => ({ data: a, label: t.avatarNames[a] })), selectedOption: s.avatar, onChange: (o) => setSetting("avatar", o.data) }) }) })] }));
+                    }), toggle("shelfLibrary", t.libraryShelf, t.libraryDesc), toggle("shelfStore", t.storeShelf, t.storeDesc), toggle("shelfPlatinum", t.platinumShelf, t.platinumDesc)] }), SP_JSX.jsx(DFL.PanelSection, { title: t.capsuleLabel, children: SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.DropdownItem, { label: t.capsuleLabel, description: t.capsuleDesc, rgOptions: CAPSULES.map((c) => ({ data: c, label: t.capsuleNames[c] })), selectedOption: s.capsule, onChange: (o) => setSetting("capsule", o.data) }) }) }), SP_JSX.jsx(DFL.PanelSection, { title: t.topBarSection, children: SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.DropdownItem, { label: t.avatarLabel, description: t.avatarDesc, rgOptions: AVATARS.map((a) => ({ data: a, label: t.avatarNames[a] })), selectedOption: s.avatar, onChange: (o) => setSetting("avatar", o.data) }) }) })] }));
     const themeNow = useTheme();
     const look = SP_JSX.jsx(ThemeSection, { status: themeNow });
     // The settings are a short menu of groups, each opening its own few settings: nothing to scroll
@@ -4955,7 +5031,7 @@ function SettingsPanel() {
         return (SP_JSX.jsxs(DFL.Focusable, { onCancelButton: back, children: [SP_JSX.jsx(DFL.PanelSection, { children: SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.Field, { focusable: true, highlightOnFocus: true, onActivate: back, onClick: back, label: `‹  ${group && PARENT[group] ? t.groupPage : t.settingsBack}`, bottomSeparator: "none" }) }) }), body] }));
     const obsidiana = themeNow?.loader && themeNow.theme?.enabled ? `Obsidiana · ${t.colorNames[themeNow.theme.color] ?? ""}` : t.lookOff;
     // Three groups and the version: nothing to scroll through, each row says how its group stands.
-    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.PanelSection, { children: [row("home", t.groupHome, `${t.shelvesCount(shelvesOn + Number(s.shelfLibrary) + Number(s.shelfStore))} · ${t.capsuleNames[s.capsule]}`), row("page", t.groupPage, [s.players ? t.playersSection : "", s.hltbShow && hltbSummary ? t.hltbSection : "", s.progressShow ? t.progressLabel : ""].filter(Boolean).join(" · ")), row("look", t.groupLook, obsidiana)] }), SP_JSX.jsx(GfnSection, {}), SP_JSX.jsx(DFL.PanelSection, { title: t.updateSection, children: SP_JSX.jsx(UpdateRows, {}) })] }));
+    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.PanelSection, { children: [row("home", t.groupHome, `${t.shelvesCount(shelvesOn + Number(s.shelfLibrary) + Number(s.shelfStore) + Number(s.shelfPlatinum))} · ${t.capsuleNames[s.capsule]}`), row("page", t.groupPage, [s.players ? t.playersSection : "", s.hltbShow && hltbSummary ? t.hltbSection : "", s.progressShow ? t.progressLabel : ""].filter(Boolean).join(" · ")), row("look", t.groupLook, obsidiana)] }), SP_JSX.jsx(GfnSection, {}), SP_JSX.jsx(DFL.PanelSection, { title: t.updateSection, children: SP_JSX.jsx(UpdateRows, {}) })] }));
 }
 // The group that was open stays open while Steam runs (coming back from a dialog, say).
 let lastGroup = null;

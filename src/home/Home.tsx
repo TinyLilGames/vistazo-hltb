@@ -21,6 +21,7 @@ import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useStat
 import {
   Game,
   activeShelves,
+  libraryApps,
   cdn,
   isLink,
   ShelfId,
@@ -390,6 +391,39 @@ function useAchievementFill(games: Game[]) {
   }, [games]);
 }
 
+// The Platinum shelf needs every game's achievement count, not only those of the shelf on screen:
+// read the library's games, a few a second, while the home is open and nobody is away. `some` is told
+// now and then, so the shelf can fill in as the counts arrive.
+function useLibraryFill(on: boolean, some: () => void) {
+  useEffect(() => {
+    if (!on) return;
+    const todo = libraryApps()
+      .map((o: any) => o.appid as number)
+      .filter((id: number) => !savedCount(id));
+    if (!todo.length) return;
+    let stop = false;
+    let timer: ReturnType<typeof setTimeout>;
+    let n = 0;
+    const next = () => {
+      if (stop) return;
+      if (!todo.length) return some();
+      if (away()) {
+        timer = setTimeout(next, 5000);
+        return;
+      }
+      loadCount(todo.shift()!).finally(() => {
+        if (++n % 15 === 0) some();
+        if (!stop) timer = setTimeout(next, 250);
+      });
+    };
+    timer = setTimeout(next, 6000); // after the home and its own fill have settled
+    return () => {
+      stop = true;
+      clearTimeout(timer);
+    };
+  }, [on]);
+}
+
 // Remembered while Steam runs: coming back from a game page lands on the same shelf and cover.
 let lastShelf: ShelfId = "installed";
 const lastFocus: Partial<Record<ShelfId, number>> = {};
@@ -683,6 +717,11 @@ export function Home({ handedOver }: { handedOver?: boolean }) {
 
   const gamesRef = useRef(games);
   gamesRef.current = games;
+  // The Platinum shelf is read again as the library's counts come in.
+  const shelfRef = useRef(shelf);
+  shelfRef.current = shelf;
+  const [counted, setCounted] = useState(0);
+  useLibraryFill(settings.shelfPlatinum, () => shelfRef.current === "platinum" && setCounted((n) => n + 1));
   const titleRef = useRef<HTMLDivElement>(null);
   // Which way the last L1/R1 went: the new shelf slides in from that side.
   const [slide, setSlide] = useState<"" | "vh-from-left" | "vh-from-right">("");
@@ -709,6 +748,13 @@ export function Home({ handedOver }: { handedOver?: boolean }) {
       doc.removeEventListener("visibilitychange", onVisible);
     };
   }, [shelf, addonsRound]);
+  // New counts came in for the Platinum shelf: only a change of its games touches what is on screen.
+  useEffect(() => {
+    if (!counted || shelfRef.current !== "platinum") return;
+    const next = loadShelf("platinum");
+    const now = gamesRef.current;
+    if (next.length !== now.length || next.some((g, i) => g.appid !== now[i].appid)) setGames(next);
+  }, [counted]);
   // The cover a shelf opens on: the one it was left on. Worked out when the shelf is read, not on
   // every move, so moving doesn't hand the "start here" mark from cover to cover.
   const startAt = useMemo(
@@ -1037,7 +1083,7 @@ export function Home({ handedOver }: { handedOver?: boolean }) {
           ))}
         {games.length === 0 && !link && (
           <div className="vh-empty">
-            {shelf === "installed" ? t.noInstalledGames : t.emptyShelf}
+            {shelf === "installed" ? t.noInstalledGames : shelf === "platinum" ? t.platinumEmpty : t.emptyShelf}
           </div>
         )}
         {!link && tile}

@@ -81,7 +81,6 @@ function HltbBlock({ appid, name }: { appid: number; name: string }) {
 }
 
 // ----------------------------------------------------------------------------- progress
-const hoursFmt = (h: number) => (h >= 10 ? String(Math.round(h)) : (Math.round(h * 10) / 10).toString());
 
 // How far you are through the game: your hours on a bar whose far end is the longest of the times chosen for
 // how long to beat, with a white dot at each of them (main story, main + extras, completionist, all styles).
@@ -106,23 +105,18 @@ function ProgressBlock({ appid, name }: { appid: number; name: string }) {
     { on: s.hltbComplete, hours: parseFloat(stats.completeStat), label: t.hltbComplete },
     { on: s.hltbAllStyles, hours: parseFloat(stats.allStylesStat), label: t.hltbAllStyles },
   ].filter((m) => m.on && m.hours > 0);
-  if (!s.progressShow || (!marks.length && played <= 0)) return null;
   const end = Math.max(0, ...marks.map((m) => m.hours));
-  const pct = end > 0 ? Math.min(100, (played / end) * 100) : 0;
+  if (!s.progressShow || end <= 0) return null; // the bar alone: no hours written under it
+  const pct = Math.min(100, (played / end) * 100);
   return (
     <div className="vz-progress" style={place(s.statsX, s.statsY)}>
-      {end > 0 && (
-        <div className="vz-progress-track">
-          <div className="vz-progress-bar">
-            <div style={{ width: `${pct}%` }} />
-          </div>
-          {marks.map((m) => (
-            <span key={m.label} className="vz-progress-dot" style={{ left: `${(m.hours / end) * 100}%` }} />
-          ))}
+      <div className="vz-progress-track">
+        <div className="vz-progress-bar">
+          <div style={{ width: `${pct}%` }} />
         </div>
-      )}
-      <div className="vz-progress-text">
-        {played > 0 ? (end > 0 ? t.progressOf(hoursFmt(played), hoursFmt(end)) : t.progressPlayed(hoursFmt(played))) : t.progressNone}
+        {marks.map((m) => (
+          <span key={m.label} className="vz-progress-dot" style={{ left: `${(m.hours / end) * 100}%` }} />
+        ))}
       </div>
     </div>
   );
