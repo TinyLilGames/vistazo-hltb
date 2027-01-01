@@ -1,5 +1,3 @@
 ## What's new
 
-- **Platinum shelf (optional, off by default):** a new shelf on the home with every Steam game whose achievements you have all earned. Turn it on in the settings with the other shelves. It fills itself: while the home is open, the plugin reads the achievement counts of your whole library, a few a second and only when nobody is away, saves them, and the shelf grows as they come in. The first time it can take a few minutes for a big library; after that it's immediate
-- **The gem is silver:** the gem inside the achievements ring on a finished game's page no longer takes the page's colour. It is silver with a darker edge and facet lines, and a pale glint crosses it every few seconds (no glint with reduced motion). The ring around it keeps its colour
-- **No hours under the progress bar:** the text under the bar on the game page ("17 H of ~36 H") is gone, along with the "played" and "not played yet" lines. The bar and its dots stay; a game with no how-long-to-beat times has no bar
+- **Ticks on the milestones:** once the progress bar on the game page passes a how-long-to-beat time, its white dot grows a little and gets a green tick

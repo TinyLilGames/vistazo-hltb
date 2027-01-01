@@ -408,6 +408,8 @@ ${page} ${c(ps.CloudStatusRow)}${busyCloud ? `:not(:has(${busyCloud}))` : ""} {
 .vz-progress-bar { width: 100%; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.18); overflow: hidden; }
 .vz-progress-bar > div { height: 100%; border-radius: 3px; background: var(--vz-accent); }
 .vz-progress-dot { position: absolute; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.5); }
+.vz-progress-dot.vz-hit { display: flex; align-items: center; justify-content: center; width: 14px; height: 14px; margin: -7px 0 0 -7px; }
+.vz-progress-dot svg { width: 10px; height: 10px; }
 .vz-players-badge.gpfocus { outline: 2px solid var(--obs-ring, #b8f35a); outline-offset: 2px; }
 `;
   return cached;

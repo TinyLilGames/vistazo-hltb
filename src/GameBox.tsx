@@ -114,9 +114,19 @@ function ProgressBlock({ appid, name }: { appid: number; name: string }) {
         <div className="vz-progress-bar">
           <div style={{ width: `${pct}%` }} />
         </div>
-        {marks.map((m) => (
-          <span key={m.label} className="vz-progress-dot" style={{ left: `${(m.hours / end) * 100}%` }} />
-        ))}
+        {marks.map((m) => {
+          // A time the bar has passed gets a green tick in its dot.
+          const hit = played >= m.hours;
+          return (
+            <span key={m.label} className={`vz-progress-dot${hit ? " vz-hit" : ""}`} style={{ left: `${(m.hours / end) * 100}%` }}>
+              {hit && (
+                <svg viewBox="0 0 12 12" aria-hidden="true">
+                  <path d="M2.6 6.4 5 8.8l4.4-5.2" fill="none" stroke="#22b45a" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              )}
+            </span>
+          );
+        })}
       </div>
     </div>
   );

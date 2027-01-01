@@ -1749,7 +1749,11 @@ function ProgressBlock({ appid, name }) {
     if (!s.progressShow || end <= 0)
         return null; // the bar alone: no hours written under it
     const pct = Math.min(100, (played / end) * 100);
-    return (SP_JSX.jsx("div", { className: "vz-progress", style: place(s.statsX, s.statsY), children: SP_JSX.jsxs("div", { className: "vz-progress-track", children: [SP_JSX.jsx("div", { className: "vz-progress-bar", children: SP_JSX.jsx("div", { style: { width: `${pct}%` } }) }), marks.map((m) => (SP_JSX.jsx("span", { className: "vz-progress-dot", style: { left: `${(m.hours / end) * 100}%` } }, m.label)))] }) }));
+    return (SP_JSX.jsx("div", { className: "vz-progress", style: place(s.statsX, s.statsY), children: SP_JSX.jsxs("div", { className: "vz-progress-track", children: [SP_JSX.jsx("div", { className: "vz-progress-bar", children: SP_JSX.jsx("div", { style: { width: `${pct}%` } }) }), marks.map((m) => {
+                    // A time the bar has passed gets a green tick in its dot.
+                    const hit = played >= m.hours;
+                    return (SP_JSX.jsx("span", { className: `vz-progress-dot${hit ? " vz-hit" : ""}`, style: { left: `${(m.hours / end) * 100}%` }, children: hit && (SP_JSX.jsx("svg", { viewBox: "0 0 12 12", "aria-hidden": "true", children: SP_JSX.jsx("path", { d: "M2.6 6.4 5 8.8l4.4-5.2", fill: "none", stroke: "#22b45a", strokeWidth: "2.2", strokeLinecap: "round", strokeLinejoin: "round" }) })) }, m.label));
+                })] }) }));
 }
 // ----------------------------------------------------------------------------- player count
 const ICONS = { dot: FaCircle, signal: FaSignal, wifi: FaWifi, globe: FaGlobe, users: FaUsers, gamepad: FaGamepad, power: FaPowerOff };
@@ -2279,6 +2283,8 @@ ${page} ${c(ps$1.CloudStatusRow)}${busyCloud ? `:not(:has(${busyCloud}))` : ""} 
 .vz-progress-bar { width: 100%; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.18); overflow: hidden; }
 .vz-progress-bar > div { height: 100%; border-radius: 3px; background: var(--vz-accent); }
 .vz-progress-dot { position: absolute; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.5); }
+.vz-progress-dot.vz-hit { display: flex; align-items: center; justify-content: center; width: 14px; height: 14px; margin: -7px 0 0 -7px; }
+.vz-progress-dot svg { width: 10px; height: 10px; }
 .vz-players-badge.gpfocus { outline: 2px solid var(--obs-ring, #b8f35a); outline-offset: 2px; }
 `;
     return cached;
