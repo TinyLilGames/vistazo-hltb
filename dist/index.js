@@ -77,6 +77,14 @@ const es = {
     newsSteam: "NOTICIAS DE STEAM",
     newsRead: "Leer",
     newsAgo: (d) => (d < 1 ? "Hoy" : d < 14 ? `Hace ${d} d` : d < 60 ? `Hace ${Math.round(d / 7)} sem` : `Hace ${Math.round(d / 30)} meses`),
+    achGuideLabel: "Guías de logros",
+    achGuideDesc: "En la página de logros de Steam, Y muestra los logros que te faltan y ofrece buscar una guía de cada uno: en la web o en YouTube.",
+    guideLoading: "Cargando…",
+    guideNone: "No te falta ningún logro.",
+    guideBack: "Volver a la lista",
+    guideTitle: "Logros por conseguir",
+    guideYoutube: "YouTube",
+    guideWeb: "Buscar en la web",
     newsShowLabel: "Barra de noticias",
     newsShowDesc: "Las últimas novedades de los desarrolladores, o de Steam, bajo los logros.",
     playedOn: (date) => `Jugado el ${date}`,
@@ -291,6 +299,14 @@ const en = {
     newsSteam: "STEAM NEWS",
     newsRead: "Read",
     newsAgo: (d) => (d < 1 ? "Today" : d < 14 ? `${d}d ago` : d < 60 ? `${Math.round(d / 7)}w ago` : `${Math.round(d / 30)}mo ago`),
+    achGuideLabel: "Achievement guides",
+    achGuideDesc: "On Steam's achievements page, Y lists the achievements you still have to earn and offers to search for a guide for each: on the web or on YouTube.",
+    guideLoading: "Loading…",
+    guideNone: "No locked achievements.",
+    guideBack: "Back to the list",
+    guideTitle: "Locked achievements",
+    guideYoutube: "YouTube",
+    guideWeb: "Search the web",
     newsShowLabel: "News bar",
     newsShowDesc: "The latest posts from the game's developers, or from Steam, under the achievements.",
     playedOn: (date) => `Played on ${date}`,
@@ -584,7 +600,7 @@ const CAPSULES = ["normal", "large", "xl"];
 const CAPSULE_H = { normal: 150, large: 210, xl: 260 };
 const AVATARS = ["round", "rounded", "steam"];
 const KEY$2 = "vistazo:settings";
-const DEFAULTS = { aOpensPage: false, shelves: ["installed"], shelfLibrary: true, shelfStore: true, shelfPlatinum: false, geforceNow: false, gfnPlay: false, avatar: "round", capsule: "large", accentAuto: true, lockShortcuts: true, newsShow: true, hltbShow: true, progressShow: true, statsX: 50, statsY: 100,
+const DEFAULTS = { aOpensPage: false, shelves: ["installed"], shelfLibrary: true, shelfStore: true, shelfPlatinum: false, geforceNow: false, gfnPlay: false, avatar: "round", capsule: "large", accentAuto: true, lockShortcuts: true, newsShow: true, achGuide: true, hltbShow: true, progressShow: true, statsX: 50, statsY: 100,
     hltbMain: true, hltbMainPlus: true, hltbComplete: true, hltbAllStyles: true, hltbDetails: true,
     hltbCustom: false, hltbTextShadow: false, hltbTextScale: 100, hltbX: 50, hltbY: 45,
     players: true, playersIcon: "dot", playersAnimate: true, playersSize: 1, playersHideOnline: false, playersX: 50, playersY: 0,
@@ -5031,7 +5047,7 @@ function SettingsPanel() {
         : "";
     const PARENT = { hltb: "page", players: "page", layout: "page" };
     const back = () => open(group ? PARENT[group] ?? null : null);
-    const pageMenu = (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.PanelSection, { title: t.lockSection, children: toggle("lockShortcuts", t.lockLabel, t.lockDesc) }), SP_JSX.jsxs(DFL.PanelSection, { title: t.boxItemsSection, children: [toggle("players", t.playersShowLabel, t.playersShowDesc), toggle("hltbShow", t.hltbShowLabel, t.hltbShowDesc), toggle("progressShow", t.progressLabel, t.progressDesc), toggle("newsShow", t.newsShowLabel, t.newsShowDesc)] }), SP_JSX.jsxs(DFL.PanelSection, { title: t.accentLabel, children: [toggle("accentAuto", t.accentAutoLabel, t.accentAutoDesc), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ButtonItem, { layout: "below", onClick: clearAccents, children: t.accentReset }) })] }), SP_JSX.jsxs(DFL.PanelSection, { title: t.groupBoxTitle, children: [row("hltb", t.hltbSection, hltbSummary), row("players", t.playersSection, s.players ? t.playersIconNames[s.playersIcon] : ""), row("layout", t.layoutSection, "")] })] }));
+    const pageMenu = (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.PanelSection, { title: t.lockSection, children: toggle("lockShortcuts", t.lockLabel, t.lockDesc) }), SP_JSX.jsxs(DFL.PanelSection, { title: t.boxItemsSection, children: [toggle("players", t.playersShowLabel, t.playersShowDesc), toggle("hltbShow", t.hltbShowLabel, t.hltbShowDesc), toggle("progressShow", t.progressLabel, t.progressDesc), toggle("newsShow", t.newsShowLabel, t.newsShowDesc), toggle("achGuide", t.achGuideLabel, t.achGuideDesc)] }), SP_JSX.jsxs(DFL.PanelSection, { title: t.accentLabel, children: [toggle("accentAuto", t.accentAutoLabel, t.accentAutoDesc), SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.ButtonItem, { layout: "below", onClick: clearAccents, children: t.accentReset }) })] }), SP_JSX.jsxs(DFL.PanelSection, { title: t.groupBoxTitle, children: [row("hltb", t.hltbSection, hltbSummary), row("players", t.playersSection, s.players ? t.playersIconNames[s.playersIcon] : ""), row("layout", t.layoutSection, "")] })] }));
     const body = group === "home" ? home : group === "look" ? look : group === "page" ? pageMenu : group === "layout" ? SP_JSX.jsx(LayoutSettings, {}) : group === "hltb" ? SP_JSX.jsx(HltbSettings, {}) : group === "players" ? SP_JSX.jsx(PlayersSettings, {}) : null;
     if (body)
         return (SP_JSX.jsxs(DFL.Focusable, { onCancelButton: back, children: [SP_JSX.jsx(DFL.PanelSection, { children: SP_JSX.jsx(DFL.PanelSectionRow, { children: SP_JSX.jsx(DFL.Field, { focusable: true, highlightOnFocus: true, onActivate: back, onClick: back, label: `‹  ${group && PARENT[group] ? t.groupPage : t.settingsBack}`, bottomSeparator: "none" }) }) }), body] }));
@@ -5182,6 +5198,136 @@ function BumperHint({ page, steam }) {
             opacity: ready ? 1 : 0,
             transition: "opacity 0.25s ease-out",
         }, children: steam ? t.hintBack : t.hintMore }), page);
+}
+
+const OPTIONS = 4; // GamepadButton (Y)
+const PAGE = /\/library\/app\/(\d+)\/achievements/;
+const mainWindow = () => safe(() => SteamUIStore.WindowStore.GamepadUIMainWindowInstance?.BrowserWindow, null);
+function appidOnPage(win) {
+    const w = safe(() => SteamUIStore.WindowStore.GamepadUIMainWindowInstance, null);
+    const paths = [
+        safe(() => String(win.location.pathname), ""),
+        safe(() => String(w.LocationPathName), ""),
+        safe(() => String(w.Location?.pathname), ""),
+    ];
+    for (const p of paths) {
+        const hit = PAGE.exec(p);
+        if (hit)
+            return Number(hit[1]);
+    }
+    return 0;
+}
+async function readLocked(appid) {
+    try {
+        const res = await SteamClient.Apps.GetMyAchievementsForApp(String(appid));
+        const list = res?.data?.rgAchievements ?? [];
+        return list
+            .filter((a) => !a.bAchieved && a.strName)
+            .map((a) => {
+            const hidden = !!a.bHidden;
+            return {
+                id: String(a.strID),
+                name: String(a.strName),
+                shown: hidden ? t.hiddenAchievement : String(a.strName),
+                description: hidden ? t.hiddenAchievementDesc : String(a.strDescription ?? ""),
+                percent: Number(a.flAchieved) || 0,
+                hidden,
+            };
+        })
+            .sort((a, b) => b.percent - a.percent); // the ones most players have earned first
+    }
+    catch {
+        return null;
+    }
+}
+const gameName = (appid) => safe(() => String(appStore.GetAppOverviewByAppID(appid).display_name), "");
+function guideUrls(appid, achievement) {
+    const q = encodeURIComponent(`${gameName(appid)} ${achievement} achievement guide`.trim());
+    return {
+        youtube: `https://www.youtube.com/results?search_query=${q}`,
+        web: `https://duckduckgo.com/?q=${q}`,
+    };
+}
+// Down from the last achievement comes to the first, up from the first to the last.
+function wrap(e, box) {
+    const b = e?.detail?.button;
+    if (b !== 9 && b !== 10)
+        return; // GamepadButton DIR_UP, DIR_DOWN
+    const rows = box ? Array.from(box.querySelectorAll("[tabindex]")).filter((r) => r.getClientRects().length) : [];
+    const at = rows.findIndex((r) => r === e.target || r.contains(e.target));
+    if (rows.length < 2 || at < 0)
+        return;
+    const to = b === 10 && at === rows.length - 1 ? rows[0] : b === 9 && at === 0 ? rows[rows.length - 1] : null;
+    if (!to)
+        return;
+    e.stopPropagation();
+    e.preventDefault();
+    navFocus(to);
+    to.scrollIntoView({ block: "nearest" });
+}
+const list = { maxHeight: "72vh", overflowY: "auto", padding: "4px 10px 4px 8px", margin: "0 -4px" /* room for the selection outline */ };
+function GuideModal({ appid, closeModal }) {
+    const [items, setItems] = SP_REACT.useState(undefined);
+    const [pick, setPick] = SP_REACT.useState(null);
+    const box = SP_REACT.useRef(null);
+    SP_REACT.useEffect(() => {
+        const doc = box.current?.ownerDocument;
+        if (!doc)
+            return;
+        const on = (e) => wrap(e, box.current);
+        doc.addEventListener("vgp_ondirection", on, true);
+        return () => doc.removeEventListener("vgp_ondirection", on, true);
+    }, [items, pick]);
+    SP_REACT.useEffect(() => {
+        let live = true;
+        void readLocked(appid).then((r) => live && setItems(r));
+        return () => {
+            live = false;
+        };
+    }, [appid]);
+    const go = (open) => {
+        closeModal?.();
+        open();
+    };
+    if (pick) {
+        const u = guideUrls(appid, pick.name);
+        return (SP_JSX.jsx(DFL.ModalRoot, { onCancel: () => setPick(null), closeModal: closeModal, children: SP_JSX.jsxs("div", { style: { width: "min(760px, 78vw)" }, children: [SP_JSX.jsx("div", { style: { fontSize: 20, fontWeight: 600, marginBottom: 4 }, children: pick.shown }), SP_JSX.jsx("div", { style: { opacity: 0.7, marginBottom: 14 }, children: pick.description }), SP_JSX.jsxs(DFL.Focusable, { style: { display: "flex", flexDirection: "column", gap: 8 }, children: [SP_JSX.jsx(DFL.DialogButton, { onClick: () => go(() => DFL.Navigation.NavigateToExternalWeb(u.web)), children: t.guideWeb }), SP_JSX.jsx(DFL.DialogButton, { onClick: () => go(() => DFL.Navigation.NavigateToExternalWeb(u.youtube)), children: t.guideYoutube }), SP_JSX.jsx(DFL.DialogButton, { onClick: () => setPick(null), children: t.guideBack })] })] }) }));
+    }
+    return (SP_JSX.jsx(DFL.ModalRoot, { onCancel: closeModal, closeModal: closeModal, children: SP_JSX.jsxs("div", { style: { width: "min(760px, 78vw)" }, children: [SP_JSX.jsxs("div", { style: { fontSize: 20, fontWeight: 600, marginBottom: 12 }, children: [t.guideTitle, items?.length ? SP_JSX.jsx("span", { style: { opacity: 0.6, marginLeft: 10 }, children: items.length }) : null] }), items === undefined ? (SP_JSX.jsx("div", { style: { opacity: 0.7 }, children: t.guideLoading })) : !items?.length ? (SP_JSX.jsx("div", { style: { opacity: 0.7 }, children: items === null ? t.achievementsUnavailable : t.guideNone })) : (SP_JSX.jsx("div", { ref: box, style: list, children: SP_JSX.jsx(DFL.Focusable, { style: { display: "flex", flexDirection: "column", gap: 6 }, children: items.map((a) => (SP_JSX.jsxs(DFL.DialogButton, { onClick: () => setPick(a), style: { textAlign: "left", height: "auto", padding: "10px 14px" }, children: [SP_JSX.jsxs("div", { style: { display: "flex", justifyContent: "space-between", gap: 12 }, children: [SP_JSX.jsx("span", { style: { fontWeight: 600 }, children: a.shown }), a.percent > 0 && !a.hidden && SP_JSX.jsxs("span", { style: { opacity: 0.6 }, children: [Math.round(a.percent * 10) / 10, "%"] })] }), SP_JSX.jsx("div", { style: { opacity: 0.7, fontSize: 13, marginTop: 2, whiteSpace: "normal" }, children: a.description })] }, a.id))) }) }))] }) }));
+}
+function watchAchievementGuides() {
+    let stop = () => { };
+    let timer;
+    let tries = 0;
+    const start = () => {
+        const win = mainWindow();
+        if (win?.document) {
+            stop = listen(win, win.document);
+            return;
+        }
+        if (!isUnloaded() && ++tries < 30)
+            timer = setTimeout(start, 2000); // Steam's window may come a moment later
+    };
+    start();
+    return () => {
+        clearTimeout(timer);
+        tries = 99;
+        stop();
+    };
+}
+function listen(win, doc) {
+    const onButton = (e) => {
+        if (e?.detail?.button !== OPTIONS || isUnloaded() || !settings().achGuide)
+            return;
+        const appid = appidOnPage(win);
+        if (!appid)
+            return; // only on the achievements page itself
+        e.stopPropagation();
+        e.preventDefault();
+        DFL.showModal(SP_JSX.jsx(GuideModal, { appid: appid }));
+    };
+    doc.addEventListener("vgp_onbuttondown", onButton, true);
+    return () => doc.removeEventListener("vgp_onbuttondown", onButton, true);
 }
 
 const ROUTE = "/library/app/:appid";
@@ -5624,6 +5770,7 @@ var index = definePlugin(() => {
     const stopWatching = watchGames();
     const stopUpdates = watchUpdates();
     const stopHeader = watchHeader();
+    const stopGuides = watchAchievementGuides();
     // The GeForce NOW add-on talks to Vistazo through window.Vistazo, there only while the setting is on.
     let closeAddons = null;
     const syncAddons = (on) => {
@@ -5651,6 +5798,7 @@ var index = definePlugin(() => {
             stopWatching();
             stopUpdates();
             stopHeader();
+            stopGuides();
             stopSettings();
             syncAddons(false);
             routerHook.removePatch(ROUTE, patch);

@@ -17,6 +17,7 @@ export interface Settings {
   // The game page's box: how long to beat (HLTB for Deck's options)...
   accentAuto: boolean; // colour a game page from its cover
   newsShow: boolean; // the news bar under the achievements and the box
+  achGuide: boolean; // A on a locked achievement (Steam's achievements page) offers a guide for it
   lockShortcuts: boolean; // non-Steam game pages stay put like the others
   hltbShow: boolean; // show how long to beat in the box at all
   // ...and the progress bar
@@ -56,7 +57,7 @@ export const AVATARS = ["round", "rounded", "steam"] as const;
 export type Avatar = (typeof AVATARS)[number];
 
 const KEY = "vistazo:settings";
-const DEFAULTS: Settings = { aOpensPage: false, shelves: ["installed"], shelfLibrary: true, shelfStore: true, shelfPlatinum: false, geforceNow: false, gfnPlay: false, avatar: "round", capsule: "large", accentAuto: true, lockShortcuts: true, newsShow: true, hltbShow: true, progressShow: true, statsX: 50, statsY: 100,
+const DEFAULTS: Settings = { aOpensPage: false, shelves: ["installed"], shelfLibrary: true, shelfStore: true, shelfPlatinum: false, geforceNow: false, gfnPlay: false, avatar: "round", capsule: "large", accentAuto: true, lockShortcuts: true, newsShow: true, achGuide: true, hltbShow: true, progressShow: true, statsX: 50, statsY: 100,
   hltbMain: true, hltbMainPlus: true, hltbComplete: true, hltbAllStyles: true, hltbDetails: true,
   hltbCustom: false, hltbTextShadow: false, hltbTextScale: 100, hltbX: 50, hltbY: 45,
   players: true, playersIcon: "dot", playersAnimate: true, playersSize: 1, playersHideOnline: false, playersX: 50, playersY: 0,

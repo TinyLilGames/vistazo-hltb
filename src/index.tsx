@@ -19,6 +19,7 @@ import { watchUpdates } from "./update";
 import { installSounds, playUi } from "./sounds";
 import { Guard } from "./Guard";
 import { BumperHint } from "./BumperHint";
+import { watchAchievementGuides } from "./achievementGuide";
 import { navFocus } from "./focus";
 import { pageOf } from "./Panel";
 import { markUnloaded } from "./lifecycle";
@@ -496,6 +497,7 @@ export default definePlugin(() => {
   const stopWatching = watchGames();
   const stopUpdates = watchUpdates();
   const stopHeader = watchHeader();
+  const stopGuides = watchAchievementGuides();
   // The GeForce NOW add-on talks to Vistazo through window.Vistazo, there only while the setting is on.
   let closeAddons: (() => void) | null = null;
   const syncAddons = (on: boolean) => {
@@ -522,6 +524,7 @@ export default definePlugin(() => {
       stopWatching();
       stopUpdates();
       stopHeader();
+      stopGuides();
       stopSettings();
       syncAddons(false);
       routerHook.removePatch(ROUTE, patch);

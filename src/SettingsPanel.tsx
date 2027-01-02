@@ -131,6 +131,7 @@ export function SettingsPanel() {
       {toggle("hltbShow", t.hltbShowLabel, t.hltbShowDesc)}
       {toggle("progressShow", t.progressLabel, t.progressDesc)}
       {toggle("newsShow", t.newsShowLabel, t.newsShowDesc)}
+      {toggle("achGuide", t.achGuideLabel, t.achGuideDesc)}
     </PanelSection>
     <PanelSection title={t.accentLabel}>
       {toggle("accentAuto", t.accentAutoLabel, t.accentAutoDesc)}
