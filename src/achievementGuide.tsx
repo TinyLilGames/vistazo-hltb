@@ -89,7 +89,10 @@ function wrap(e: any, box: HTMLElement | null) {
   to.scrollIntoView({ block: "nearest" });
 }
 
-const list: React.CSSProperties = { maxHeight: "72vh", overflowY: "auto", padding: "4px 10px 4px 8px", margin: "0 -4px" /* room for the selection outline */ };
+const frame: React.CSSProperties = { width: "min(640px, 78vw)", boxSizing: "border-box", margin: "0 auto", textAlign: "center" };
+const heading: React.CSSProperties = { fontSize: 22, fontWeight: 600, marginBottom: 16, display: "flex", alignItems: "center", justifyContent: "center", gap: 12 };
+const pill: React.CSSProperties = { fontSize: 14, fontWeight: 600, padding: "2px 12px", borderRadius: 999, background: "rgba(255,255,255,0.14)" };
+const list: React.CSSProperties = { maxHeight: "72vh", overflowY: "auto", padding: "4px 8px" /* room for the selection outline */ };
 
 function GuideModal({ appid, closeModal }: { appid: number; closeModal?: () => void }) {
   const [items, setItems] = useState<Locked[] | null | undefined>(undefined);
@@ -110,56 +113,59 @@ function GuideModal({ appid, closeModal }: { appid: number; closeModal?: () => v
     };
   }, [appid]);
 
-  const go = (open: () => void) => {
+  const go = (url: string) => {
     closeModal?.();
-    open();
+    Navigation.NavigateToExternalWeb(url);
   };
   if (pick) {
     const u = guideUrls(appid, pick.name);
     return (
-      <ModalRoot onCancel={() => setPick(null)} closeModal={closeModal}>
-        <div style={{ width: "min(760px, 78vw)" }}>
-        <div style={{ fontSize: 20, fontWeight: 600, marginBottom: 4 }}>{pick.shown}</div>
-        <div style={{ opacity: 0.7, marginBottom: 14 }}>{pick.description}</div>
-        <Focusable style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          <DialogButton onClick={() => go(() => Navigation.NavigateToExternalWeb(u.web))}>{t.guideWeb}</DialogButton>
-          <DialogButton onClick={() => go(() => Navigation.NavigateToExternalWeb(u.youtube))}>{t.guideYoutube}</DialogButton>
-          <DialogButton onClick={() => setPick(null)}>{t.guideBack}</DialogButton>
-        </Focusable>
+      <ModalRoot onCancel={() => setPick(null)} closeModal={closeModal} bAllowFullSize>
+        <div style={frame}>
+          <div style={heading}>{pick.shown}</div>
+          <div style={{ opacity: 0.7, margin: "0 auto 18px", maxWidth: 560, lineHeight: 1.35 }}>{pick.description}</div>
+          <Focusable style={{ display: "flex", flexDirection: "column", gap: 8, width: "min(420px, 100%)", margin: "0 auto" }}>
+            <DialogButton onClick={() => go(u.web)}>{t.guideWeb}</DialogButton>
+            <DialogButton onClick={() => go(u.youtube)}>{t.guideYoutube}</DialogButton>
+            <DialogButton onClick={() => setPick(null)}>{t.guideBack}</DialogButton>
+          </Focusable>
         </div>
       </ModalRoot>
     );
   }
   return (
-    <ModalRoot onCancel={closeModal} closeModal={closeModal}>
-      <div style={{ width: "min(760px, 78vw)" }}>
-      <div style={{ fontSize: 20, fontWeight: 600, marginBottom: 12 }}>
-        {t.guideTitle}
-        {items?.length ? <span style={{ opacity: 0.6, marginLeft: 10 }}>{items.length}</span> : null}
-      </div>
-      {items === undefined ? (
-        <div style={{ opacity: 0.7 }}>{t.guideLoading}</div>
-      ) : !items?.length ? (
-        <div style={{ opacity: 0.7 }}>{items === null ? t.achievementsUnavailable : t.guideNone}</div>
-      ) : (
-        <div ref={box} style={list}>
-        <Focusable style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-          {items.map((a) => (
-            <DialogButton key={a.id} onClick={() => setPick(a)} style={{ textAlign: "left", height: "auto", padding: "10px 14px" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
-                <span style={{ fontWeight: 600 }}>{a.shown}</span>
-                {a.percent > 0 && !a.hidden && <span style={{ opacity: 0.6 }}>{Math.round(a.percent * 10) / 10}%</span>}
-              </div>
-              <div style={{ opacity: 0.7, fontSize: 13, marginTop: 2, whiteSpace: "normal" }}>{a.description}</div>
-            </DialogButton>
-          ))}
-        </Focusable>
+    <ModalRoot onCancel={closeModal} closeModal={closeModal} bAllowFullSize>
+      <div style={frame}>
+        <div style={heading}>
+          {t.guideTitle}
+          {items?.length ? <span style={pill}>{items.length}</span> : null}
         </div>
-      )}
+        {items === undefined ? (
+          <div style={{ opacity: 0.7 }}>{t.guideLoading}</div>
+        ) : !items?.length ? (
+          <div style={{ opacity: 0.7 }}>{items === null ? t.achievementsUnavailable : t.guideNone}</div>
+        ) : (
+          <div ref={box} style={list}>
+            <Focusable style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              {items.map((a) => (
+                <DialogButton key={a.id} onClick={() => setPick(a)} style={{ height: "auto", padding: "12px 18px", minWidth: 0 }}>
+                  <div style={{ fontWeight: 600, fontSize: 16 }}>
+                    {a.shown}
+                  </div>
+                  {a.description ? <div style={{ opacity: 0.7, fontSize: 13, marginTop: 3, whiteSpace: "normal", lineHeight: 1.3 }}>{a.description}</div> : null}
+                  {a.percent > 0 && !a.hidden ? <div style={{ opacity: 0.5, fontSize: 12, marginTop: 4 }}>{t.guidePlayers(Math.round(a.percent * 10) / 10)}</div> : null}
+                </DialogButton>
+              ))}
+            </Focusable>
+          </div>
+        )}
       </div>
     </ModalRoot>
   );
 }
+
+// For the quick access menu, which is there while a game runs too.
+export const openGuideList = (appid: number) => showModal(<GuideModal appid={appid} />);
 
 export function watchAchievementGuides(): () => void {
   let stop = () => {};

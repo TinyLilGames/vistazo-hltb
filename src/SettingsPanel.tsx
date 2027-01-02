@@ -9,6 +9,7 @@ import { COLOR, COLORS, MOTION, TEXT, setThemeEnabled, setThemeOption, useTheme 
 import { installGfn, useGfnVersion } from "./addonList";
 import { allAddons, useAddons } from "./addons";
 import { Guard } from "./Guard";
+import { GuidesSection } from "./GuidesSection";
 import { HltbSettings, LayoutSettings, PlayersSettings } from "./BoxSettings";
 
 // Vistazo's settings, in the quick access menu. Following the Apple, Android and Windows guidelines:
@@ -165,6 +166,7 @@ export function SettingsPanel() {
   // Three groups and the version: nothing to scroll through, each row says how its group stands.
   return (
     <>
+      <GuidesSection />
       <PanelSection>
         {row("home", t.groupHome, `${t.shelvesCount(shelvesOn + Number(s.shelfLibrary) + Number(s.shelfStore) + Number(s.shelfPlatinum))} · ${t.capsuleNames[s.capsule]}`)}
         {row("page", t.groupPage, [s.players ? t.playersSection : "", s.hltbShow && hltbSummary ? t.hltbSection : "", s.progressShow ? t.progressLabel : ""].filter(Boolean).join(" · "))}
